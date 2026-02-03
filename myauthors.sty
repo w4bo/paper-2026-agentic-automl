@@ -1,0 +1,58 @@
+\RequirePackage{kvoptions}
+
+\SetupKeyvalOptions{
+  family=myauthors,
+  prefix=myauthors@
+}
+
+\DeclareStringOption{anonymous}%{false}
+
+\ProcessKeyvalOptions*
+
+\newcommand{\unibo}{Alma Mater Studiorum---Universit\`a di Bologna}
+\newcommand{\disi}{Department of Computer Science and Engineering (DISI)}
+\newcommand{\cesena}{Cesena (FC), Italy}
+\newcommand{\orcid}[1]{\href{https://orcid.org/#1}{\texttt{#1}}}
+
+\newcommand{\realauthors}{
+    \IEEEauthorblockN{Angela Cortecchia}
+    \IEEEauthorblockA{ORCiD: \orcid{0009-0000-3650-7450}}
+    \and
+    \IEEEauthorblockN{Davide Domini}
+    \IEEEauthorblockA{ORCiD: \orcid{0009-0006-8337-8990}}
+    \and
+    \IEEEauthorblockN{Giovanni Ciatto}
+    \IEEEauthorblockA{ORCiD: \orcid{0000-0002-1841-8996}}
+    \and
+    \IEEEauthorblockN{Roberto Casadei}
+    \IEEEauthorblockA{ORCiD: \orcid{0000-0001-9149-949X}}
+    \and
+    \IEEEauthorblockN{Danilo Pianini}
+    \IEEEauthorblockA{ORCiD: \orcid{0000-0002-8392-5409}}
+    \and
+    \IEEEauthorblockN{Mirko Viroli}
+    \IEEEauthorblockA{ORCiD: \orcid{0000-0003-2702-5702}}
+    \and
+    \disi{} @ \unibo{}
+    \\
+    \cesena{}
+}
+
+\author{
+    % if myauthors@anonymous is true, use anonymous authors
+    % else, use real authors
+    \ifthenelse{\equal{\myauthors@anonymous}{true}}{
+        \IEEEauthorblockN{Anonymous Author}
+        \IEEEauthorblockA{
+            \textit{Anonymous Department} 
+            \\
+            \textit{Anonymous University}
+            \\
+            City, Country 
+            \\
+            email address or ORCID
+        }
+    }{
+        \realauthors
+    }
+}

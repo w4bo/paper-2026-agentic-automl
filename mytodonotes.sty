@@ -1,0 +1,17 @@
+% !TEX root = paper-2026-dcoss-iot-ac-dpf.tex
+
+\usepackage{todonotes}
+
+\newcommand{\sidenote}[3]{\todo[linecolor=#1,backgroundcolor=#1!25,bordercolor=#1]{\tiny\textbf{#2:} #3}}
+\newcommand{\note}[3]{\todo[inline,linecolor=#1,backgroundcolor=#1!25,bordercolor=#1]{\textbf{#2:} #3}}
+
+\newcommand{\danilo}[1]{\note{red}{Danilo}{#1}}
+\newcommand{\davide}[1]{\note{violet}{Davide}{#1}}
+\newcommand{\angela}[1]{\note{yellow}{Angela}{#1}}
+\newcommand{\roberto}[1]{\note{cyan}{Roby}{#1}}
+\newcommand{\roby}[1]{\sidenote{cyan}{Roby}{#1}}
+\newcommand{\mirko}[1]{\note{blue}{Mirko}{#1}}
+\newcommand{\gcnote}[1]{\note{green}{Gio}{#1}}
+\newcommand{\gcsidenote}[1]{\sidenote{green}{Gio}{#1}}
+
+\newcommand{\missingref}[1][{add some ref here}]{\sidenote{orange}{TODO}{#1}}
