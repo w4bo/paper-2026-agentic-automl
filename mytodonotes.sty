@@ -1,0 +1,23 @@
+% !TEX root = paper-2026-agentic-automl.tex
+
+\usepackage{todonotes}
+
+\newcommand{\sidenote}[3]{\todo[linecolor=#1,backgroundcolor=#1!25,bordercolor=#1]{\tiny\textbf{#2:} #3}}
+\newcommand{\note}[3]{\todo[inline,linecolor=#1,backgroundcolor=#1!25,bordercolor=#1]{\textbf{#2:} #3}}
+
+\newcommand{\aonote}[1]{\note{red}{AO}{#1}}
+\newcommand{\aosidenote}[1]{\sidenote{red}{AO}{#1}}
+
+\newcommand{\malanote}[1]{\note{violet}{Mala}{#1}}
+\newcommand{\malasidenote}[1]{\sidenote{violet}{Mala}{#1}}
+
+\newcommand{\mmnote}[1]{\note{yellow}{Matteo}{#1}}
+\newcommand{\mmsidenote}[1]{\sidenote{yellow}{Matteo}{#1}}
+
+\newcommand{\teonote}[1]{\note{cyan}{Teo}{#1}}
+\newcommand{\teosidenote}[1]{\sidenote{cyan}{Teo}{#1}}
+
+\newcommand{\gcnote}[1]{\note{green}{Gio}{#1}}
+\newcommand{\gcsidenote}[1]{\sidenote{green}{Gio}{#1}}
+
+\newcommand{\missingref}[1][{add some ref here}]{\sidenote{orange}{TODO}{#1}}
