@@ -8,6 +8,7 @@
 \usepackage{amsmath}
 %% The amsthm package provides extended theorem environments
 %% \usepackage{amsthm}
+\usepackage[inline]{enumitem}
 \usepackage{myacronyms}
 \usepackage{mytodonotes}
 \usepackage{cleveref} % import this as the last one!
@@ -15,9 +16,13 @@
 %% The lineno packages adds line numbers. Start line numbering with
 %% \begin{linenumbers}, end it with \end{linenumbers}. Or switch it on
 %% for the whole article with \linenumbers.
-%% \usepackage{lineno}
+\usepackage{lineno}
 
 \journal{Future Generation Computer Systems}
+
+% Custom environments
+\newenvironment{inlinelist}{\begin{enumerate*}[label=\emph{(\roman*)}]}{\end{enumerate*}}
+
 
 
 %%%%%%% FIX CLEVEREF/ACRONYM https://tex.stackexchange.com/questions/735500/problem-with-amsmath-cleveref-acronym
