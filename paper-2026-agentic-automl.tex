@@ -44,8 +44,56 @@
 
 %% Abstract
 \begin{abstract}
-%% Text of abstract
-Abstract text.
+\ac{AutoML} has reduced the cost of model selection and hyperparameter tuning, 
+yet it remains largely model-centric, opaque, and poorly aligned with \ac{MLOps} requirements such as 
+controllability, 
+traceability, 
+and 
+explainability. 
+%
+In particular, 
+existing \ac{AutoML} systems provide limited support for explicit reasoning about 
+data transformations, 
+domain constraints, 
+and 
+human expertise, 
+which are central to data-centric \ac{AI} practice.
+
+In this paper, 
+we propose a data-centric Agentic \ac{AI} architecture for end-to-end \ac{AutoML}, 
+where \acp{LLM} are embedded within a controlled agent loop to 
+design, 
+generate, 
+validate, 
+and 
+explain 
+complete machine learning pipelines. 
+%
+The core abstraction is a human-readable specification that 
+captures data assumptions, 
+transformation constraints, 
+and 
+design preferences, 
+allowing data scientists to iteratively distill and refine their understanding of the data through execution and inspection. 
+%
+Agents operationalize this specification by synthesizing executable pipelines 
+while preserving separation between algorithmic components and \ac{LLM}-driven reasoning.
+
+We present the architecture, 
+a working prototype, 
+and 
+an empirical validation across heterogeneous and partially unfamiliar datasets. 
+%
+Results show that the proposed approach extends \ac{AutoML} beyond model-centric optimization, 
+enabling finer data-centric control over pipeline design, 
+improved transparency, 
+and 
+tighter integration with \ac{MLOps} workflows. 
+%
+We discuss limitations, 
+risks of \ac{LLM}-based automation, 
+and 
+future directions toward trustworthy, specification-driven \ac{AutoML} systems.
 \end{abstract}
 
 %%Graphical abstract
