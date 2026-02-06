@@ -43,57 +43,46 @@
 \input{myauthors}
 
 %% Abstract
-\begin{abstract}
-\ac{AutoML} has reduced the cost of model selection and hyperparameter tuning, 
-yet it remains largely model-centric, opaque, and poorly aligned with \ac{MLOps} requirements such as 
-controllability, 
-traceability, 
-and 
-explainability. 
+\begin{abstract} 
+\ac{AutoML} has substantially reduced the cost of model selection and hyperparameter tuning, 
+yet most existing systems remain predominantly model-centric and insufficiently aligned with \ac{MLOps} requirements 
+such as controllability, traceability, and explainability. 
 %
-In particular, 
-existing \ac{AutoML} systems provide limited support for explicit reasoning about 
-data transformations, 
-domain constraints, 
-and 
-human expertise, 
-which are central to data-centric \ac{AI} practice.
-
+In practice, 
+automated decisions about data preprocessing, pipeline structure, and validation strategies 
+are often implicit, opaque, and difficult to revise, 
+despite their dominant impact on downstream model behaviour. 
+%
+This limits the adoption of data-centric \ac{AI} principles, 
+where explicit reasoning about data assumptions, transformations, and domain knowledge is central.
+%
 In this paper, 
-we propose a data-centric Agentic \ac{AI} architecture for end-to-end \ac{AutoML}, 
-where \acp{LLM} are embedded within a controlled agent loop to 
-design, 
-generate, 
-validate, 
-and 
-explain 
-complete machine learning pipelines. 
+we propose a specification-driven, data-centric Agentic \ac{AI} architecture for end-to-end \ac{AutoML}. 
 %
-The core abstraction is a human-readable specification that 
-captures data assumptions, 
-transformation constraints, 
-and 
-design preferences, 
-allowing data scientists to iteratively distill and refine their understanding of the data through execution and inspection. 
+The approach relies on a human-readable specification language 
+that allows data scientists to explicitly encode data-related assumptions, transformation constraints, evaluation criteria, 
+and to design preferences across the entire machine learning pipeline. 
 %
-Agents operationalize this specification by synthesizing executable pipelines 
-while preserving separation between algorithmic components and \ac{LLM}-driven reasoning.
-
-We present the architecture, 
-a working prototype, 
-and 
-an empirical validation across heterogeneous and partially unfamiliar datasets. 
+\acp{LLM} are embedded within a controlled agent loop to reason over this specification, 
+generate and validate executable execution plans, 
+synthesize pipeline code, 
+and produce structured explanations of the decisions taken. 
 %
-Results show that the proposed approach extends \ac{AutoML} beyond model-centric optimization, 
-enabling finer data-centric control over pipeline design, 
-improved transparency, 
-and 
-tighter integration with \ac{MLOps} workflows. 
+Crucially, 
+algorithmic components and optimization routines are kept separate from \ac{LLM}-based reasoning, 
+ensuring reproducibility and controlled automation.
 %
-We discuss limitations, 
-risks of \ac{LLM}-based automation, 
-and 
-future directions toward trustworthy, specification-driven \ac{AutoML} systems.
+We present the overall architecture, a working prototype, and an empirical evaluation on heterogeneous datasets, 
+to assess both effectiveness, explainability, and data-centric controllability. 
+%
+The results show that the proposed approach extends \ac{AutoML} beyond model-centric optimization 
+by enabling iterative refinement of pipeline specifications, 
+improved transparency of design choices, 
+and tighter integration with \ac{MLOps} practices such as experiment tracking and reproducibility. 
+%
+We conclude by discussing limitations, 
+risks associated with \ac{LLM}-based automation, 
+and future directions toward trustworthy, specification-driven \ac{AutoML} systems. 
 \end{abstract}
 
 %%Graphical abstract
