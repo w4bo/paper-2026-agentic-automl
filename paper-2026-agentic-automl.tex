@@ -126,10 +126,15 @@ placeholder 3
   \item AutoML today: effective but narrowly model-centric
   \item Mismatch between AutoML practice and data-centric AI principles
   \item AutoML as an MLOps problem of data-driven system design, not only optimization
+  \begin{itemize}
+    \item need to automatize the entire ML pipeline (from data preprocessing to model evaluation)
+    \item need to open the black box and make automated decisions traceable and explainable
+  \end{itemize}
   \item Contributions and scope
 \end{itemize}
 
 \section{Background and Motivation}
+
 \subsection{Model-centric vs data-centric AI}
 \begin{itemize}
   \item What data-centric AI means in practice
@@ -146,12 +151,37 @@ placeholder 3
 
 \subsection{Agentic AI for controlled automation}
 \begin{itemize}
+  \item Overview on pre-trained LLMs and their NLP capabilities
   \item Agents as orchestration and control mechanisms
-  \item Why prompting-only LLM usage is insufficient
+  \item Prompt engineering overview (structured prompts, few-shot, chain-of-thought)
+  \item LangGraph approach to agentic system design
+  \item mention LLM-as-a-Judge approach 
+  \item mention technicalities (token limits, cost, latency, model size, etc.), take inspiration from \cite{CiattoAMO25}
+\end{itemize}
+
+\subsection{Related Works}
+\begin{itemize}
+  \item non-LLM-related AutoML systems (e.g., AutoSklearn, FLAML, etc.)
+  \begin{itemize}
+    \item TODO: for each one, motivate why they are not end-to-end, or not data-centric, or not explainable, etc.
+  \end{itemize}
+  \item agentic or LLM-related AutoML systems
+  \begin{itemize}
+    \item TODO: for each one, motivate why we're different
+  \end{itemize}
 \end{itemize}
 
 \section{Problem Statement and Assumptions}
+
+\begin{figure}
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/agentic-automl-research-line.pdf}
+  \caption{Research line overview (TODO: make top-left part partially transparent to highlight it's not the focus of this paper).}
+  \label{fig:research-line}
+\end{figure}
+
 \begin{itemize}
+  \item Overview on research line (TODO discuss \cref{fig:research-line})
   \item End-to-end AutoML requirements revisited
   \item Assumptions:
     \begin{itemize}
@@ -162,103 +192,220 @@ placeholder 3
   \item Research questions, including data-centric control
 \end{itemize}
 
-\section{Specification-Driven, Data-Centric AutoML}
-\mmnote{Questa sezione mi sembra un po' flottante. Ha forse senso spostare queste sotto sezioni altrove?}
-\subsection{The role of the specification}
-\mmnote{Questa ad esempio nella sezione di implementazione}
+\section{A Specification Language for Data-Centric AutoML}
+
+\subsection{Abstract design of the specification}
+
+What the specification expresses and why
 \begin{itemize}
-  \item YAML spec as a persistent data-centric artifact
-  \item Encoding assumptions, constraints, and preferences about data
-  \item Versioning, inspection, and iterative refinement
+  \item ML phases and their ordering
+  \item ML techniques and hints/indications about when to use them (or not)
+  \item Hyper parameters ranges
+  \item Data-aware condition language
+  \item pipeline should account for test-set separation, and validation as admissible steps
+  \begin{itemize}
+    \item e.g classification is assessed via accuracy for balanced classes, or f1 score for unbalanced ones
+    \item e.g. regression is assessed via r2 score, or mse, or the alike (I don’t remember the criterion for choice)
+    \item these are nice examples of decision that depend on data and data distribution and imply reasoning in the execution-plan-graph (EPG) generation phase, later to be explained
+  \end{itemize}
+  \item Purpose: allow humans to encode their knowledge about ML pipeline 
+    + allowing a software system to "run" the specification
 \end{itemize}
 
-\subsection{From data understanding to operational pipelines}
-\mmnote{Questa invece nell'architettura}
+\subsection{Concrete syntax}
+
 \begin{itemize}
-  \item How specification refinement mirrors data-centric workflows
-  \item Separation between data decisions and model decisions
+  \item YAML like to allow for easy human readability and writability
+  \item Clear semantics to allow for automatic parsing and execution, and validation
+  \item Keep it possible for LLMs to generate it (uncovered part of the research line, yet to be investigated)
+  \item Present the concrete syntax by examples
 \end{itemize}
 
-\section{Agentic Architecture}
+\section{Agentic Architecture for Specification-Driven AutoML}
+
 \subsection{Architecture overview}
+
+What the overall systems does
 \begin{itemize}
-  \item Agents, tools, LLMs, and execution environment
-  \item Boundary between algorithmic and generative components
+  \item End2end AutoML: dataset in, trained model out + predictions + evaluation
+  \begin{itemize}
+    \item trained model is selected by automatic model selection + automatic hyperparameter optimization
+    %
+    \begin{itemize}
+      \item automatic model selection may rely on the hints given in the specification
+      \item automatic hyperparameter optimization should explore the ranges given in the specification
+      \item automatic HPO may leverage existing AutoML libraries (e.g., FLAML) or alternatively generate custom HPO code (e.g., using Optuna or at least Scikit Learn grid/search)
+    \end{itemize}
+
+    \item as a byproduct, explanations are outputted along the way 
+      about decisions being taken and insights about the data being discovered
+
+    \item MLOps techniques are included by design (e.g., data versioning, test-set separation, validation, reproducibility)
+  \end{itemize}
+
+  \item TODO: define format for logging decisions as they are taken by the overall AutoML pipeline, 
+    so to make it possible to build explanations out of them
 \end{itemize}
 
-\subsection{Reason--Generate--Validate loop}
+\subsection{Overall functioning}
+
 \begin{itemize}
-  \item Iterative synthesis grounded in data constraints
-  \item Failure detection and correction
+  \item Macro steps: 1. generate execution plan as a DAG, 2. verify the plan, 3. generate the code, 4. execute the code
+  %
+  \begin{itemize}
+    \item meanwhile, collect artifacts, models, metrics, and parameters via MLflow
+    \item log explanations about decisions being taken along the way
+  \end{itemize}
+
+  \item About step 1 and 2 (generate execution plan as a DAG and verify the plan)
+  \begin{itemize}
+    \item define how the DAG is structured (meaning of nodes, and edges) motivate why DAG
+    \item explain principles behind the conversion from specification to DAG
+    \item Reason-Generate-Validate loop for agents to iteratively create the DAG via LLM calls
+    %
+    \begin{itemize}
+      \item in the paper: present LangGraph state machine (without mentioning LangGraph explicitly)
+    \end{itemize}
+    \item The approach ensures the generated plan is valid, but need to explain what valid means in this context
+    \begin{itemize}
+      \item what validation checks are performed?
+    \end{itemize}
+  \end{itemize} 
+
+  \item About step 3 and 4 (generate the code and execute the code)
+  \begin{itemize}
+    \item Shape of the target code, pick the best among the following hypotheses:
+    \begin{enumerate}
+      \item a single monolithic Python script with all steps, optionally not executed depending on command line or env variables
+      \item multiple Python scripts with redundancies (copy pasted code among scripts)
+      \item multiple Python scripts with shared modules (e.g., utils.py) to avoid redundancies
+      \item single Jupyter notebook with all steps in different cells, possibly leveraging shared modules
+    \end{enumerate}
+    \item Explain principles behind the conversion from DAG to code
+    %
+    \begin{itemize}
+      \item this is where we say that DAG \textbf{paths} are enumerated and each path is converted to code
+    \end{itemize}
+    \item Reason-Generate-Validate loop for agents to iteratively create the code via LLM calls
+    \item The approach ensures the generated code is valid, but need to explain what valid means in this context
+    \begin{itemize}
+      \item what validation checks are performed?
+      \item mention unit-test generation approach
+    \end{itemize}
+  \end{itemize}
+
+  \item About explanations
+  \begin{itemize}
+    \item What is being explained?
+    \begin{itemize}
+      \item the decision making behind how the ML pipeline is designed
+    \end{itemize}
+    \item Who is explaining and to whom?
+    \begin{itemize}
+      \item The overall AutoML system should be able to explain its choices...
+      \item ... to the end user, the one who will eventually run the ML pipeline or exploit its outcomes
+    \end{itemize}
+    \item How? (What is an explanation in this context?)
+    \begin{itemize}
+      \item natural language text + charts or tables describing insights gathered about the data along the way, and how they influenced the design of the pipeline
+      \item TODO: define actual format
+    \end{itemize}
+    \item When is the explanation being generated? Where is the user supposed to see it?
+    \begin{enumerate}
+      \item either in the final script (comments) or in the final notebook (text cells),
+      \item or along the way in the form of logs (command line output, or MLflow logs),
+      \item or both
+    \end{enumerate}
+  \end{itemize}
 \end{itemize}
 
-\subsection{Data-centric explainability}
-\begin{itemize}
-  \item Explaining why certain data transformations are chosen
-  \item Traceability from specification to execution plan to code
-\end{itemize}
+\section{Prototype Implementation and Technical Details}
 
-\section{Prototype Implementation}
+Provide some major technical details, such as:
 \begin{itemize}
-  \item System components
-  \item Execution plan generation
-  \item Integration with existing AutoML libraries as backends, not competitors
+  \item examples of promots used for the different steps and examples of expected responses (DAG generation, code generation, validation, explanation)
+  \item models being used, temperature, token limits, etc.
+  \item technical details about the implementation of the agentic loop (e.g., LangGraph state machine, or custom implementation)
+  \item examples of prompts for LLM-as-a-Judge approach for validation
+  \item examples of automated tests being generated for code validation
+  \item examples of generated code
 \end{itemize}
 
 \section{Experimental Evaluation}
+
 \subsection{Experimental design}
+
+Choice of datasets:
 \begin{itemize}
-  \item Dataset diversity and avoidance of memorization bias
-  \item Tasks and evaluation setup
+  \item heterogeneous datasets (in terms of sorts of data, size, dimensionality etc) to test the generality of the approach
+  \begin{itemize}
+    \item take inspiration from \cite{FranciaGP23}: e.g. wilt, texture, madelon, har, adult, mnist\_784
+  \end{itemize}
+  \item (optional, maybe to this only upon reviewer request)
+    use also synthetic datasets (or uncommon ones) to account for the bias of LLMs toward memorized datasets, 
+    and to test the ability of the system to generalize to partially unfamiliar data
+  \begin{itemize}
+    \item in the appendix, detail how synthetic datasets are generated, and how they are designed to be partially unfamiliar to the LLM 
+      (e.g., by including features with uncommon names, or by including uncommon data distributions)
+  \end{itemize}
 \end{itemize}
+
+\subsection{Experiment A: our approach works well}
+
+General experiment design, to be repeated for each dataset:
+\begin{enumerate}
+  \item starting from a common, general purpose specification, good for most scenarios...
+  \item run AutoML pipeline with the proposed agentic architecture on each dataset
+  \item test whether the result is produces a good model choice with good model performance
+  \item test whether the generated explanation effectively elicit and motivate the design choices being made
+  \item monitor execution time, cost, and other technical details
+\end{enumerate}
+
+\subsection{Experiment B: our approach allows for data-centric control}
 
 \subsection{Evaluation dimensions}
-\begin{itemize}
-  \item Pipeline correctness and robustness
-  \item Stability under specification refinement
-  \item Quality of data-centric explanations
-\end{itemize}
+
+General experiment, to be repeated only one on a single dataset of choice (maybe a complex one)
+\begin{enumerate}
+  \item starting from a poorly detailed specification
+  \item run AutoML pipeline with the proposed agentic architecture on the dataset
+  \item reach decent model, use explainations to derive novel rules to be added to the specification, and update the specification accordingly
+  \begin{itemize}
+    \item maybe use LLMs again? 
+  \end{itemize}
+  \item run AutoML pipeline again with the updated specification
+  \item test whether the result produces a better model than before
+\end{enumerate}
 
 \subsection{Results}
+
 \begin{itemize}
-  \item Quantitative outcomes
-  \item Qualitative inspection of generated pipelines and specifications
+  \item Quantitative outcomes, charts tables, per experiment
+  \item References to code, datasets, and generated results
 \end{itemize}
 
-\section{Discussion}
-\subsection{Data-centric control vs classical AutoML}
-\begin{itemize}
-  \item What control is gained and what remains unsolved
-\end{itemize}
+\subsection{Discussion}
 
-\subsection{Relation to human-centered AutoML}
 \begin{itemize}
-  \item Similarities and differences with constraint-based approaches (e.g., HAMLET)
-  \item Advantages of specification-driven iteration
+  \item Experiment A: proves that our approach works well 
+    (w.r.t. automatising end-to-end AutoML, and providing explanations about the design choices being made)
+  \item Experiment B: proves that our approach allows for data-centric control over the design of the ML pipeline
+  \item Comment transversal aspects such as execution time, cost, and technical details
+  \item Add blabla
 \end{itemize}
 
 \subsection{Limitations and risks}
+
 \begin{itemize}
   \item Dependence on LLM behavior
   \item Cognitive load of specification authoring
   \item Out-of-scope: data collection and labeling
 \end{itemize}
 
-\section{Related Work}
-\begin{itemize}
-  \item AutoML systems
-  \item Data-centric AI
-  \item Agentic AI and tool-using LLMs
-  \item Human-in-the-loop ML
-  \item Recall to compare with \cite{FranciaGP23}
-\end{itemize}
-
 \section{Conclusions and Future Work}
 \begin{itemize}
   \item Summary of contributions
-  \item Semi-automatic specification extraction
-  \item Verification, governance, and CI/CD for agentic AutoML
-  \item Broader implications for data-centric MLOps
+  \item Future works
 \end{itemize}
 
 \bibliography{bibliography}
