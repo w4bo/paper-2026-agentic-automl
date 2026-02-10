@@ -164,33 +164,7 @@ placeholder 3
 
 \section{Problem Statement and Assumptions}
 \label{sec:problem-statement-and-assumptions}
-
-\begin{figure}
-  \centering
-  \includegraphics[width=\textwidth]{figures/agentic-automl-research-line}
-  \caption{
-    Research line overview.
-    %
-    \emph{Textual documentation} from -- possibly eterogeneous -- sources feeds into the agentic system.
-    %
-    The \emph{blue agent} distills the documentation into a structured \emph{specification},
-    which is then used by the \emph{green agent} as the input to perform \emph{deliberation},
-    i.e., creating an execution plan to fulfill the specification.
-    %
-    The green agent will use,
-    or craft if needed,
-    \emph{\ac{ML} libraries} and \emph{tools} in the form of Python code to be executed in a \emph{and-to-end \ac{ML} script}.
-    %
-    \Acp{LLM} are exploited as a service by agents in order to generate code.
-    %
-    The final \emph{end-to-end \ac{ML} script} supports the user in the entire \ac{ML} pipeline,
-    from data preprocessing to model evaluation.
-  }
-  \label{fig:research-line}
-\end{figure}
-
-\mmnote{(TODO: make top-left part of \Cref{fig:research-line} partially transparent to highlight it's not the focus of this paper)}
-
+%
 \ac{ML} projects typically follow a well-established end-to-end pipeline,
 comprising data understanding and preprocessing, model selection, hyperparameter optimisation, and evaluation.
 %
@@ -224,6 +198,32 @@ understood here as the ability for a wide range of stakeholders to meaningfully 
 
 \subsection{Overview of the research line}
 \label{subsec:overview-of-the-research-line}
+%
+\begin{figure}
+  \centering
+  \includegraphics[width=\textwidth]{figures/agentic-automl-research-line}
+  \caption{
+    Research line overview.
+    %
+    \emph{Textual documentation} from -- possibly eterogeneous -- sources feeds into the agentic system.
+    %
+    The \emph{blue agent} distills the documentation into a structured \emph{specification},
+    which is then used by the \emph{green agent} as the input to perform \emph{deliberation},
+    i.e., creating an execution plan to fulfill the specification.
+    %
+    The green agent will use,
+    or craft if needed,
+    \emph{\ac{ML} libraries} and \emph{tools} in the form of Python code to be executed in a \emph{and-to-end \ac{ML} script}.
+    %
+    \Acp{LLM} are exploited as a service by agents in order to generate code.
+    %
+    The final \emph{end-to-end \ac{ML} script} supports the user in the entire \ac{ML} pipeline,
+    from data preprocessing to model evaluation.
+  }
+  \label{fig:research-line}
+\end{figure}
+%
+\mmnote{(TODO: make top-left part of \Cref{fig:research-line} partially transparent to highlight it's not the focus of this paper)}
 %
 \Cref{fig:research-line} provides a high-level overview of the research line explored in this work.
 %
