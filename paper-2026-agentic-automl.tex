@@ -222,6 +222,27 @@ In this paper,
 we do not focus on the extraction of data knowledge from textual sources,
 but rather on how to leverage it once it has been encoded in a structured specification.
 
+The knowledge is fed into an agent which distills it into a structured specification;
+the agent can make use of \acp{LLM} to perform this distillation task.
+%
+Moreover, the agent can generate code that leverages existing \ac{ML} libraries and tools to perform the distillation task,
+and the generated code can be executed to produce the structured specification.
+%
+Details about the nature of the structured specification are provided in \Cref{sec:specification-language}.
+
+A -- possibly different -- agent takes the structured specification as input and performs deliberation to create an execution plan to fulfill the specification.
+%
+Again, the agent can make use of \acp{LLM} to perform the deliberation task,
+and can use,
+and generate when needed,
+code that leverages existing \ac{ML} libraries and tools.
+%
+The generated code snippets operates the end-to-end \ac{ML} final Python script,
+while the deliberation controls it by deciding the ordering and the conditions for executing the different code snippets.
+%
+The final script consists of one single Python script, or a Jupyter notebook, that supports the user in the entire \ac{ML} pipeline,
+including data preprocessing, model selection, hyperparameter optimization, and evaluation.
+
 
 
 \begin{itemize}
@@ -237,8 +258,11 @@ but rather on how to leverage it once it has been encoded in a structured specif
 \end{itemize}
 
 \section{A Specification Language for Data-Centric AutoML}
+\label{sec:specification-language}
 
 \subsection{Abstract design of the specification}
+\label{subsec:abstract-design-of-the-specification}
+
 
 What the specification expresses and why
 \begin{itemize}
