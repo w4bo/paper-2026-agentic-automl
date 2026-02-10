@@ -191,71 +191,132 @@ placeholder 3
 
 \mmnote{(TODO: make top-left part of \Cref{fig:research-line} partially transparent to highlight it's not the focus of this paper)}
 
-\ac{ML} projects and applications share a common pipeline structure,
-where data preprocessing, model selection, hyperparameter optimization, and evaluation are key phases.
+\ac{ML} projects typically follow a well-established end-to-end pipeline,
+comprising data understanding and preprocessing, model selection, hyperparameter optimisation, and evaluation.
 %
-This pipeline has been repeated endlessly across different datasets, domains, and applications,
-by data scientists and \ac{ML} practitioners,
-who have developed considerable knowledge about how to design it effectively.
+Despite the apparent standardisation of this workflow,
+its concrete instantiation remains largely manual, repetitive, and difficult to trace or explain.
 %
-Still,
-this process remains largely manual, repetitive,
-and not easily traceable and explainable.
-%
-Moreover,
-the design and implementation of a \ac{ML} pipeline is not a trivial task for novice data scientists and practitioners,
-who may struggle to understand the implications of different design choices,
-and to effectively leverage their data knowledge in the process.
-%
-The proposed agentic automated \ac{ML} system aims to address these issues by providing a structured, specification-driven approach to pipeline design,
-where data-centric knowledge can be explicitly encoded and leveraged by the system to generate effective and explainable \ac{ML} pipelines.
+Over time, data scientists and \ac{ML} practitioners have accumulated substantial expertise on how to design effective pipelines across datasets and domains;
+however,
+this knowledge is often implicit,
+scattered across heterogeneous artefacts,
+and rarely formalised in a way that can be systematically reused or revised.
 
-\Cref{fig:research-line} provides an overview of the agentic automated \ac{ML} system.
+This situation poses two complementary challenges.
 %
-Textual data sources drive the whole process,
-as they are the input for the system and the medium through which data knowledge is encoded.
+First,
+pipeline design requires significant expertise,
+making it difficult for novice practitioners to understand the downstream implications of early design choices.
 %
-Data sources can be heterogeneous in nature -- documentation, code and comments\footnote{\url{github.com} and \url{kaggle.com} are notable examples of public repositories that can be used for this purpose}, books, regulations --
-and come from different stakeholders---data scientists, domain experts, etc.
+Second,
+even for experienced data scientists,
+the iterative refinement of pipelines remains cumbersome,
+as insights gained during experimentation are not easily fed back into a structured representation of data knowledge.
 %
-In this paper,
-we do not focus on the extraction of data knowledge from textual sources,
-but rather on how to leverage it once it has been encoded in a structured specification.
-
-The knowledge is fed into an agent which distills it into a structured specification;
-the agent can make use of \acp{LLM} to perform this distillation task.
+As a consequence,
+current automated \ac{ML} solutions tend to prioritise algorithmic optimisation,
+while offering limited support for transparency, human oversight, and participatory control.
 %
-Moreover, the agent can generate code that leverages existing \ac{ML} libraries and tools to perform the distillation task,
-and the generated code can be executed to produce the structured specification.
-%
-Details about the nature of the structured specification are provided in \Cref{sec:specification-language}.
-
-A -- possibly different -- agent takes the structured specification as input and performs deliberation to create an execution plan to fulfill the specification.
-%
-Again, the agent can make use of \acp{LLM} to perform the deliberation task,
-and can use,
-and generate when needed,
-code that leverages existing \ac{ML} libraries and tools.
-%
-The generated code snippets operates the end-to-end \ac{ML} final Python script,
-while the deliberation controls it by deciding the ordering and the conditions for executing the different code snippets.
-%
-The final script consists of one single Python script, or a Jupyter notebook, that supports the user in the entire \ac{ML} pipeline,
-including data preprocessing, model selection, hyperparameter optimization, and evaluation.
+This tension directly impacts the broader goal of \emph{democratic \ac{AI}},
+understood here as the ability for a wide range of stakeholders to meaningfully inspect, influence, and revise the behaviour of \ac{ML} systems throughout their lifecycle.
 
 
+\paragraph{Overview of the research line}
+\Cref{fig:research-line} provides a high-level overview of the research line explored in this work.
+%
+The process is driven by textual sources that encode data-related knowledge,
+potentially originating from heterogeneous stakeholders and artefacts,
+such as technical documentation, code repositories, comments, books, or regulatory documents.
+%
+While the extraction of such knowledge from raw text is an important problem, it is not the focus of this paper.
+%
+Instead,
+we assume that relevant data knowledge can be distilled into a structured form and focus on how such a representation can be exploited to support end-to-end \ac{AutoML} in a way that promotes accessibility and controllability.
+
+In the proposed architecture,
+a first agent is responsible for distilling the available knowledge into a structured specification.
+%
+This agent may leverage \acp{LLM} both to interpret textual inputs and to generate executable code that operationalises the distillation process.
+%
+The resulting specification constitutes an explicit,
+machine-interpretable representation of data-centric and methodological constraints.
+%
+By externalising such knowledge,
+the specification acts as an interface between human intent and automated execution,
+thus enabling forms of interaction that are central to a democratic \ac{AI} perspective.
+%
+Details about the specification language and its expressiveness are discussed in \Cref{sec:specification-language}.
+
+A second,
+possibly distinct,
+agent takes the structured specification as input and performs deliberation.
+%
+Deliberation consists in constructing an execution plan that fulfils the specification by orchestrating existing \ac{ML} libraries and tools,
+or by generating new code fragments when necessary.
+%
+The outcome is an end-to-end \ac{ML} artefact,
+in the form of a single Python script or a Jupyter notebook,
+covering the entire pipeline from data preprocessing to evaluation.
+%
+In this setting,
+\acp{LLM} are exploited as a service by the agents to support code generation,
+while control over the pipeline structure is maintained at the level of the specification and the deliberation logic,
+rather than being fully delegated to opaque optimisation procedures.
+
+\paragraph{Revisiting end-to-end \ac{AutoML} requirements.}
+From an end-to-end perspective,
+effective \ac{AutoML} systems should go beyond the optimisation of models and hyperparameters.
+%
+They should support the explicit representation of data-related assumptions,
+enable iterative refinement driven by experimental feedback,
+and provide transparency over the rationale underlying pipeline construction.
+%
+These properties are not only desirable from an engineering standpoint,
+but are also key enablers of democratic AI,
+as they allow practitioners to understand, contest, and revise automated decisions.
+%
+In particular, data transformations and preprocessing steps play a dominant role in shaping downstream model behaviour,
+yet they are often treated as secondary or fixed components.
+%
+A specification-driven approach allows such decisions to be first-class citizens,
+making them amenable to inspection, revision, and controlled automation.
+
+\paragraph{Assumptions}
+The proposed framework is grounded on the following assumptions:
 
 \begin{itemize}
-  \item Overview on research line (TODO discuss \cref{fig:research-line})
-  \item End-to-end AutoML requirements revisited
-  \item Assumptions:
-    \begin{itemize}
-      \item Data scientists want to encode and revise data knowledge
-      \item Insights emerge through iterative execution
-      \item Data transformations dominate downstream model behavior
-    \end{itemize}
-  \item Research questions, including data-centric control
+  \item \textbf{Data scientists seek to encode and revise data knowledge.}
+  %
+  Practitioners are willing to externalise their understanding of the data, constraints, and design preferences into an explicit representation that can be inspected, shared, and modified over time, lowering the barrier to participation in the \ac{ML} development process.
+
+  \item \textbf{Insights emerge through iterative execution.}
+  %
+  Meaningful understanding of data and pipeline behaviour arises incrementally, as the result of repeated executions, evaluations, and refinements, rather than from a single optimisation run.
+
+  \item \textbf{Data transformations dominate downstream model behaviour.}
+  %
+  Choices made during data preprocessing and transformation often have a stronger impact on performance and robustness than the selection of a specific learning algorithm or set of hyperparameters, making them a critical locus of human control.
 \end{itemize}
+
+\paragraph{Research questions}
+Building on these assumptions,
+this work opens the door to several research questions centred on data-centric control and democratic \ac{AI} in agentic \ac{AutoML} systems.
+%
+In particular, we aim to investigate:
+%
+\begin{inlinelist}
+  %
+  \item how structured, specification-driven representations of data knowledge affect the transparency, controllability, and accessibility of automated pipeline generation,
+  %
+  \item whether iterative, agent-driven deliberation can effectively integrate experimental feedback to support human-in-the-loop refinement of data-centric decisions, and
+  %
+  \item to what extent explicit control over data transformations enables more robust, explainable, and democratically governed \ac{ML} pipelines compared to model-centric optimisation approaches.
+  %
+\end{inlinelist}
+%
+The experimental evaluation presented \Cref{sec:experimental-evaluation} is designed to provide empirical evidence in support of these questions.
+
 
 \section{A Specification Language for Data-Centric AutoML}
 \label{sec:specification-language}
@@ -400,6 +461,7 @@ Provide some major technical details, such as:
 \end{itemize}
 
 \section{Experimental Evaluation}
+\label{sec:experimental-evaluation}
 
 \subsection{Experimental design}
 
