@@ -35,7 +35,6 @@
 
 \usepackage{paper-2026-agentic-automl}
 
-
 \begin{document}
 
 \begin{frontmatter}
@@ -402,6 +401,7 @@ By allowing practitioners to encode, revise, and share their knowledge,
 while enabling automated reasoning and execution,
 it provides a concrete foundation for data-centric and democratic \ac{AutoML}.
 
+
 \subsection{Concrete syntax}
 \label{subsec:concrete-syntax}
 %
@@ -430,8 +430,111 @@ Rather than presenting a full formal grammar, we introduce the concrete syntax t
 These examples illustrate how pipeline phases, alternative techniques, ordering constraints, and conditional rules can be combined to define a rich yet controlled space of admissible \ac{ML} pipelines.
 
 
+\subsubsection{Pipeline steps and algorithmic alternatives}
+\label{subsubsec:specification-by-example-steps}
+%
+\lstinputlisting[
+  language=yaml,
+  caption={Excerpt of a specification defining pipeline steps and candidates.},
+  label={lst:spec-steps}
+]{listings/spec-steps.yml}
+%
+\Cref{lst:spec-steps} shows an excerpt of the specification defining pipeline steps and their admissible algorithmic alternatives.
+%
+Each step corresponds to a logical phase of the \ac{ML} pipeline and is associated with a set of candidate techniques,
+optionally parameterised by explicit hyperparameter domains.
+%
+This construct specifies that the \texttt{normalization} step may be instantiated using either standard scaling or min-max scaling,
+while the \texttt{classification} step is terminal and admits multiple classifiers.
+%
+Hyperparameters are expressed as finite domains or ranges,
+defining a structured search space without committing to a specific optimisation strategy.
+%
+By design,
+the specification does not prescribe that all steps must be present,
+but rather enumerates admissible choices that can be combined subject to global constraints.
+
+
+\subsubsection{Partial ordering and pipeline structure}
+\label{subsubsec:specification-by-example-ordering}
+%
+\lstinputlisting[
+  language=yaml,
+  caption={Excerpt of a specification defining partial ordering constraints between pipeline steps.},
+  label={lst:spec-ordering}
+]{listings/spec-ordering.yml}
+%
+Pipeline structure is constrained through partial ordering rules,
+which define precedence relations between steps without enforcing a total order.
+%
+An example is reported in \Cref{lst:spec-ordering}.
+%
+These rules specify that, whenever both steps are present,
+\texttt{imputation} must precede \texttt{normalization},
+and feature extraction must precede classification.
+%
+Such constraints induce a directed acyclic structure over pipeline steps and enable the automatic construction of execution-plan graphs during deliberation.
+%
+Importantly,
+ordering rules are applied conditionally,
+only when the involved steps appear in the pipeline, thus preserving flexibility.
+
+
+\subsubsection{Declarative constraints and data-centric best practices}
+\label{subsubsec:specification-by-example-constraints}
+%
+\lstinputlisting[
+  language=yaml,
+  caption={Excerpt of a specification defining declarative constraints encoding data-centric best practices.},
+  label={lst:spec-constraints}
+]{listings/spec-constraints.yml}
+%
+The most distinctive aspect of the specification language lies in its declarative constraint mechanism.
+%
+Constraints encode data-centric best practices and modelling assumptions using \texttt{if--require--forbid} rules,
+as illustrated in \Cref{lst:spec-constraints}.
+%
+These constraints state that distance-based classifiers require normalisation and feature selection,
+while \acp{NN} require normalised inputs and forbid discretisation.
+%
+Such rules are independent of the concrete execution and are checked against candidate pipelines during validation.
+%
+This mechanism allows human expertise to be expressed at the level of \emph{why} certain design choices are appropriate,
+rather than being implicitly embedded in procedural code.
+
+
+\subsubsection{Semantic validation and executability}
+\label{subsubsec:specification-by-example-validation}
+%
+Although expressed in a lightweight YAML syntax, the specification has a precise operational semantics.
+%
+Each specification can be parsed into a structured internal representation,
+validated against structural, ordering, and constraint-based requirements, and ultimately executed.
+%
+Validation encompasses multiple aspects, including:
+\begin{inlinelist}
+  \item admissibility of pipeline steps and candidate values,
+  \item satisfaction of mandatory, initial, and terminal step constraints,
+  \item connectivity and consistency of the induced pipeline graph, and
+  \item satisfaction of all declarative constraints.
+\end{inlinelist}
+%
+When violations occur,
+the system can provide structured feedback explaining which assumptions or best practices have been breached.
+
+This tight coupling between a human-readable syntax and an executable semantics is a key enabler of the proposed agentic architecture.
+%
+It allows the specification to function both as a shared artefact for human understanding
+and as a formal object over which automated deliberation and execution can be performed.
+%
+As such,
+it provides a concrete foundation for data-centric and democratic \ac{AutoML},
+where pipeline behaviour is not only optimised, but also understandable, controllable, and revisable.
+
+
 
 \section{Agentic Architecture for Specification-Driven AutoML}
+\label{sec:agentic-architecture-for-specification-driven-automl}
 
 \subsection{Architecture overview}
 

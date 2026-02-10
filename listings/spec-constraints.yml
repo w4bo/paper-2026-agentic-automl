@@ -1,0 +1,9 @@
+constraints:
+  - if:
+      classification: knn
+    require: [normalization, features]
+
+  - if:
+      classification: nn
+    require: [normalization]
+    forbid: [discretization]

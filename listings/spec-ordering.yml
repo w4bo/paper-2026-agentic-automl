@@ -1,0 +1,5 @@
+partial_ordering:
+  - before: imputation
+    after: normalization
+  - before: features
+    after: classification

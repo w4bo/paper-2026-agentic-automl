@@ -10,6 +10,8 @@
 %% \RequirePackage{amsthm}
 \RequirePackage[inline]{enumitem}
 \RequirePackage{hyperref}
+\RequirePackage{listings}
+\RequirePackage{color}
 \RequirePackage{myacronyms}
 \RequirePackage{mytodonotes}
 \RequirePackage{cleveref} % import this as the last one!
@@ -21,10 +23,28 @@
 
 \journal{Future Generation Computer Systems}
 
+\newcommand\YAMLcolonstyle{\color{red}\mdseries}
+\newcommand\YAMLkeystyle{\color{black}\bfseries}
+\newcommand\YAMLvaluestyle{\color{blue}\mdseries}
+
+\makeatletter
+
+% here is a macro expanding to the name of the language
+% (handy if you decide to change it further down the road)
+\lstdefinelanguage{yaml}{
+  keywords={true,false,null,y,n},
+  keywordstyle=\color{blue}\bfseries,
+  basicstyle=\ttfamily\small,
+  sensitive=false,
+  comment=[l]{\#},
+  commentstyle=\color{gray}\ttfamily,
+  stringstyle=\color{teal}\ttfamily,
+  morestring=[b]',
+  morestring=[b]"
+}
+
 % Custom environments
 \newenvironment{inlinelist}{\begin{enumerate*}[label=\emph{(\roman*)}]}{\end{enumerate*}}
-
-
 
 %%%%%%% FIX CLEVEREF/ACRONYM https://tex.stackexchange.com/questions/735500/problem-with-amsmath-cleveref-acronym
 \makeatletter

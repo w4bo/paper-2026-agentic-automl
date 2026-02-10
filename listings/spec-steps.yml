@@ -1,0 +1,22 @@
+pipeline:
+  steps:
+    normalization:
+      candidates:
+        - standard:
+            params: {}
+        - minmax:
+            params:
+              feature_range:
+                - [0, 1]
+
+    classification:
+      terminal: true
+      candidates:
+        - knn:
+            params:
+              n_neighbors: [5, 11]
+              weights: [uniform, distance]
+        - rf:
+            params:
+              n_estimators: [200]
+              max_depth: [null, 20]
