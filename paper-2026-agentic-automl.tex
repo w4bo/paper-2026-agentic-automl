@@ -323,35 +323,113 @@ The experimental evaluation presented \Cref{sec:experimental-evaluation} is desi
 
 \section{A Specification Language for Data-Centric AutoML}
 \label{sec:specification-language}
+%
+We introduce the specification language underlying the proposed agent \ac{AutoML} architecture.
+%
+The language is designed to support a data-centric and democratic view of automated pipeline construction,
+in which human knowledge about data, modelling assumptions, and best practices can be explicitly encoded, inspected and revised,
+while remaining executable by the automated system.
 
 \subsection{Abstract design of the specification}
 \label{subsec:abstract-design-of-the-specification}
+%
+At high level,
+the specification expresses a structured space of admissible \ac{ML} pipelines rather than a single, fixed workflow.
+%
+Its purpose is twofold:
+%
+\begin{inlinelist}
+  \item to allow human practitioners to externalise and formalise their knowledge about \ac{ML} pipeline design, and
+  %
+  \item to enable a software system to automatically validate and execute such knowledge.
+\end{inlinelist}
 
+\paragraph{Pipeline structure and ordering}
+%
+The specification explicitly models the main phases of an end-to-end \ac{ML} pipeline,
+including data preprocessing, feature engineering, rebalancing, and learning.
+%
+Rather than imposing a total order,
+the specification supports partial ordering constraints between phases.
+%
+This choice reflects the fact that multiple valid pipeline structures may exist and enables the automatic construction of execution-plan graphs during deliberation.
+%
+Terminal phases, such as classification or regression,
+mark admissible pipeline endpoints,
+ensuring global structural consistency.
 
-What the specification expresses and why
-\begin{itemize}
-  \item ML phases and their ordering
-  \item ML techniques and hints/indications about when to use them (or not)
-  \item Hyper parameters ranges
-  \item Data-aware condition language
-  \item pipeline should account for test-set separation, and validation as admissible steps
-  \begin{itemize}
-    \item e.g classification is assessed via accuracy for balanced classes, or f1 score for unbalanced ones
-    \item e.g. regression is assessed via r2 score, or mse, or the alike (I don’t remember the criterion for choice)
-    \item these are nice examples of decision that depend on data and data distribution and imply reasoning in the execution-plan-graph (EPG) generation phase, later to be explained
-  \end{itemize}
-  \item Purpose: allow humans to encode their knowledge about ML pipeline 
-    + allowing a software system to "run" the specification
-\end{itemize}
+\paragraph{Techniques and data-aware usage constraints}
+%
+For each pipeline phase,
+the specification defines a set of alternative techniques.
+%
+Crucially,
+it also allows the expression of declarative constraints that encode when a technique should be required or forbidden.
+%
+Such constraints capture widely accepted best practices,
+for instance requiring normalisation for distance-based models or forbidding discretisation for \acp{NN}.
+%
+By making these rules explicit,
+the specification shifts domain expertise from implicit code-level decisions to a transparent, inspectable representation.
+
+\paragraph{Hyperparameter domains}
+%
+Hyperparameters are expressed as domains or ranges rather than fixed values.
+%
+This design choice decouples the definition of the search space from the optimisation strategy adopted during execution.
+%
+As a result,
+the specification remains agnostic with respect to the concrete optimisation method,
+while still providing precise control over admissible configurations.
+
+\paragraph{Evaluation and validation}
+%
+An end-to-end \ac{ML} pipeline must account for test-set separation and validation strategies as admissible steps.
+%
+The specification is designed to support data-dependent evaluation choices.
+%
+For instance,
+classification tasks may be assessed using accuracy for balanced datasets or F1-score for imbalanced ones,
+while regression tasks may rely on metrics such as $R^2$ or \ac{MSE}.
+%
+These decisions depend on properties of the data distribution and require reasoning during the execution-plan-graph generation phase,
+which is addressed in later sections.
+
+Overall,
+the specification acts as an explicit interface between human intent and automated execution.
+%
+By allowing practitioners to encode, revise, and share their knowledge,
+while enabling automated reasoning and execution,
+it provides a concrete foundation for data-centric and democratic \ac{AutoML}.
 
 \subsection{Concrete syntax}
+\label{subsec:concrete-syntax}
+%
+The concrete syntax of the specification is designed to balance human usability with machine interpretability.
 
-\begin{itemize}
-  \item YAML like to allow for easy human readability and writability
-  \item Clear semantics to allow for automatic parsing and execution, and validation
-  \item Keep it possible for LLMs to generate it (uncovered part of the research line, yet to be investigated)
-  \item Present the concrete syntax by examples
-\end{itemize}
+The language adopts a YAML-like syntax, favouring readability and ease of authoring.
+%
+This choice lowers the barrier for practitioners to directly interact with the specification,
+supporting participatory and democratic forms of pipeline design.
+%
+Despite its human-oriented surface form,
+the syntax is grounded in a precise semantics.
+%
+Each construct can be automatically parsed, validated, and translated into executable artefacts.
+%
+This ensures that specifications are not merely descriptive,
+but operational,
+enabling their direct use by agentic systems.
+%
+The regular and declarative structure of the syntax is intentionally aligned with formats that \acp{LLM} can generate and manipulate.
+%
+While the systematic study of \acp{LLM} as specification authors is beyond the scope of this paper, the language is designed to make such interactions feasible and robust.
+
+Rather than presenting a full formal grammar, we introduce the concrete syntax through representative examples.
+%
+These examples illustrate how pipeline phases, alternative techniques, ordering constraints, and conditional rules can be combined to define a rich yet controlled space of admissible \ac{ML} pipelines.
+
+
 
 \section{Agentic Architecture for Specification-Driven AutoML}
 
