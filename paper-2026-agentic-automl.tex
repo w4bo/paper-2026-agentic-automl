@@ -53,11 +53,11 @@ automated decisions about data preprocessing, pipeline structure, and validation
 are often implicit, opaque, and difficult to revise, 
 despite their dominant impact on downstream model behaviour. 
 %
-This limits the adoption of data-centric \ac{AI} principles, 
+This limits the adoption of Data-Centric \ac{AI} principles, 
 where explicit reasoning about data assumptions, transformations, and domain knowledge is central.
 %
 In this paper, 
-we propose a specification-driven, data-centric Agentic \ac{AI} architecture for end-to-end \ac{AutoML}. 
+we propose a specification-driven, Data-Centric Agentic \ac{AI} architecture for end-to-end \ac{AutoML}. 
 %
 The approach relies on a human-readable specification language 
 that allows data scientists to explicitly encode data-related assumptions, transformation constraints, evaluation criteria, 
@@ -73,7 +73,7 @@ algorithmic components and optimization routines are kept separate from \ac{LLM}
 ensuring reproducibility and controlled automation.
 %
 We present the overall architecture, a working prototype, and an empirical evaluation on heterogeneous datasets, 
-to assess both effectiveness, explainability, and data-centric controllability. 
+to assess both effectiveness, explainability, and Data-Centric controllability. 
 %
 The results show that the proposed approach extends \ac{AutoML} beyond model-centric optimization 
 by enabling iterative refinement of pipeline specifications, 
@@ -113,7 +113,7 @@ placeholder 3
 \section{Introduction}
 \begin{itemize}
   \item AutoML today: effective but narrowly model-centric
-  \item Mismatch between AutoML practice and data-centric AI principles
+  \item Mismatch between AutoML practice and Data-Centric AI principles
   \item AutoML as an MLOps problem of data-driven system design, not only optimization
   \begin{itemize}
     \item need to automatize the entire ML pipeline (from data preprocessing to model evaluation)
@@ -124,12 +124,33 @@ placeholder 3
 
 \section{Background and Motivation}
 
-\subsection{Model-centric vs data-centric AI}
-\begin{itemize}
-  \item What data-centric AI means in practice
-  \item Limits of equating data-centricity with labeling/cleaning only
-  \item Pipeline design as a data-centric activity
-\end{itemize}
+\subsection{Model-centric vs Data-Centric AI}
+
+% \begin{itemize}
+%   \item What Data-Centric AI means in practice
+%   \item Limits of equating Data-Centricity with labeling/cleaning only
+%   \item Pipeline design as a Data-Centric activity
+% \end{itemize}
+
+Data-Centric AI is an approach to artificial intelligence that emphasizes improving the quality and representativeness of data rather than primarily focusing on machine learning models.
+Data-Centric AI shifts the primary optimization target from model design to data quality, recognizing that high-quality data is a powerful lever for improving system performance.
+The idea is that many real-world systems are limited by issues in the data rather than by insufficient model complexity.
+Examples of issues are mislabeled examples and inconsistent annotation, noisy samples, class imbalance, and insufficient representativeness.
+While in ``traditional'' Model-Centric workflows data scientists attempt to increase performance by trying different models and tuning hyperparameters, Data-Centric AI assumes that the model can even remain fixed while systematic improvements to the input datasets can sensibly increase performance.
+
+For instance, let us consider a classification task in which we want to predict whether a loan application should be approved.
+Suppose we train a simple decision tree classifier on a dataset of past applications.
+In a model-centric approach, if the decision tree achieves unsatisfactory accuracy, we might increase its depth, try a random forest, switch to gradient boosting, or tune hyperparameters such as the splitting criterion and minimum samples per leaf.
+In a Data-Centric approach, we keep the decision tree fixed and instead investigate the dataset.
+During inspection, we could discover that several applicants with excellent credit scores were incorrectly labeled as ``rejected'' due to entry errors.
+We could also observe that low-income applicants are overrepresented in the dataset with respect to middle-income applicants. 
+After correcting these issue and retraining the same decision tree, the performance could improve because the training data now better reflects the true decision patterns.
+
+Of course, Data-Centric AI should not be understood as a replacement for model-centric development, but rather as a complementary perspective since the final performance depends \textit{jointly} on both model capacity and data quality. 
+In real-world systems, an iterative workflow often emerges.
+Fist, a baseline model is trained, its performance are analysed and drive targeted data improvements.
+Once the data is refined, further model refinements may extract additional gains.
+
 
 \subsection{AutoML and its MLOps limitations}
 \begin{itemize}
@@ -152,7 +173,7 @@ placeholder 3
 \begin{itemize}
   \item non-LLM-related AutoML systems (e.g., AutoSklearn, FLAML, etc.)
   \begin{itemize}
-    \item TODO: for each one, motivate why they are not end-to-end, or not data-centric, or not explainable, etc.
+    \item TODO: for each one, motivate why they are not end-to-end, or not Data-Centric, or not explainable, etc.
   \end{itemize}
   \item agentic or LLM-related AutoML systems
   \begin{itemize}
@@ -241,7 +262,7 @@ a first agent is responsible for distilling the available knowledge into a struc
 This agent may leverage \acp{LLM} both to interpret textual inputs and to generate executable code that operationalises the distillation process.
 %
 The resulting specification constitutes an explicit,
-machine-interpretable representation of data-centric and methodological constraints.
+machine-interpretable representation of Data-Centric and methodological constraints.
 %
 By externalising such knowledge,
 the specification acts as an interface between human intent and automated execution,
@@ -303,7 +324,7 @@ The proposed framework is grounded on the following assumptions:
 
 \paragraph{Research questions}
 Building on these assumptions,
-this work opens the door to several research questions centred on data-centric control and democratic \ac{AI} in agentic \ac{AutoML} systems.
+this work opens the door to several research questions centred on Data-Centric control and democratic \ac{AI} in agentic \ac{AutoML} systems.
 %
 In particular, we aim to investigate:
 %
@@ -311,7 +332,7 @@ In particular, we aim to investigate:
   %
   \item how structured, specification-driven representations of data knowledge affect the transparency, controllability, and accessibility of automated pipeline generation,
   %
-  \item whether iterative, agent-driven deliberation can effectively integrate experimental feedback to support human-in-the-loop refinement of data-centric decisions, and
+  \item whether iterative, agent-driven deliberation can effectively integrate experimental feedback to support human-in-the-loop refinement of Data-Centric decisions, and
   %
   \item to what extent explicit control over data transformations enables more robust, explainable, and democratically governed \ac{ML} pipelines compared to model-centric optimisation approaches.
   %
@@ -325,7 +346,7 @@ The experimental evaluation presented \Cref{sec:experimental-evaluation} is desi
 %
 We introduce the specification language underlying the proposed agent \ac{AutoML} architecture.
 %
-The language is designed to support a data-centric and democratic view of automated pipeline construction,
+The language is designed to support a Data-Centric and democratic view of automated pipeline construction,
 in which human knowledge about data, modelling assumptions, and best practices can be explicitly encoded, inspected and revised,
 while remaining executable by the automated system.
 
@@ -399,7 +420,7 @@ the specification acts as an explicit interface between human intent and automat
 %
 By allowing practitioners to encode, revise, and share their knowledge,
 while enabling automated reasoning and execution,
-it provides a concrete foundation for data-centric and democratic \ac{AutoML}.
+it provides a concrete foundation for Data-Centric and democratic \ac{AutoML}.
 
 
 \subsection{Concrete syntax}
@@ -480,18 +501,18 @@ ordering rules are applied conditionally,
 only when the involved steps appear in the pipeline, thus preserving flexibility.
 
 
-\subsubsection{Declarative constraints and data-centric best practices}
+\subsubsection{Declarative constraints and Data-Centric best practices}
 \label{subsubsec:specification-by-example-constraints}
 %
 \lstinputlisting[
   language=yaml,
-  caption={Excerpt of a specification defining declarative constraints encoding data-centric best practices.},
+  caption={Excerpt of a specification defining declarative constraints encoding Data-Centric best practices.},
   label={lst:spec-constraints}
 ]{listings/spec-constraints.yml}
 %
 The most distinctive aspect of the specification language lies in its declarative constraint mechanism.
 %
-Constraints encode data-centric best practices and modelling assumptions using \texttt{if--require--forbid} rules,
+Constraints encode Data-Centric best practices and modelling assumptions using \texttt{if--require--forbid} rules,
 as illustrated in \Cref{lst:spec-constraints}.
 %
 These constraints state that distance-based classifiers require normalisation and feature selection,
@@ -528,7 +549,7 @@ It allows the specification to function both as a shared artefact for human unde
 and as a formal object over which automated deliberation and execution can be performed.
 %
 As such,
-it provides a concrete foundation for data-centric and democratic \ac{AutoML},
+it provides a concrete foundation for Data-Centric and democratic \ac{AutoML},
 where pipeline behaviour is not only optimised, but also understandable, controllable, and revisable.
 
 
@@ -675,7 +696,7 @@ General experiment design, to be repeated for each dataset:
   \item monitor execution time, cost, and other technical details
 \end{enumerate}
 
-\subsection{Experiment B: our approach allows for data-centric control}
+\subsection{Experiment B: our approach allows for Data-Centric control}
 
 \subsection{Evaluation dimensions}
 
@@ -703,7 +724,7 @@ General experiment, to be repeated only one on a single dataset of choice (maybe
 \begin{itemize}
   \item Experiment A: proves that our approach works well 
     (w.r.t. automatising end-to-end AutoML, and providing explanations about the design choices being made)
-  \item Experiment B: proves that our approach allows for data-centric control over the design of the ML pipeline
+  \item Experiment B: proves that our approach allows for Data-Centric control over the design of the ML pipeline
   \item Comment transversal aspects such as execution time, cost, and technical details
   \item Add blabla
 \end{itemize}
