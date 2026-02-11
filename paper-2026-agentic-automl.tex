@@ -125,14 +125,14 @@ placeholder 3
 \section{Background and Motivation}
 
 \subsection{Model-centric vs Data-Centric AI}
-
+\sloppy
 % \begin{itemize}
 %   \item What Data-Centric AI means in practice
 %   \item Limits of equating Data-Centricity with labeling/cleaning only
 %   \item Pipeline design as a Data-Centric activity
 % \end{itemize}
 
-Data-Centric AI is an approach to artificial intelligence that emphasizes improving the quality and representativeness of data rather than primarily focusing on machine learning models.
+Data-Centric AI is an approach to artificial intelligence that emphasizes improving the quality and representativeness of data rather than primarily focusing on machine learning models \cite{zha2025data}.
 Data-Centric AI shifts the primary optimization target from model design to data quality, recognizing that high-quality data is a powerful lever for improving system performance.
 The idea is that many real-world systems are limited by issues in the data rather than by insufficient model complexity.
 Examples of issues are mislabeled examples and inconsistent annotation, noisy samples, class imbalance, and insufficient representativeness.
@@ -153,11 +153,26 @@ Once the data is refined, further model refinements may extract additional gains
 
 
 \subsection{AutoML and its MLOps limitations}
-\begin{itemize}
-  \item Emphasis on \ac{HPO} and model search
-  \item Limited support for explicit representation of data knowledge
-  \item Reproducibility and explainability gaps
-\end{itemize}
+% \begin{itemize}
+%   \item Emphasis on \ac{HPO} and model search
+%   \item Limited support for explicit representation of data knowledge
+%   \item Reproducibility and explainability gaps
+% \end{itemize}
+Automated Machine Learning (AutoML) reduces the manual effort required to fine-tune machine learning models.
+While AutoML has demonstrated strong empirical performance in many benchmark settings \cite{he2021automl}, its integration into MLOps pipelines exposes several limitations.
+
+Most AutoML approaches put strong emphasis on \ac{HPO} and model search.
+Performance improvements are primarily achieved by systematically exploring large hyperparameter spaces of models and training parameters.
+The optimization objective is typically a scalar performance metric on a validation set, which might overlook data quality issues or domain-specific constraints.
+Although this strategy can yield competitive predictive accuracy, it reinforces a predominantly model-centric paradigm.
+
+AutoML approaches generally treat datasets as static inputs and rarely incorporate structured domain knowledge about data and domain semantics.
+As a result, the system optimizes models under the assumption that the dataset is correct and complete.
+The absence of mechanisms to encode and reason about the meaning and provenance of data provenance limits the ability of AutoML to support data-centric refinement.
+
+Explainability is also a challenge since AutoML approaches often involve stochastic search procedures, parallel exploration strategies, and complex model ensembles, making the overall optimization process yet-another black box to the data scientist.
+The final selected model may even be an ensemble that is discovered through opaque search processes.
+In environments where auditability and transparency are required, these characteristics are further issues to consider.
 
 \subsection{Agentic AI for controlled automation}
 \begin{itemize}
@@ -171,16 +186,20 @@ Once the data is refined, further model refinements may extract additional gains
 
 \subsection{Related Works}
 \begin{itemize}
-  \item non-LLM-related AutoML systems (e.g., AutoSklearn, FLAML, etc.)
-  \begin{itemize}
-    \item TODO: for each one, motivate why they are not end-to-end, or not Data-Centric, or not explainable, etc.
-  \end{itemize}
+  % \item non-LLM-related AutoML systems (e.g., AutoSklearn, FLAML, etc.)
+  % \begin{itemize}
+  %   \item TODO: for each one, motivate why they are not end-to-end, or not Data-Centric, or not explainable, etc.
+  % \end{itemize}
   \item agentic or LLM-related AutoML systems
   \begin{itemize}
     \item TODO: for each one, motivate why we're different
   \end{itemize}
 \end{itemize}
 
+\paragraph{non-LLM-related AutoML systems (e.g., AutoSklearn, FLAML, etc.)}
+
+% \item non-LLM-related AutoML systems (e.g., AutoSklearn, FLAML, etc.)
+% \item TODO: for each one, motivate why they are not end-to-end, or not Data-Centric, or not explainable, etc.
 
 \section{Problem Statement and Assumptions}
 \label{sec:problem-statement-and-assumptions}
