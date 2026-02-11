@@ -196,10 +196,18 @@ In environments where auditability and transparency are required, these characte
   \end{itemize}
 \end{itemize}
 
-\paragraph{non-LLM-related AutoML systems (e.g., AutoSklearn, FLAML, etc.)}
-
+\subsubsection{Non-LLM-related AutoML systems}
 % \item non-LLM-related AutoML systems (e.g., AutoSklearn, FLAML, etc.)
 % \item TODO: for each one, motivate why they are not end-to-end, or not Data-Centric, or not explainable, etc.
+
+Many AutoML approaches have been proposed, but most of them only focus on some parts of the AutoML pipeline \cite{zha2025data}.
+TPOT \cite{olson2016tpot}, Auto-WEKA \cite{DBLP:conf/kdd/ThorntonHHL13}, and Auto-Sklearn \cite{DBLP:journals/jmlr/FeurerEFLH22} are built on top of the Combined Algorithm Selection and Hyperparameter optimization (CASH) problem, which extends both the Algorithm selection problem and the Hyperparameter optimization problem, by searching for the best algorithm and also its hyperparameters for a given dataset.
+Other frameworks (e.g., Auto-Keras \cite{DBLP:conf/kdd/JinSH19}) focused more on searching for deep learning models and support multi-modal and multi-task.
+More recently, FLAML \cite{DBLP:conf/kdd/0001W0Q22} has outperformed the above-mentioned approaches.
+
+%Vega \cite{wang2020vega} is an AutoML approach that attempts to complete a machine learning pipeline, including some data preprocessing.
+More recently, \cite{DBLP:journals/fgcs/FranciaGP23} and \cite{DBLP:conf/pakdd/FranciaGG24} formalized and introduced AutoML for end-to-end pipelines, including data preprocessing.
+However, the missing explainability of the optimization procedure as well as the injection of data and domain semantics are missing, leaving the floor to a new approach for Data-Centric AutoML solutions.
 
 \section{Problem Statement and Assumptions}
 \label{sec:problem-statement-and-assumptions}
