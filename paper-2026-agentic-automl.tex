@@ -76,7 +76,7 @@ We present the overall architecture, a working prototype, and an empirical evalu
 to assess both effectiveness, explainability, and Data-Centric controllability. 
 %
 The results show that the proposed approach extends \ac{AutoML} beyond model-centric optimization 
-by enabling iterative refinement of pipeline specifications, 
+by enabling iterative refinement of machine learning pipelines, 
 improved transparency of design choices, 
 and tighter integration with \ac{MLOps} practices such as experiment tracking and reproducibility. 
 %
@@ -148,7 +148,7 @@ After correcting these issue and retraining the same decision tree, the performa
 
 Of course, Data-Centric AI should not be understood as a replacement for model-centric development, but rather as a complementary perspective since the final performance depends \textit{jointly} on both model capacity and data quality. 
 In real-world systems, an iterative workflow often emerges.
-Fist, a baseline model is trained, its performance are analysed and drive targeted data improvements.
+First, a baseline model is trained, its performance are analysed and drive targeted data improvements.
 Once the data is refined, further model refinements may extract additional gains.
 
 
@@ -177,12 +177,130 @@ In environments where auditability and transparency are required, these characte
 \subsection{Agentic AI for controlled automation}
 \begin{itemize}
   \item Overview on pre-trained LLMs and their NLP capabilities
-  \item Agents as orchestration and control mechanisms
   \item Prompt engineering overview (structured prompts, few-shot, chain-of-thought)
+  \item Agents as orchestration and control mechanisms
   \item LangGraph approach to agentic system design
-  \item mention LLM-as-a-Judge approach 
+  \item LLM validation, mention LLM-as-a-Judge approach
   \item mention technicalities (token limits, cost, latency, model size, etc.), take inspiration from \cite{CiattoAMO25}
 \end{itemize}
+
+\subsubsection{\aclp{LLM}}
+% Overview on pre-trained LLMs and their NLP capabilities
+\acp{LLM} are a class of deep learning models that have been trained on vast amounts of text data to understand and generate natural language.
+They are based on the \emph{Transformer} architecture~\cite{DBLP:conf/nips/VaswaniSPUJGKP17}, which consists of two core components: a \ac{NN}, and a self-attention mechanism that allows the model to give different importance to the words in the input text.
+
+These models have demonstrated impressive capabilities in a wide range of \ac{NLP} tasks, including text generation, summarization, translation, question answering, and more~\cite{brown2020language}.
+However, as every supervised learning model, they can learn only from the data they are trained on, meaning that they can perform precise prediction just on specific domains.
+W.r.t.~this limitation, \acp{LLM} are \emph{pre-trained} on large corpora of text, allowing them to scale to many domains and tasks and achieving \emph{general-purpose} capabilities~\cite{pre-training-survey}.
+In addition, \emph{fine-tuning}---the process of further training a pre-trained model on a smaller, task-specific dataset---can be used to improve performance on specific tasks or domains.
+
+\subsubsection{Prompt engineering}
+% Prompt engineering overview (structured prompts, few-shot, chain-of-thought)
+\acp{LLM} inputs, known as \emph{prompts}, can be used to guide the model's output and elicit specific responses~\cite{chain-of-thought}.
+Prompt engineering is the process of designing and optimizing prompts to obtain desired outputs from \acp{LLM}.
+There are several techniques for prompt engineering, including:
+\begin{itemize}
+  \item \textbf{Structured prompts}: These prompts are designed to follow a specific format or structure, such as a question-answer format or a fill-in-the-blank format.
+  \item \textbf{Few-shot prompting}: This technique involves providing the model with a few examples of the desired output in the prompt.
+  \item \textbf{One-shot prompting}: It is the case of few-shot prompting where only one example is provided in the prompt.
+  \item \textbf{Zero-shot prompting}: This technique involves providing the model with a prompt that describes the task without any examples.
+  \item \textbf{Chain-of-thought prompting}: This technique involves breaking down a complex task into smaller, more manageable steps and prompting the model to generate responses for each step. Chain-of-thought prompting can help improve the model's reasoning abilities and generate more coherent responses.
+\end{itemize}
+\malasidenote{maybe better inline?}
+
+
+% \subsubsection{From \acp{LLM} to agents}
+
+\subsubsection{From \acp{LLM} to Agentic AI}
+
+% 1. introduce agents as autonomous (at a certain level) software entities that can make decisions, and take actions to achieve specific goals.
+
+% 2. introduce agentic AI and tools
+
+% 3. reasoning and generation capabilities of \acp{LLM} have led to their use as core components in agentic systems, where they serve as "brain".
+
+In the taxonomy of classical \ac{AI}, \emph{agents} are software entities capable of perceiving the environment, making decisions, and executing actions to achieve specific goals~\cite{russell2010artificial}.
+Agents operate with varying degrees of autonomy and exhibit an intelligent behavior that is not solely reactive but also proactive and goal-directed.
+
+Recently, the powerful reasoning capabilities of \acp{LLM} have been integrated as core components in agents and multi-agents systems, where they serve as the ``brain'' responsible for decision-making and planning.
+From a modern perspective, such systems are referred to as \emph{agentic AI}. They do not just perform reasoning or text generation, but also interact with external tools to achieve complex tasks.
+These tools might include code execution environments, database queries, calls to local or remote APIs, etc.
+There, the autonomy degree of the agent is gradually increasing, as it can decide which tool to use, when to use it, and how to interpret the results---also possibly without human intervention.
+
+Rather than executing a single inference pass, agentic systems operate in iterative loops.
+A typical loop consists of: 
+\begin{inlinelist}
+    \item observing the current state of the environment,
+    \item prompting the \ac{LLM} with the goal and context,
+    \item parsing the \ac{LLM} response to decide on an action,
+    \item executing the action or invoking a tool,
+    \item updating the state with the result of the action, and
+    \item repeating the process until a terminal condition is reached (e.g., the goal is achieved, a maximum number of iterations is exceeded, etc.).
+\end{inlinelist}
+This loop structure enables the agent to reason iteratively, correct mistakes, and adapt its strategy based on intermediate outcomes. It is also possible to insert a human feedback within the loop, allowing for a more controlled interaction that can further guide the agent's behavior.
+
+
+\subsubsection{Validation in \ac{LLM}-based systems}
+
+Unlike traditional software algorithms with deterministic behavior, \acp{LLM} are inherently stochastic and hard to interpret: the same prompt may yield different outputs across invocations, and their behavior is difficult to predict or explain for arbitrary inputs.
+While techniques such as temperature scaling and top-k sampling provide some degree of control over output randomness, they do not eliminate non-determinism.
+This non-deterministic nature poses a particular challenge in the validation phase of a software system, where reproducibility and consistency are typical requirements.
+
+Furthermore, \ac{LLM} outputs are unstructured natural language text, which complicates formal validation.
+Output text is subject to interpretation, and verifying the semantic correctness of a response is non-trivial.
+For example, how can we check if a performed reasoning step is correct?
+
+One of the most common approaches is \emph{\ac{LLM}-as-a-Judge}, which consists in prompting an \ac{LLM} to evaluate the output of another \ac{LLM}~\cite{wang2024llm-as-a-judge}.
+In this case, though, the validation process itself is also subject to the same limitations---resulting in a black box being validated by another black box.
+The judge's response is then parsed to determine whether the result is valid or not, if violations are detected, the step is repeated with corrective feedback.
+However, \ac{LLM}-as-a-Judge is itself not infallible; judges can make errors or overlook subtle semantic inconsistencies.
+
+The iterative nature of agentic systems can be leveraged to mitigate some of these validation issues.
+In fact, within the loop, a human feedback can be inserted to provide corrective guidance and security checks.
+This approach, named \emph{Human-in-the-loop}, allows for a more controlled decision-making process, on the other hand, it also limits the autonomy of the agent and increases the overall latency of the system.
+
+
+\subsubsection{Risks and Limitations} 
+
+% talking about autonomy (and also of security concerns)
+Increased autonomy of agentic \ac{AI} systems raises important concerns regarding unintended consequences and ethical implications.
+As agents make more independent decisions, the potential for harmful outcomes increases.
+In domains such as healthcare, finance, or justice, fully autonomous systems may be inappropriate or unacceptable due to strict regulatory requirements.
+
+From a model-behaviour perspective, outputs from \acp{LLM} can be non-deterministic and inaccurate (e.g., hallucinations), which increments the risk of generating harmful or misleading content.
+Additional threats include inadvertent disclosure of sensitive data, execution of malicious code, or manipulation of the system by adversarial inputs.
+
+% talking about technicalities (token limits, cost, latency, model size, etc.), take inspiration from \cite{CiattoAMO25}
+While \acp{LLM} offer powerful reasoning capabilities, their deployment in production systems introduces practical constraints.
+\ac{LLM} inference is subject to token limits, which restrict the maximum length of prompts and responses.
+Additionally, inference latency can be substantial, ranging from seconds to minutes depending on model size and service availability.
+Model performance also varies significantly with model choice: smaller models exhibit limited reasoning capabilities, often necessitating reliance on larger, more capable \acp{LLM} that are typically available only through cloud-based services.
+
+Cost considerations arise when relying on API-based services, as deploying sufficiently capable \acp{LLM} on-premises is prohibitively expensive for most organizations.
+This creates a risk of vendor lock-in: dependence on proprietary \ac{LLM} services or specific model providers can constrain flexibility and introduce long-term operational dependencies.
+
+These practical factors influence the design of agentic systems: agents must be designed to respect token budgets, minimize redundant calls, and balance automation benefits against operational costs.
+Open-source or self-hosted alternatives can mitigate vendor lock-in but may introduce additional deployment and maintenance overhead.
+In the context of AutoML, such constraints affect how extensively \acp{LLM} can be employed for code generation, validation, and explanation tasks, necessitating careful trade-offs between capability and practical feasibility.
+
+
+
+\subsubsection{\texttt{LangGraph} Approach to Agentic System Design}
+
+After the explosion of interest in agentic systems, several frameworks have been proposed to facilitate their design and implementation.
+Available frameworks essentially provides APIs to orchestrate the agent loop and manage interactions with \acp{LLM} and tools.
+
+One of the most relevant frameworks is \texttt{LangChain}\footnote{\url{https://www.langchain.com}}, which offer a high-level interface for building agents.
+Such agents' workflow consists of a simple loop of model-tool interactions, where the agent, after receiving the goal, performs an inference step and then decides whether to call a tool or return the final result. The loop continues until the agent's reasoning leads to no further tool calls, hence, they exhibit a high degree of autonomy.
+
+Behind the scenes, \texttt{LangChain} relies on a graph-based abstraction to represent the agent's workflow, where nodes represent discrete computational steps and edges define transitions between them.
+This low-level API is provided by \texttt{LangGraph}\footnote{\url{https://www.langchain.com/langgraph}}.
+Nodes can represent distinct phases such as planning, code synthesis, and validation, while edges encode control flow and can be conditional, allowing agents to branch based on intermediate outcomes.
+Each node can execute arbitrary logic, invoke \acp{LLM}, or call external tools.
+The customization of graph structure makes the agent's behavior more predictable and controllable, while at the same time, allowing adaptation of the agent's degree of autonomy.
+
+
+
 
 \subsection{Related Works}
 \begin{itemize}
