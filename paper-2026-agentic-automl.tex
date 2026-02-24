@@ -44,6 +44,10 @@
 
 %% Abstract
 \begin{abstract} 
+Data-Centric \ac{AI} emphasizes the improvement of data quality and curation as the primary driver of the performance of machine learning models.
+%
+However, modern machine learning systems are characterized by a fundamental duality between integrating human expertise and automation.
+%
 \ac{AutoML} has substantially reduced the cost of model selection and hyperparameter tuning, 
 yet most existing systems remain predominantly model-centric and insufficiently aligned with \ac{MLOps} requirements 
 such as controllability, traceability, and explainability. 
@@ -53,11 +57,11 @@ automated decisions about data preprocessing, pipeline structure, and validation
 are often implicit, opaque, and difficult to revise, 
 despite their dominant impact on downstream model behaviour. 
 %
-This limits the adoption of Data-Centric \ac{AI} principles, 
-where explicit reasoning about data assumptions, transformations, and domain knowledge is central.
+% This limits the adoption of Data-Centric \ac{AI} principles, 
+% where explicit reasoning about data assumptions, transformations, and domain knowledge is central.
 %
 In this paper, 
-we propose a specification-driven, Data-Centric Agentic \ac{AI} architecture for end-to-end \ac{AutoML}. 
+we propose a specification-driven, Data-Centric \textit{Agentic} \ac{AI} architecture. % for end-to-end \ac{AutoML}. 
 %
 The approach relies on a human-readable specification language 
 that allows data scientists to explicitly encode data-related assumptions, transformation constraints, evaluation criteria, 
@@ -82,7 +86,7 @@ and tighter integration with \ac{MLOps} practices such as experiment tracking an
 %
 We conclude by discussing limitations, 
 risks associated with \ac{LLM}-based automation, 
-and future directions toward trustworthy, specification-driven \ac{AutoML} systems. 
+and future directions toward trustworthy, specification-driven systems.% \ac{AutoML} systems. 
 \end{abstract}
 
 %%Graphical abstract
@@ -111,16 +115,44 @@ placeholder 3
 \acresetall
 
 \section{Introduction}
-\begin{itemize}
-  \item AutoML today: effective but narrowly model-centric
-  \item Mismatch between AutoML practice and Data-Centric AI principles
-  \item AutoML as an MLOps problem of data-driven system design, not only optimization
-  \begin{itemize}
-    \item need to automatize the entire ML pipeline (from data preprocessing to model evaluation)
-    \item need to open the black box and make automated decisions traceable and explainable
-  \end{itemize}
-  \item Contributions and scope
-\end{itemize}
+
+% OLD
+% \begin{itemize}
+%   \item AutoML today: effective but narrowly model-centric
+%   \item Mismatch between AutoML practice and Data-Centric AI principles
+%   \item AutoML as an MLOps problem of data-driven system design, not only optimization
+%   \begin{itemize}
+%     \item need to automatize the entire ML pipeline (from data preprocessing to model evaluation)
+%     \item need to open the black box and make automated decisions traceable and explainable
+%   \end{itemize}
+%   \item Contributions and scope
+% \end{itemize}
+
+Data-Centric Artificial Intelligence emphasizes the improvement of data quality and curation as the primary driver of the performance of machine learning models \cite{zha2025data}.
+In this paradigm, the role of the data scientist extends beyond model selection and hyperparameter tuning to the design of effective data preprocessing, feature engineering and validation.
+Injecting domain and apriori experience into machine learning pipelines is therefore essential.
+However, modern machine learning systems are characterized by a fundamental duality between integrating human expertise and automation.
+On one hand, data scientists possess domain knowledge, apriori experience, and contextual understanding that are indispensable for designing robust and trustworthy pipelines \cite{DBLP:conf/pakdd/FranciaGG24}.
+On the other hand, the increasing scale and velocity of data demand \textit{automation} to ensure efficiency, reproducibility, and scalability \cite{he2021automl}.
+
+In such automation, our perspective is to reposition human effort toward high-value tasks (as it is happening to vibe coding \cite{welsh2022end}) rather than low-level coding, repetitive experimentation, and manual orchestration of workflow components; all of which are tasks that could be automated by coding frameworks (such as MLflow \cite{zaharia2018accelerating} and auto-scikit-learn pipelines \cite{DBLP:journals/jmlr/FeurerEFLH22}).
+Automation should act as an amplifier of expertise, handling execution and optimization while preserving meaningful human control over the structure and logic of the pipeline.
+Despite their empirical effectiveness, many AutoML systems \cite{zha2025data} exhibit a mismatch with Data-Centric AI principles.
+Traditional AutoML approaches primarily concentrate on model selection and hyperparameter optimization, often treating the dataset as fixed and immutable.
+While this strategy can yield strong benchmark results, it overlooks the iterative and data-focused processes that characterize real-world machine learning practice and the CRISP-DM well estabilished principles \cite{schroer2021systematic}.
+Purely optimization-driven AutoML systems may violate the semantics of features, high critical choices, and are not to flexible enough to integrate user feedbacks.
+As a result, there exists a conceptual and practical gap between the optimization-centric view of AutoML and the knowledge-driven, data-first philosophy of Data-Centric AI.
+
+The contribution of this paper is an agentic approach to automatic end-to-end pipeline generation and execution that aligns with Data-Centric AI principles.
+An agentic (i.e., LLM-based) approach could fill the gap since it (i) enables structured integration of expert knowledge into automated processes (e.g., via natural language), (ii) improves with iterative refinement (an agentic architecture can react and adapt to human feedbacks, supporting continuous improvement and necessary for MLOps practices), (iii) it reduces operational load for data scientists (by automating generation and execution of low-level coding and tuning tasks), and (iv) it supports modularity and reusability of knowledge (data scientists' knowledge can be encoded, extended, and shared over time).
+
+\teosidenote{anticipare la figura qui, o comunque serve una figura di overview.}
+The proposed framework (\Cref{fig:research-line}) \teonote{models pipeline construction as a sequence of reasoning and action steps performed by intelligent agents capable of planning, generating, and executing machine learning pipelines.
+Crucially, the approach enables structured human knowledge injection during pipeline creation.
+Domain experts can constrain search spaces, define preferred preprocessing strategies, specify validation protocols, or embed domain rules directly into the generation process.
+This collaborative paradigm combines automated exploration with guided expertise, producing pipelines that are not only performant but also interpretable, adaptable, and aligned with domain requirements}.
+
+The remainder of the paper is organized as follows \teonote{???}
 
 \section{Background and Motivation}
 
@@ -318,7 +350,7 @@ The customization of graph structure makes the agent's behavior more predictable
 % \item non-LLM-related AutoML systems (e.g., AutoSklearn, FLAML, etc.)
 % \item TODO: for each one, motivate why they are not end-to-end, or not Data-Centric, or not explainable, etc.
 
-Many AutoML approaches have been proposed, but most of them only focus on some parts of the AutoML pipeline \cite{zha2025data}.
+Many AutoML approaches have been proposed, but most of them only focus on some parts of the AutoML pipeline \cite{he2021automl}.
 TPOT \cite{olson2016tpot}, Auto-WEKA \cite{DBLP:conf/kdd/ThorntonHHL13}, and Auto-Sklearn \cite{DBLP:journals/jmlr/FeurerEFLH22} are built on top of the Combined Algorithm Selection and Hyperparameter optimization (CASH) problem, which extends both the Algorithm selection problem and the Hyperparameter optimization problem, by searching for the best algorithm and also its hyperparameters for a given dataset.
 Other frameworks (e.g., Auto-Keras \cite{DBLP:conf/kdd/JinSH19}) focused more on searching for deep learning models and support multi-modal and multi-task.
 More recently, FLAML \cite{DBLP:conf/kdd/0001W0Q22} has outperformed the above-mentioned approaches.
