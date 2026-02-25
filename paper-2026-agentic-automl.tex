@@ -46,7 +46,7 @@
 \begin{abstract} 
 Data-Centric \ac{AI} emphasizes the improvement of data quality and curation as the primary driver of the performance of machine learning models.
 %
-However, modern machine learning systems are characterized by a fundamental duality between integrating human expertise and automation.
+However, modern \ac{ML} systems are characterized by a fundamental duality between integrating human expertise and automation.
 %
 \ac{AutoML} has substantially reduced the cost of model selection and hyperparameter tuning, 
 yet most existing systems remain predominantly model-centric and insufficiently aligned with \ac{MLOps} requirements 
@@ -70,7 +70,9 @@ and to design preferences across the entire machine learning pipeline.
 \acp{LLM} are embedded within a controlled agent loop to reason over this specification, 
 generate and validate executable execution plans, 
 synthesize pipeline code, 
-and produce structured explanations of the decisions taken. 
+and 
+-- last but not least -- 
+produce structured explanations of the decisions taken. 
 %
 Crucially, 
 algorithmic components and optimization routines are kept separate from \ac{LLM}-based reasoning, 
@@ -106,7 +108,7 @@ MLOps \sep
 Data-Centric AI\sep
 Agentic AI\sep
 AutoML\sep
-placeholder 3 ???
+LLMs
 \end{keyword}
 
 \end{frontmatter}
@@ -130,31 +132,121 @@ placeholder 3 ???
 %   \item Contributions and scope
 % \end{itemize}
 
-Data-Centric Artificial Intelligence emphasizes the improvement of data quality and curation as the primary driver of the performance of machine learning models \cite{zha2025data}.
-In this paradigm, the role of the data scientist extends beyond model selection and hyperparameter tuning to the design of effective data preprocessing, feature engineering and validation.
-Injecting domain and apriori experience into machine learning pipelines is therefore essential.
-However, modern machine learning systems are characterized by a fundamental duality between integrating human expertise and automation.
-On one hand, data scientists possess domain knowledge, apriori experience, and contextual understanding that are indispensable for designing robust and trustworthy pipelines \cite{DBLP:conf/pakdd/FranciaGG24}.
-On the other hand, the increasing scale and velocity of data demand \textit{automation} to ensure efficiency, reproducibility, and scalability \cite{he2021automl}.
+Data-Centric \ac{AI} emphasizes the improvement of data quality and curation as the primary driver of the performance of machine learning models \cite{zha2025data}.
+%
+In this paradigm, 
+the role of the data scientist extends beyond model selection and hyperparameter tuning to the design of effective data preprocessing, feature engineering and validation.
+%
+Injecting domain and a-priori experience into \ac{ML} pipelines is therefore essential.
+%
+However, 
+modern \ac{ML} systems are characterized by a fundamental duality between integrating human expertise and automation.
+%
+On one hand, 
+data scientists possess domain knowledge, 
+a-priori experience, 
+and contextual understanding 
+that are indispensable for designing robust and trustworthy pipelines \cite{DBLP:conf/pakdd/FranciaGG24}.
+%
+On the other hand, 
+the increasing scale and velocity of data demand \emph{automation} to ensure efficiency, reproducibility, and scalability \cite{he2021automl}.
 
-In such automation, our perspective is to reposition human effort toward high-value tasks (as it is happening to vibe coding \cite{welsh2022end}) rather than low-level coding, repetitive experimentation, and manual orchestration of workflow components; all of which are tasks that could be automated by coding frameworks (such as MLflow \cite{zaharia2018accelerating} and auto-scikit-learn pipelines \cite{DBLP:journals/jmlr/FeurerEFLH22}).
-Automation should act as an amplifier of expertise, handling execution and optimization while preserving meaningful human control over the structure and logic of the pipeline.
-Despite their empirical effectiveness, many AutoML systems \cite{zha2025data} exhibit a mismatch with Data-Centric AI principles.
-Traditional AutoML approaches primarily concentrate on model selection and hyperparameter optimization, often treating the dataset as fixed and immutable.
-While this strategy can yield strong benchmark results, it overlooks the iterative and data-focused processes that characterize real-world machine learning practice and the CRISP-DM well estabilished principles \cite{schroer2021systematic}.
-Purely optimization-driven AutoML systems may violate the semantics of features, high critical choices, and are not to flexible enough to integrate user feedbacks.
-As a result, there exists a conceptual and practical gap between the optimization-centric view of AutoML and the knowledge-driven, data-first philosophy of Data-Centric AI.
+In such automation, 
+our perspective is to reposition human effort toward high-value tasks 
+(as it is happening to vibe coding \cite{welsh2022end}) 
+rather than low-level coding, 
+repetitive experimentation, 
+and manual orchestration of workflow components; 
+all of which are tasks that could be automated by coding frameworks 
+(such as \texttt{MLflow}~\cite{zaharia2018accelerating} and \texttt{auto-scikit-learn}~\cite{DBLP:journals/jmlr/FeurerEFLH22} pipelines).
+%
+Automation should act as an amplifier of expertise, 
+handling execution and optimization while preserving meaningful human control over the structure and logic of the pipeline.
+%
+Despite their empirical effectiveness, many \ac{AutoML} systems~\cite{zha2025data} exhibit a mismatch with Data-Centric \ac{AI} principles.
+%
+Traditional \ac{AutoML} approaches primarily concentrate on model selection and hyperparameter optimization, 
+often treating the dataset as fixed and immutable.
+%
+While this strategy can yield strong benchmark results, 
+it overlooks the iterative and data-focused processes that characterize real-world machine learning practice and the CRISP-DM well estabilished principles~\cite{schroer2021systematic}.
 
-The contribution of this paper is an agentic approach to automatic end-to-end pipeline generation and execution that aligns with Data-Centric AI principles.
-An agentic (i.e., LLM-based) approach could fill the gap since it (i) enables structured integration of expert knowledge into automated processes (e.g., via natural language), (ii) improves with iterative refinement (an agentic architecture can react and adapt to human feedbacks, supporting continuous improvement and necessary for MLOps practices), (iii) it reduces operational load for data scientists (by automating generation and execution of low-level coding and tuning tasks), and (iv) it supports modularity and reusability of knowledge (data scientists' knowledge can be encoded, extended, and shared over time).
+Purely optimization-driven \ac{AutoML} systems may violate the semantics of features, 
+high critical choices, 
+and are not flexible enough to integrate user feedbacks.
+%
+As a result, 
+there exists a conceptual and practical gap between the optimization-centric view of \ac{AutoML} and the knowledge-driven, data-first philosophy of Data-Centric \ac{AI}.
 
-\teosidenote{anticipare la figura qui, o comunque serve una figura di overview.}
-The proposed framework (\Cref{fig:research-line}) \teonote{models pipeline construction as a sequence of reasoning and action steps performed by intelligent agents capable of planning, generating, and executing machine learning pipelines.
-Crucially, the approach enables structured human knowledge injection during pipeline creation.
-Domain experts can constrain search spaces, define preferred preprocessing strategies, specify validation protocols, or embed domain rules directly into the generation process.
-This collaborative paradigm combines automated exploration with guided expertise, producing pipelines that are not only performant but also interpretable, adaptable, and aligned with domain requirements}.
+\paragraph{Contribution}
 
-The remainder of the paper is organized as follows \teonote{???}
+In this paper,
+we propose an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with Data-Centric \ac{AI} principles.
+%
+Thanks to \ac{LLM}-based intelligent agents,
+our approach could fill the gap since it 
+\begin{inlinelist}
+    \item enables structured integration of expert knowledge into automated processes 
+    (e.g., via natural language), 
+    %
+    \item improves with iterative refinement 
+    (an agentic architecture can react and adapt to human feedbacks, 
+    supporting continuous improvement and necessary for \ac{MLOps} practices), 
+    %
+    \item it reduces operational load for data scientists 
+    (by automating generation and execution of low-level coding and tuning tasks), 
+    %
+    and 
+    %
+    \item it supports modularity and reusability of knowledge 
+    (data scientists' knowledge can be encoded, extended, and shared over time).
+\end{inlinelist}
+
+%
+\begin{figure}
+  \centering
+  \includegraphics[width=\textwidth]{figures/agentic-automl-research-line.pdf}
+  \caption{
+    Research line overview.
+    %
+    \emph{Textual documentation} from -- possibly heterogeneous -- sources feeds into the agentic system.
+    %
+    The \emph{blue agent} distills the documentation into a structured \emph{specification},
+    which is then used by the \emph{green agent} as the input to perform \emph{deliberation},
+    i.e., creating an execution plan to fulfill the specification.
+    %
+    The green agent will use,
+    or craft if needed,
+    \emph{\ac{ML} libraries} and \emph{tools} in the form of Python code to be executed in a \emph{and-to-end \ac{ML} script}.
+    %
+    \Acp{LLM} are exploited as a service by agents in order to generate code.
+    %
+    The final \emph{end-to-end \ac{ML} script} supports the user in the entire \ac{ML} pipeline,
+    from data preprocessing to model evaluation.
+  }
+  \label{fig:research-line}
+\end{figure}
+%
+The proposed framework 
+(\Cref{fig:research-line}) 
+\mmsidenote{(TODO: make top-left part of \Cref{fig:research-line} partially transparent to highlight it's not the focus of this paper)}
+models pipeline construction as a sequence of reasoning and action steps performed by an intelligent agent, capable of planning, generating, and executing machine learning pipelines.
+\gcsidenote{Revise this sentence}
+%
+Crucially, 
+the approach enables structured human knowledge injection during pipeline creation.
+%
+Domain experts can constrain search spaces, 
+define preferred preprocessing strategies, 
+specify validation protocols, 
+or 
+embed domain rules directly into the generation process.
+%
+This collaborative paradigm combines automated exploration with guided expertise, 
+producing pipelines that are not only performant but also interpretable, adaptable, 
+and aligned with domain requirements.
+
+The remainder of the paper is organized as follows \teonote{paper structure here}
 
 \section{Background and Motivation}
 
@@ -397,33 +489,8 @@ understood here as the ability for a wide range of stakeholders to meaningfully 
 
 \subsection{Overview of the research line}
 \label{subsec:overview-of-the-research-line}
-%
-\begin{figure}
-  \centering
-  \includegraphics[width=\textwidth]{figures/agentic-automl-research-line}
-  \caption{
-    Research line overview.
-    %
-    \emph{Textual documentation} from -- possibly eterogeneous -- sources feeds into the agentic system.
-    %
-    The \emph{blue agent} distills the documentation into a structured \emph{specification},
-    which is then used by the \emph{green agent} as the input to perform \emph{deliberation},
-    i.e., creating an execution plan to fulfill the specification.
-    %
-    The green agent will use,
-    or craft if needed,
-    \emph{\ac{ML} libraries} and \emph{tools} in the form of Python code to be executed in a \emph{and-to-end \ac{ML} script}.
-    %
-    \Acp{LLM} are exploited as a service by agents in order to generate code.
-    %
-    The final \emph{end-to-end \ac{ML} script} supports the user in the entire \ac{ML} pipeline,
-    from data preprocessing to model evaluation.
-  }
-  \label{fig:research-line}
-\end{figure}
-%
-\mmnote{(TODO: make top-left part of \Cref{fig:research-line} partially transparent to highlight it's not the focus of this paper)}
-%
+
+
 \Cref{fig:research-line} provides a high-level overview of the research line explored in this work.
 %
 The process is driven by textual sources that encode data-related knowledge,
