@@ -306,8 +306,7 @@ then its performance are analysed and drive targeted data improvements.
 %
 Once the data is refined, further model refinements may extract additional gains.
 
-
-\subsection{AutoML and its MLOps limitations}
+\subsection{\acs{AutoML} and its \acs{MLOps} limitations}
 % \begin{itemize}
 %   \item Emphasis on \ac{HPO} and model search
 %   \item Limited support for explicit representation of data knowledge
@@ -347,35 +346,85 @@ In environments where auditability and transparency are required, these characte
 \subsection{Agentic AI for controlled automation}
 \label{subsec:agentic-ai-for-controlled-automation}
 
-\begin{itemize}
-  \item Overview on pre-trained LLMs and their NLP capabilities
-  \item Prompt engineering overview (structured prompts, few-shot, chain-of-thought)
-  \item Agents as orchestration and control mechanisms
-  \item LangGraph approach to agentic system design
-  \item LLM validation, mention LLM-as-a-Judge approach
-  \item mention technicalities (token limits, cost, latency, model size, etc.), take inspiration from \cite{CiattoAMO25}
-\end{itemize}
+\gcnote{Check-list of TODOs for this sub-section:
+  \\
+  --- $\times$ Heading of the subsection
+  \\
+  --- $\checkmark$ Overview on pre-trained LLMs and their NLP capabilities
+  \\
+  --- $\sim$ Prompt engineering overview (structured prompts, few-shot, chain-of-thought)
+  \\
+  --- $\checkmark$ Agents as orchestration and control mechanisms
+  \\
+  --- $\checkmark$ LangGraph approach to agentic system design
+  \\
+  --- $\checkmark$ LLM validation, mention LLM-as-a-Judge approach
+  \\
+  --- $\times$ mention technicalities (token limits, cost, latency, model size, etc.), take inspiration from \cite{CiattoAMO25}
+  \\
+}
 
-\subsubsection{\aclp{LLM}}
-% Overview on pre-trained LLMs and their NLP capabilities
+\subsubsection{\Aclp{LLM}}
+
+\gcnote{TODO:
+Contenuti ok, ma conviene ribaltare la narrazione come segue:
+LLM nascono con ambizione di generalità, 
+e sono pre-trained, quindi non vengono riallenati daccapo ogni volta, e questo è un cambio di paradigma, 
+ma la dependency sulla qualità del training set rimane, motivo per cui si può fare fine tuning%
+---posto che ci sia l'hardware apposito.
+%
+In assenza di fine-tuning, su può giocare sul prompt engineering (richiamo a sezione successiva)}
+
 \Acp{LLM} are a class of deep learning models that have been trained on vast amounts of text data to understand and generate natural language.
 %
-They are based on the \emph{Transformer} architecture~\cite{DBLP:conf/nips/VaswaniSPUJGKP17},
+They are based on the ``Transformer'' architecture~\cite{DBLP:conf/nips/VaswaniSPUJGKP17},
 which consists of two core components: a \ac{NN}, and a self-attention mechanism that allows the model to give different importance to the words in the input text.
 
 These models have demonstrated impressive capabilities in a wide range of \ac{NLP} tasks,
 including text generation, summarization, translation, question answering, and more~\cite{brown2020language}.
 %
-However, as every supervised learning model, they can learn only from the data they are trained on, meaning that they can perform precise prediction just on specific domains.
+However, 
+as every data-driven model, 
+% they can learn only from the data they are trained on, 
+they are only as good and general as the data they are trained on,
+meaning that they can perform precise prediction just on specific domains%
+---namely, the domains that are well represented in their training data.
 %
-W.r.t.~this limitation,
-\acp{LLM} are \emph{pre-trained} on large corpora of text, allowing them to scale to many domains and tasks and achieving \emph{general-purpose} capabilities~\cite{pre-training-survey}.
+With respect to this limitation,
+\acp{LLM} are \emph{pre-trained} on large corpora of text, 
+allowing them to scale to many domains and tasks and achieving \emph{general-purpose} capabilities~\cite{pre-training-survey}.
 %
 In addition,
 \emph{fine-tuning} -- the process of further training a pre-trained model on a smaller, task-specific dataset -- can be used to improve performance on specific tasks or domains.
 
+\gcnote{TODO:
+altre cose che non vengono dette ma che servono dopo:
+\\
+--- LLM funzionano sostanzialmente come predittori della prossima parola in una sequenza di testo,
+seguendo un processo che è essenzialmente stocastico e non deterministico; seppure la randomicità della selezione della prossima parola possa essere comunemente controllata.
+\\
+--- LLM vengono spesso fruiti as-a-Service: ci sono fornitori del servizio che eseguono il modello in cloud e forniscono (a pagamento) API web per interfacce programmatiche,
+oltre ad interfacce grafiche per interazione umana via chat.
+\\
+--- LLM rimangono entità reattive: la generazione parte solo in risposta a un input, ed eventually termina, LLM non fanno niente di propria iniziativa senza input esterno
+\\
+--- infine, manca un paragrafo in cui si dice che i modelli dello stato dell'arte sono molto buoni per la code generation
+}
+
 \subsubsection{Prompt engineering}
-% Prompt engineering overview (structured prompts, few-shot, chain-of-thought)
+
+% --- \href{https://www.promptingguide.ai/introduction/elements}{elementi generali di un buon prompt}, \href{https://www.promptingguide.ai/introduction/tips}{pricipi generali del buon prompting}
+
+\gcnote{TODO: mancano:
+\\
+--- citazioni, 
+\\
+--- \href{https://www.promptingguide.ai/introduction/elements}{elementi generali di un buon prompt}, \href{https://www.promptingguide.ai/introduction/tips}{pricipi generali del buon prompting}
+\\
+--- e soprattutto manca un paragrafo di chiusura in cui si spiega che queste tecniche posso essere messe in atto da un operatore umano
+su interfaccia conversazione, ma anche e soprattutto possono essere automatizzate da un agente sfrutti template di prompt + un algoritmo che implementa una prompting strategy
+}
+
 \Acp{LLM} inputs,
 known as \emph{prompts},
 can be used to guide the model's output and elicit specific responses~\cite{chain-of-thought}.
@@ -383,25 +432,43 @@ can be used to guide the model's output and elicit specific responses~\cite{chai
 Prompt engineering is the process of designing and optimizing prompts to obtain desired outputs from \acp{LLM}.
 %
 There are several techniques for prompt engineering, including:
-\begin{itemize}
-  \item \textbf{Structured prompts}.
+%
+\begin{description}
+  \item[Structured prompts]\missingref
   These prompts are designed to follow a specific format or structure, such as a question-answer format or a fill-in-the-blank format.
-  \item \textbf{Few-shot prompting}.
+  
+  \item[Few-shot prompting]\missingref
   This technique involves providing the model with a few examples of the desired output in the prompt.
-  \item \textbf{One-shot prompting}.
+  
+  \item[One-shot prompting]\missingref
   It is the case of few-shot prompting where only one example is provided in the prompt.
-  \item \textbf{Zero-shot prompting}.
+  
+  \item[Zero-shot prompting]\missingref
   This technique involves providing the model with a prompt that describes the task without any examples.
-  \item \textbf{Chain-of-thought prompting}.
+  
+  \item[Chain-of-thought prompting]\missingref
   This technique involves breaking down a complex task into smaller, more manageable steps and prompting the model to generate responses for each step.
-  \item Chain-of-thought prompting can help improve the model's reasoning abilities and generate more coherent responses.
-\end{itemize}
-\malasidenote{maybe better inline?}
+  
+  \item[Chain-of-thought prompting]\missingref
+  can help improve the model's reasoning abilities and generate more coherent responses.
+\end{description}
+%
+\gcnote{@Mala se vuoi fare una lista con le keyword iniziali in grassetto, usa ambiente "description". 
+Itemize + textbf grida al mondo "generato con ChatGPT".
+Inoltre, non si lascia una lista a penzoloni... serve una frase di chiusura che chiarisca dove vuoi andarea a parare.
+Cancella questo commento quando ci passi.
+}
 
 
 % \subsubsection{From \acp{LLM} to agents}
 
 \subsubsection{From \acp{LLM} to Agentic AI}
+
+\gcnote{TODO:
+Qui devo ripassarci io... contenutisticamente va anche bene, ma forse un po' troppo general purpose.
+Deve emergere semplicemente che l'agente è il software di controllo che automatizza i prompt per seguire un obiettivo specifico.
+Bisogna anche dire che comunemente detti agenti vengono implementati con una macchina a stati
+}
 
 % 1. introduce agents as autonomous (at a certain level) software entities that can make decisions, and take actions to achieve specific goals.
 
@@ -409,11 +476,13 @@ There are several techniques for prompt engineering, including:
 
 % 3. reasoning and generation capabilities of \acp{LLM} have led to their use as core components in agentic systems, where they serve as "brain".
 
-In the taxonomy of classical \ac{AI}, \emph{agents} are software entities capable of perceiving the environment, making decisions, and executing actions to achieve specific goals~\cite{russell2010artificial}.
+In the taxonomy of classical \ac{AI}\missingref, 
+\emph{agents} are software entities capable of perceiving the environment, making decisions, and executing actions to achieve specific goals~\cite{russell2010artificial}.
 %
 Agents operate with varying degrees of autonomy and exhibit an intelligent behavior that is not solely reactive but also proactive and goal-directed.
 
 Recently,
+\missingref{in che paper recente?}
 the powerful reasoning capabilities of \acp{LLM} have been integrated as core components in agents and \acp{MAS},
 where they serve as the ``brain'' responsible for decision-making and planning.
 %
@@ -447,15 +516,16 @@ This loop structure enables the agent to reason iteratively, correct mistakes, a
 %
 It is also possible to insert a human feedback within the loop, allowing for a more controlled interaction that can further guide the agent's behavior.
 
-
 \subsubsection{Validation in \ac{LLM}-based systems}
 
 Unlike traditional software algorithms with deterministic behavior,
-\acp{LLM} are inherently stochastic and hard to interpret:
+\acp{LLM} are inherently stochastic
+\gcsidenote{non si dice da nessuna parte questa cosa, ma è vero, e va detto prima di questo punto}
+and hard to interpret:
 the same prompt may yield different outputs across invocations,
 and their behavior is difficult to predict or explain for arbitrary inputs.
 %
-While techniques such as temperature scaling and top-k sampling provide some degree of control over output randomness,
+While techniques such as temperature scaling\missingref{} and top-k sampling\missingref{} provide some degree of control over output randomness,
 they do not eliminate non-determinism.
 %
 This non-deterministic nature poses a particular challenge in the validation phase of a software system,
@@ -463,19 +533,24 @@ where reproducibility and consistency are typical requirements.
 
 Furthermore,
 \ac{LLM} outputs are unstructured natural language text, which complicates formal validation.
+\gcsidenote{non solo la validazione ma anche il parsing di informazioni strutturate}
 %
 Output text is subject to interpretation,
 and verifying the semantic correctness of a response is non-trivial.
+\gcsidenote{questa frase rischia di triggherare esperti vari di Computational logic, linguistics, etc.}
 %
 For example,
 how can we check if a performed reasoning step is correct?
+\gcsidenote{@Mala Quando fai domande retoriche su cose astratte, fai anche un esempio conctro in cui la domanda si "istanzia"}
 
-One of the most common approaches is \emph{\ac{LLM}-as-a-Judge},
-which consists in prompting an \ac{LLM} to evaluate the output of another \ac{LLM}~\cite{wang2024llm-as-a-judge}.
+One of the most common approaches is \emph{\ac{LLM}-as-a-Judge}~\cite{wang2024llm-as-a-judge},
+which consists in prompting an \ac{LLM} to evaluate the output of another \ac{LLM}.
+\gcsidenote{Così dai solo l'intuizione, ma non spieghi davvero come funziona. Ci starebbe bene un diagramma + spiegazioncina}
 %
 In this case,
 though,
-the validation process itself is also subject to the same limitations---resulting in a black box being validated by another black box.
+the validation process itself is also subject to the same limitations%
+---resulting in a black box being validated by another black box.
 %
 The judge's response is then parsed to determine whether the result is valid or not,
 if violations are detected,
@@ -485,7 +560,9 @@ However,
 \ac{LLM}-as-a-Judge is itself not infallible;
 judges can make errors or overlook subtle semantic inconsistencies.
 
-The iterative nature of agentic systems can be leveraged to mitigate some of these validation issues.
+The iterative 
+\gcsidenote{volevi dire `interactive'?}
+nature of agentic systems can be leveraged to mitigate some of these validation issues.
 %
 In fact,
 within the loop,
@@ -496,7 +573,6 @@ named \emph{Human-in-the-loop},
 allows for a more controlled decision-making process,
 on the other hand,
 it also limits the autonomy of the agent and increases the overall latency of the system.
-
 
 \subsubsection{Risks and Limitations} 
 
@@ -512,14 +588,17 @@ fully autonomous systems may be inappropriate or unacceptable due to strict regu
 
 From a model-behaviour perspective,
 outputs from \acp{LLM} can be non-deterministic and inaccurate (e.g., hallucinations),
+\missingref{}
 which increments the risk of generating harmful or misleading content.
 %
 Additional threats include inadvertent disclosure of sensitive data,
 execution of malicious code,
 or manipulation of the system by adversarial inputs.
+%
+\gcsidenote{serve una frase rassicurante che spieghi come si possono mitiagare questi rischi}
 
 % talking about technicalities (token limits, cost, latency, model size, etc.), take inspiration from \cite{CiattoAMO25}
-While \acp{LLM} offer powerful reasoning capabilities,
+While \acp{LLM} offer powerful inference capabilities,
 their deployment in production systems introduces practical constraints.
 %
 \ac{LLM} inference is subject to token limits,
@@ -527,23 +606,25 @@ which restrict the maximum length of prompts and responses.
 %
 Additionally,
 inference latency can be substantial,
-ranging from seconds to minutes depending on model size and service availability.
+ranging from seconds to minutes\missingref{}
+depending on model size and service availability.
 %
-Model performance also varies significantly with model choice:
+Model performance also varies significantly with model choice\missingref{}:
 smaller models exhibit limited reasoning capabilities,
 often necessitating reliance on larger,
 more capable \acp{LLM} that are typically available only through cloud-based services.
 
-Cost considerations arise when relying on API-based services,
-as deploying sufficiently capable \acp{LLM} on-premises is prohibitively expensive for most organizations.
+Cost considerations arise when \ac{LLM} inference is mediated by service providers,
+which is often the only viable option for accessing state-of-the-art models,
+as deploying sufficiently capable \acp{LLM} on-premises is prohibitively expensive for most organizations\missingref{}.
 %
 This creates a risk of vendor lock-in:
 dependence on proprietary \ac{LLM} services or specific model providers can constrain flexibility and introduce long-term operational dependencies.
+%
+Open-source or self-hosted alternatives can mitigate vendor lock-in but may introduce additional deployment and maintenance overhead.
 
 These practical factors influence the design of agentic systems:
 agents must be designed to respect token budgets, minimize redundant calls, and balance automation benefits against operational costs.
-%
-Open-source or self-hosted alternatives can mitigate vendor lock-in but may introduce additional deployment and maintenance overhead.
 %
 In the context of \ac{AutoML},
 such constraints affect how extensively \acp{LLM} can be employed for code generation,
@@ -555,9 +636,11 @@ necessitating careful trade-offs between capability and practical feasibility.
 
 After the explosion of interest in agentic systems, several frameworks have been proposed to facilitate their design and implementation.
 %
-Available frameworks essentially provides APIs to orchestrate the agent loop and manage interactions with \acp{LLM} and tools.
+Available frameworks essentially provide APIs to orchestrate the agent loop and manage interactions with \acp{LLM} and tools.
 
-One of the most relevant frameworks is \texttt{LangChain}\footnote{\url{https://www.langchain.com}}, which offer a high-level interface for building agents.
+One of the most relevant frameworks is \texttt{LangChain}\footnote{\url{https://www.langchain.com}}, 
+\gcsidenote{hai controllato che non ci sia un paper di riferimento?}
+which offer a high-level interface for building agents.
 %
 Such agents' workflow consists of a simple loop of model-tool interactions,
 where the agent,
@@ -567,10 +650,11 @@ performs an inference step and then decides whether to call a tool or return the
 The loop continues until the agent's reasoning leads to no further tool calls, hence, they exhibit a high degree of autonomy.
 
 Behind the scenes,
-\texttt{LangChain} relies on a graph-based abstraction to represent the agent's workflow,
+\texttt{LangChain} relies on a graph-based abstraction to represent the agent's workflow as a state machine,
 where nodes represent discrete computational steps and edges define transitions between them.
 %
 This low-level API is provided by \texttt{LangGraph}\footnote{\url{https://www.langchain.com/langgraph}}.
+\gcsidenote{hai controllato che non ci sia un paper di riferimento?}
 %
 Nodes can represent distinct phases such as planning,
 code synthesis,
@@ -580,7 +664,9 @@ allowing agents to branch based on intermediate outcomes.
 %
 Each node can execute arbitrary logic, invoke \acp{LLM}, or call external tools.
 %
-The customization of graph structure makes the agent's behavior more predictable and controllable, while at the same time, allowing adaptation of the agent's degree of autonomy.
+The customization of graph structure makes the agent's behavior more predictable and controllable, 
+while at the same time, 
+allowing adaptation of the agent's degree of autonomy.
 
 \section{Problem Statement and Assumptions}
 \label{sec:problem-statement-and-assumptions}
