@@ -15,6 +15,7 @@
 \RequirePackage{myacronyms}
 \RequirePackage{mytodonotes}
 \RequirePackage{cleveref} % import this as the last one!
+\RequirePackage{./code-listings}
 
 %% The lineno packages adds line numbers. Start line numbering with
 %% \begin{linenumbers}, end it with \end{linenumbers}. Or switch it on
@@ -22,26 +23,6 @@
 \RequirePackage{lineno}
 
 \journal{Future Generation Computer Systems}
-
-\newcommand\YAMLcolonstyle{\color{red}\mdseries}
-\newcommand\YAMLkeystyle{\color{black}\bfseries}
-\newcommand\YAMLvaluestyle{\color{blue}\mdseries}
-
-\makeatletter
-
-% here is a macro expanding to the name of the language
-% (handy if you decide to change it further down the road)
-\lstdefinelanguage{yaml}{
-  keywords={true,false,null,y,n},
-  keywordstyle=\color{blue}\bfseries,
-  basicstyle=\ttfamily\small,
-  sensitive=false,
-  comment=[l]{\#},
-  commentstyle=\color{gray}\ttfamily,
-  stringstyle=\color{teal}\ttfamily,
-  morestring=[b]',
-  morestring=[b]"
-}
 
 % Custom environments
 \newenvironment{inlinelist}{\begin{enumerate*}[label=\emph{(\roman*)}]}{\end{enumerate*}}
