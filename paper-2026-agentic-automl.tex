@@ -671,19 +671,21 @@ allowing adaptation of the agent's degree of autonomy.
 \section{Problem Statement and Assumptions}
 \label{sec:problem-statement-and-assumptions}
 %
-\ac{ML} projects typically follow a well-established end-to-end pipeline,
+\ac{ML} projects typically follow a well-established end-to-end pipeline\missingref{},
 comprising data understanding and preprocessing, model selection, hyperparameter optimisation, and evaluation.
 %
 Despite the apparent standardisation of this workflow,
 its concrete instantiation remains largely manual, repetitive, and difficult to trace or explain.
 %
-Over time, data scientists and \ac{ML} practitioners have accumulated substantial expertise on how to design effective pipelines across datasets and domains;
+Over time, 
+data scientists and \ac{ML} practitioners have accumulated substantial expertise on how to design effective pipelines across datasets and domains;
 however,
 this knowledge is often implicit,
 scattered across heterogeneous artefacts,
 and rarely formalised in a way that can be systematically reused or revised.
 
 This situation poses two complementary challenges.
+\gcsidenote{BTW queste sono issue o problems, non sono challenges}
 %
 First,
 pipeline design requires significant expertise,
@@ -693,18 +695,44 @@ Second,
 even for experienced data scientists,
 the iterative refinement of pipelines remains cumbersome,
 as insights gained during experimentation are not easily fed back into a structured representation of data knowledge.
+\gcsidenote{non mi piace `data knowledge', è ambiguo, perchè non si capisce se si intende `la conoscenza su come condurre un progetto di ML' o `lo conoscenza sui dati'}
+%
+\gcnote{C'è anche il problema che, essendo la conoscenza su come condurre una pipeline poco formalizzata, è difficile automatizzare il ML end-to-end.
+Senza esplicitare questo punto, c'è uno scalino concettuale bello grosso con la frase dopo}
 %
 As a consequence,
 current automated \ac{ML} solutions tend to prioritise algorithmic optimisation,
+\gcsidenote{prioritizzano HPO rispetto alla più generale automazione della pipeline e2e}
 while offering limited support for transparency, human oversight, and participatory control.
 %
-This tension directly impacts the broader goal of \emph{democratic \ac{AI}},
+This tension
+\gcsidenote{quale tensione? per tua stessa ammissione, le challenge di cui sopra sono complementary: non sono in competizione tra loro}
+directly impacts the broader goal of \emph{democratic \ac{AI}}\missingref{},
 understood here as the ability for a wide range of stakeholders to meaningfully inspect, influence, and revise the behaviour of \ac{ML} systems throughout their lifecycle.
 
+\gcnote{TODO: Manca un wrap up:
+\\
+Quindi, alla luce di questi problemi, in questo lavoro ci concentriamo sul problema creare un sistema che 
+-- a partire da una rappresentazione strutturata della conoscenza su come condurre un progetto di ML --, 
+riesca a generare e eseguire in modo automatico una pipeline end-to-end, 
+al contempo i) selezionando la combinazione migliore di strumenti ed iper-parametri (per potersi considerare AutoML),
+e ii) supportando il feedback umano e la spiegabilità,
+quindi iii) mantenendo la trasparenza e il controllo sui processi decisionali.}
 
 \subsection{Overview of the research line}
 \label{subsec:overview-of-the-research-line}
 
+\gcnote{TODO: qui bisogna flippare la discussione, posso provarci io ASAP.
+\\
+Bisogna partire dalla specifica: è il punto centrale.
+La specifica codifica la conoscenza su come si fa data-science.
+C'è poi un sistema agentico che la reifica in una pipeline di AutoML, end-to-end, explainable che può essere istanziata su un dataset/problema specifico.
+Eseendo la generazione della pipelien completamente automatica, ma explainable, è possible che il data-scientist legga l'outcome di una pipeline, o le explanation in corso d'opera,
+e di conseguenza modifichi la specifica e rilanci la pipeline, in un processo iterativo di miglioramento continuo.
+Solo a questo punto ha senso diche, BTW, è anche pensabile di far generare la prima versione della specifica in modo automatico, a partire da documentazione testuale, 
+ma questo è un aspetto secondario in questo lavoro e verà trattato come sviluppo futuro,
+tuttavia è una direzione assai promettente.
+}
 
 \Cref{fig:research-line} provides a high-level overview of the research line explored in this work.
 %
@@ -749,6 +777,8 @@ rather than being fully delegated to opaque optimisation procedures.
 
 \subsection{Revisiting end-to-end \ac{AutoML} requirements}
 \label{subsec:revisiting-end-to-end-ac{automl}-requirements}
+\gcsidenote{@Self, riparti da qui}
+
 From an end-to-end perspective,
 effective \ac{AutoML} systems should go beyond the optimisation of models and hyperparameters.
 %
@@ -800,7 +830,6 @@ In particular, we aim to investigate:
 \end{inlinelist}
 %
 The experimental evaluation presented \Cref{sec:experimental-evaluation} is designed to provide empirical evidence in support of these questions.
-
 
 \section{A Specification Language for Data-Centric AutoML}
 \label{sec:specification-language}
