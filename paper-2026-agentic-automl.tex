@@ -348,70 +348,69 @@ In environments where auditability and transparency are required, these characte
 
 \gcnote{Check-list of TODOs for this sub-section:
   \\
-  --- $\times$ Heading of the subsection
-  \\
-  --- $\checkmark$ Overview on pre-trained LLMs and their NLP capabilities
-  \\
   --- $\sim$ Prompt engineering overview (structured prompts, few-shot, chain-of-thought)
-  \\
-  --- $\checkmark$ Agents as orchestration and control mechanisms
-  \\
-  --- $\checkmark$ LangGraph approach to agentic system design
-  \\
-  --- $\checkmark$ LLM validation, mention LLM-as-a-Judge approach
   \\
   --- $\times$ mention technicalities (token limits, cost, latency, model size, etc.), take inspiration from \cite{CiattoAMO25}
   \\
 }
 
-\subsubsection{\Aclp{LLM}}
-
-\gcnote{TODO:
-Contenuti ok, ma conviene ribaltare la narrazione come segue:
-LLM nascono con ambizione di generalità, 
-e sono pre-trained, quindi non vengono riallenati daccapo ogni volta, e questo è un cambio di paradigma, 
-ma la dependency sulla qualità del training set rimane, motivo per cui si può fare fine tuning%
----posto che ci sia l'hardware apposito.
+The emergent field of \ac{AI} which sees as protagonists \acp{LLM} as core components of intelligent agents---referred to as \emph{Agentic \ac{AI}}~\missingref---offers a promising avenue to address automation challenges in various domains and research areas.
 %
-In assenza di fine-tuning, su può giocare sul prompt engineering (richiamo a sezione successiva)}
+In this contribution, we exploit Agentic \ac{AI} technologies to automate and control the process of an end-to-end \ac{ML} pipeline generation and execution.
+%
+Accordingly, this section introduces the main building blocks---\acp{LLM}, prompt engineering, and agentic orchestration patterns---mentioning both their capabilities and limitations.
+
+
+\subsubsection{\Aclp{LLM}}
 
 \Acp{LLM} are a class of deep learning models that have been trained on vast amounts of text data to understand and generate natural language.
 %
 They are based on the ``Transformer'' architecture~\cite{DBLP:conf/nips/VaswaniSPUJGKP17},
 which consists of two core components: a \ac{NN}, and a self-attention mechanism that allows the model to give different importance to the words in the input text.
+%
+Put simply, \Acp{LLM} are essentially next token predictors, and the nature of the process -- which involves a \ac{NN} -- makes it inherently stochastic and non-deterministic,
+although the randomness can be slightly controlled.
 
-These models have demonstrated impressive capabilities in a wide range of \ac{NLP} tasks,
+The ambition in creating these models was to achieve general-purpose language understanding, which represents a paradigm shift from the traditional approach of training specialized models for specific tasks.
+%
+Indeed, \acp{LLM} are \emph{pre-trained} on large corpora of text, 
+allowing them to scale to many domains and tasks, hence achieving \emph{general-purpose} capabilities~\cite{pre-training-survey}.
+
+\paragraph{LLM-as-a-Service}
+Since both training and inference phases require significant computational resources and expensive hardware, 
+they are often accessed \emph{as a service} through the Cloud,
+where providers offer limited access through various pricing plans;
+users typically can interact with them through conversational interfaces or programmatically through \acp{API}.
+
+
+\paragraph{Fine-tuning}
+Successfully, 
+\acp{LLM} have demonstrated impressive skills in a wide range of \ac{NLP} tasks,
 including text generation, summarization, translation, question answering, and more~\cite{brown2020language}.
 %
 However, 
 as every data-driven model, 
 % they can learn only from the data they are trained on, 
 they are only as good and general as the data they are trained on,
-meaning that they can perform precise prediction just on specific domains%
----namely, the domains that are well represented in their training data.
+meaning that they cannot perform precise predictions on every existing domain.
 %
 With respect to this limitation,
-\acp{LLM} are \emph{pre-trained} on large corpora of text, 
-allowing them to scale to many domains and tasks and achieving \emph{general-purpose} capabilities~\cite{pre-training-survey}.
+\emph{fine-tuning} -- the process of further training a pre-trained model on a smaller, task-specific dataset -- can be used to improve performance on specific tasks or domains~\cite{DBLP:fine-tuning-survey}.
 %
-In addition,
-\emph{fine-tuning} -- the process of further training a pre-trained model on a smaller, task-specific dataset -- can be used to improve performance on specific tasks or domains.
+Fine-tuning proved to be very effective in enhancing pre-trained models' performance in specific domains, still, it requires significant computational resources and expertise, which makes it inaccessible for many practitioners.
+%
+In case of fine-tuning cannot be performed,
+for state-of-the-art models, a reliable and common way to get better predictions is to apply best practices of \emph{prompt engineering}, i.e., designing and optimizing prompts to elicit specific responses from \acp{LLM}.
+
+
 
 \gcnote{TODO:
 altre cose che non vengono dette ma che servono dopo:
 \\
---- LLM funzionano sostanzialmente come predittori della prossima parola in una sequenza di testo,
-seguendo un processo che è essenzialmente stocastico e non deterministico; seppure la randomicità della selezione della prossima parola possa essere comunemente controllata.
-\\
---- LLM vengono spesso fruiti as-a-Service: ci sono fornitori del servizio che eseguono il modello in cloud e forniscono (a pagamento) API web per interfacce programmatiche,
-oltre ad interfacce grafiche per interazione umana via chat.
-\\
---- LLM rimangono entità reattive: la generazione parte solo in risposta a un input, ed eventually termina, LLM non fanno niente di propria iniziativa senza input esterno
-\\
 --- infine, manca un paragrafo in cui si dice che i modelli dello stato dell'arte sono molto buoni per la code generation
 }
 
-\subsubsection{Prompt engineering}
+\subsubsection{Prompt Engineering}
 
 % --- \href{https://www.promptingguide.ai/introduction/elements}{elementi generali di un buon prompt}, \href{https://www.promptingguide.ai/introduction/tips}{pricipi generali del buon prompting}
 
@@ -433,6 +432,7 @@ Prompt engineering is the process of designing and optimizing prompts to obtain 
 %
 There are several techniques for prompt engineering, including:
 %
+\malanote{TODO: strutturare meglio, ci devo ancora passare}
 \begin{description}
   \item[Structured prompts]\missingref
   These prompts are designed to follow a specific format or structure, such as a question-answer format or a fill-in-the-blank format.
@@ -447,17 +447,9 @@ There are several techniques for prompt engineering, including:
   This technique involves providing the model with a prompt that describes the task without any examples.
   
   \item[Chain-of-thought prompting]\missingref
-  This technique involves breaking down a complex task into smaller, more manageable steps and prompting the model to generate responses for each step.
-  
-  \item[Chain-of-thought prompting]\missingref
   can help improve the model's reasoning abilities and generate more coherent responses.
 \end{description}
 %
-\gcnote{@Mala se vuoi fare una lista con le keyword iniziali in grassetto, usa ambiente "description". 
-Itemize + textbf grida al mondo "generato con ChatGPT".
-Inoltre, non si lascia una lista a penzoloni... serve una frase di chiusura che chiarisca dove vuoi andarea a parare.
-Cancella questo commento quando ci passi.
-}
 
 
 % \subsubsection{From \acp{LLM} to agents}
@@ -475,6 +467,10 @@ Bisogna anche dire che comunemente detti agenti vengono implementati con una mac
 % 2. introduce agentic AI and tools
 
 % 3. reasoning and generation capabilities of \acp{LLM} have led to their use as core components in agentic systems, where they serve as "brain".
+
+\acp{LLM} remain fundamentally reactive entities: generation is initiated only in response to an input and eventually terminates; they do not undertake any actions on their own initiative in the absence of external input.
+%
+Nevertheless, they can serve as the decision-making and reasoning core of intelligent agents, which combined with some degree of autonomy can perform actions to achieve specific goals.
 
 In the taxonomy of classical \ac{AI}\missingref, 
 \emph{agents} are software entities capable of perceiving the environment, making decisions, and executing actions to achieve specific goals~\cite{russell2010artificial}.
