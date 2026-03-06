@@ -383,6 +383,23 @@ where providers offer limited access through various pricing plans;
 users typically can interact with them through conversational interfaces or programmatically through \acp{API}.
 
 
+
+\paragraph{\acp{LLM} for Code Generation}
+% 1. introduce the ability of \acp{LLM} to generate code
+% 2. llms initially performed well on most common programming language, but now are becoming better also in other languages, cite SWE bench benchmarks, including the multilingual.
+% 3. for these reason llms are becoming increasingly used for code generation tasks.
+
+\acp{LLM} have been used to ease software developers in code generation since their early versions.
+%
+Initially, they were mostly used for code completion, but now state-of-the-art models are able to generate entire pieces of code giving appropriate prompts and context, and performing well on various benchmarks such as SWE-bench~\cite{swe-bench}.
+%
+Early successes were most visible in widely used languages (e.g., Python, JavaScript, Java), where abundant training data and established tooling make common patterns easy to reproduce.
+%
+Nevertheless, these models now are achieving strong results across various programming languages, as shown by multilingual benchmarks such as SWE-bench Multilingual~\cite{swe-bench-multilingual}.
+%
+As a result, \acp{LLM} are becoming an increasingly practical component of modern development workflows, supporting code generation and modification in a broader range of languages and environments, acting as a code assistant for developers.
+
+
 \paragraph{Fine-tuning}
 Successfully,
 \acp{LLM} have demonstrated impressive skills in a wide range of \ac{NLP} tasks,
