@@ -1,19 +1,19 @@
-%% 
+%%
 %% Copyright 2007-2024 Elsevier Ltd
-%% 
+%%
 %% This file is part of the 'Elsarticle Bundle'.
 %% ---------------------------------------------
-%% 
+%%
 %% It may be distributed under the conditions of the LaTeX Project Public
 %% License, either version 1.3 of this license or (at your option) any
 %% later version.  The latest version of this license is in
 %%    http://www.latex-project.org/lppl.txt
 %% and version 1.3 or later is part of all distributions of LaTeX
 %% version 1999/12/01 or later.
-%% 
+%%
 %% The list of all files belonging to the 'Elsarticle Bundle' is
 %% given in the file `manifest.txt'.
-%% 
+%%
 %% Template article for Elsevier's document class `elsarticle'
 %% with numbered style bibliographic references
 %% SP 2008/03/01
@@ -43,52 +43,52 @@
 \input{myauthors}
 
 %% Abstract
-\begin{abstract} 
+\begin{abstract}
 Data-Centric \ac{AI} emphasizes the improvement of data quality and curation as the primary driver of the performance of machine learning models.
 %
 However, modern \ac{ML} systems are characterized by a fundamental duality between integrating human expertise and automation.
 %
-\ac{AutoML} has substantially reduced the cost of model selection and hyperparameter tuning, 
-yet most existing systems remain predominantly model-centric and insufficiently aligned with \ac{MLOps} requirements 
-such as controllability, traceability, and explainability. 
+\ac{AutoML} has substantially reduced the cost of model selection and hyperparameter tuning,
+yet most existing systems remain predominantly model-centric and insufficiently aligned with \ac{MLOps} requirements
+such as controllability, traceability, and explainability.
 %
-In practice, 
-automated decisions about data preprocessing, pipeline structure, and validation strategies 
-are often implicit, opaque, and difficult to revise, 
-despite their dominant impact on downstream model behaviour. 
+In practice,
+automated decisions about data preprocessing, pipeline structure, and validation strategies
+are often implicit, opaque, and difficult to revise,
+despite their dominant impact on downstream model behaviour.
 %
-% This limits the adoption of Data-Centric \ac{AI} principles, 
+% This limits the adoption of Data-Centric \ac{AI} principles,
 % where explicit reasoning about data assumptions, transformations, and domain knowledge is central.
 %
-In this paper, 
-we propose a specification-driven, Data-Centric \textit{Agentic} \ac{AI} architecture. % for end-to-end \ac{AutoML}. 
+In this paper,
+we propose a specification-driven, Data-Centric \textit{Agentic} \ac{AI} architecture. % for end-to-end \ac{AutoML}.
 %
-The approach relies on a human-readable specification language 
-that allows data scientists to explicitly encode data-related assumptions, transformation constraints, evaluation criteria, 
-and to design preferences across the entire machine learning pipeline. 
+The approach relies on a human-readable specification language
+that allows data scientists to explicitly encode data-related assumptions, transformation constraints, evaluation criteria,
+and to design preferences across the entire machine learning pipeline.
 %
-\acp{LLM} are embedded within a controlled agent loop to reason over this specification, 
-generate and validate executable execution plans, 
-synthesize pipeline code, 
-and 
--- last but not least -- 
-produce structured explanations of the decisions taken. 
+\acp{LLM} are embedded within a controlled agent loop to reason over this specification,
+generate and validate executable execution plans,
+synthesize pipeline code,
+and
+-- last but not least --
+produce structured explanations of the decisions taken.
 %
-Crucially, 
-algorithmic components and optimization routines are kept separate from \ac{LLM}-based reasoning, 
+Crucially,
+algorithmic components and optimization routines are kept separate from \ac{LLM}-based reasoning,
 ensuring reproducibility and controlled automation.
 %
-We present the overall architecture, a working prototype, and an empirical evaluation on heterogeneous datasets, 
-to assess both effectiveness, explainability, and Data-Centric controllability. 
+We present the overall architecture, a working prototype, and an empirical evaluation on heterogeneous datasets,
+to assess both effectiveness, explainability, and Data-Centric controllability.
 %
-The results show that the proposed approach extends \ac{AutoML} beyond model-centric optimization 
-by enabling iterative refinement of machine learning pipelines, 
-improved transparency of design choices, 
-and tighter integration with \ac{MLOps} practices such as experiment tracking and reproducibility. 
+The results show that the proposed approach extends \ac{AutoML} beyond model-centric optimization
+by enabling iterative refinement of machine learning pipelines,
+improved transparency of design choices,
+and tighter integration with \ac{MLOps} practices such as experiment tracking and reproducibility.
 %
-We conclude by discussing limitations, 
-risks associated with \ac{LLM}-based automation, 
-and future directions toward trustworthy, specification-driven systems.% \ac{AutoML} systems. 
+We conclude by discussing limitations,
+risks associated with \ac{LLM}-based automation,
+and future directions toward trustworthy, specification-driven systems.% \ac{AutoML} systems.
 \end{abstract}
 
 %%Graphical abstract
@@ -113,7 +113,7 @@ LLMs
 
 \end{frontmatter}
 
-%% Add \usepackage{lineno} before \begin{document} and uncomment 
+%% Add \usepackage{lineno} before \begin{document} and uncomment
 %% following line to enable line numbers
 \linenumbers
 \acresetall
@@ -134,48 +134,48 @@ LLMs
 
 Data-Centric \ac{AI} emphasizes the improvement of data quality and curation as the primary driver of the performance of machine learning models \cite{zha2025data}.
 %
-In this paradigm, 
+In this paradigm,
 the role of the data scientist extends beyond model selection and hyperparameter tuning to the design of effective data preprocessing, feature engineering and validation.
 %
 Injecting domain and a-priori experience into \ac{ML} pipelines is therefore essential.
 %
-However, 
+However,
 modern \ac{ML} systems are characterized by a fundamental duality between integrating human expertise and automation.
 %
-On one hand, 
-data scientists possess domain knowledge, 
-a-priori experience, 
-and contextual understanding 
+On one hand,
+data scientists possess domain knowledge,
+a-priori experience,
+and contextual understanding
 that are indispensable for designing robust and trustworthy pipelines \cite{DBLP:conf/pakdd/FranciaGG24}.
 %
-On the other hand, 
+On the other hand,
 the increasing scale and velocity of data demand \emph{automation} to ensure efficiency, reproducibility, and scalability \cite{he2021automl}.
 
-In such automation, 
-our perspective is to reposition human effort toward high-value tasks 
-(as it is happening to vibe coding \cite{welsh2022end}) 
-rather than low-level coding, 
-repetitive experimentation, 
-and manual orchestration of workflow components; 
-all of which are tasks that could be automated by coding frameworks 
+In such automation,
+our perspective is to reposition human effort toward high-value tasks
+(as it is happening to vibe coding \cite{welsh2022end})
+rather than low-level coding,
+repetitive experimentation,
+and manual orchestration of workflow components;
+all of which are tasks that could be automated by coding frameworks
 (such as \texttt{MLflow}~\cite{zaharia2018accelerating} and \texttt{auto-scikit-learn}~\cite{DBLP:journals/jmlr/FeurerEFLH22} pipelines).
 %
-Automation should act as an amplifier of expertise, 
+Automation should act as an amplifier of expertise,
 handling execution and optimization while preserving meaningful human control over the structure and logic of the pipeline.
 %
 Despite their empirical effectiveness, many \ac{AutoML} systems~\cite{zha2025data} exhibit a mismatch with Data-Centric \ac{AI} principles.
 %
-Traditional \ac{AutoML} approaches primarily concentrate on model selection and hyperparameter optimization, 
+Traditional \ac{AutoML} approaches primarily concentrate on model selection and hyperparameter optimization,
 often treating the dataset as fixed and immutable.
 %
-While this strategy can yield strong benchmark results, 
+While this strategy can yield strong benchmark results,
 it overlooks the iterative and data-focused processes that characterize real-world machine learning practice and the CRISP-DM well estabilished principles~\cite{schroer2021systematic}.
 
-Purely optimization-driven \ac{AutoML} systems may violate the semantics of features, 
-high critical choices, 
+Purely optimization-driven \ac{AutoML} systems may violate the semantics of features,
+high critical choices,
 and are not flexible enough to integrate user feedbacks.
 %
-As a result, 
+As a result,
 there exists a conceptual and practical gap between the optimization-centric view of \ac{AutoML} and the knowledge-driven, data-first philosophy of Data-Centric \ac{AI}.
 
 \paragraph{Contribution}
@@ -184,21 +184,21 @@ In this paper,
 we propose an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with Data-Centric \ac{AI} principles.
 %
 Thanks to \ac{LLM}-based intelligent agents,
-our approach could fill the gap since it 
+our approach could fill the gap since it
 \begin{inlinelist}
-    \item enables structured integration of expert knowledge into automated processes 
-    (e.g., via natural language), 
+    \item enables structured integration of expert knowledge into automated processes
+    (e.g., via natural language),
     %
-    \item improves with iterative refinement 
-    (an agentic architecture can react and adapt to human feedbacks, 
-    supporting continuous improvement and necessary for \ac{MLOps} practices), 
+    \item improves with iterative refinement
+    (an agentic architecture can react and adapt to human feedbacks,
+    supporting continuous improvement and necessary for \ac{MLOps} practices),
     %
-    \item it reduces operational load for data scientists 
-    (by automating generation and execution of low-level coding and tuning tasks), 
+    \item it reduces operational load for data scientists
+    (by automating generation and execution of low-level coding and tuning tasks),
     %
-    and 
+    and
     %
-    \item it supports modularity and reusability of knowledge 
+    \item it supports modularity and reusability of knowledge
     (data scientists' knowledge can be encoded, extended, and shared over time).
 \end{inlinelist}
 
@@ -227,23 +227,23 @@ our approach could fill the gap since it
   \label{fig:research-line}
 \end{figure}
 %
-The proposed framework 
-(\Cref{fig:research-line}) 
+The proposed framework
+(\Cref{fig:research-line})
 \mmsidenote{(TODO: make top-left part of \Cref{fig:research-line} partially transparent to highlight it's not the focus of this paper)}
 models pipeline construction as a sequence of reasoning and action steps performed by an intelligent agent, capable of planning, generating, and executing machine learning pipelines.
 \gcsidenote{Revise this sentence}
 %
-Crucially, 
+Crucially,
 the approach enables structured human knowledge injection during pipeline creation.
 %
-Domain experts can constrain search spaces, 
-define preferred preprocessing strategies, 
-specify validation protocols, 
-or 
+Domain experts can constrain search spaces,
+define preferred preprocessing strategies,
+specify validation protocols,
+or
 embed domain rules directly into the generation process.
 %
-This collaborative paradigm combines automated exploration with guided expertise, 
-producing pipelines that are not only performant but also interpretable, adaptable, 
+This collaborative paradigm combines automated exploration with guided expertise,
+producing pipelines that are not only performant but also interpretable, adaptable,
 and aligned with domain requirements.
 
 The remainder of the paper is organized as follows \teonote{paper structure here}
@@ -373,24 +373,24 @@ although the randomness can be slightly controlled.
 
 The ambition in creating these models was to achieve general-purpose language understanding, which represents a paradigm shift from the traditional approach of training specialized models for specific tasks.
 %
-Indeed, \acp{LLM} are \emph{pre-trained} on large corpora of text, 
+Indeed, \acp{LLM} are \emph{pre-trained} on large corpora of text,
 allowing them to scale to many domains and tasks, hence achieving \emph{general-purpose} capabilities~\cite{pre-training-survey}.
 
 \paragraph{LLM-as-a-Service}
-Since both training and inference phases require significant computational resources and expensive hardware, 
+Since both training and inference phases require significant computational resources and expensive hardware,
 they are often accessed \emph{as a service} through the Cloud,
 where providers offer limited access through various pricing plans;
 users typically can interact with them through conversational interfaces or programmatically through \acp{API}.
 
 
 \paragraph{Fine-tuning}
-Successfully, 
+Successfully,
 \acp{LLM} have demonstrated impressive skills in a wide range of \ac{NLP} tasks,
 including text generation, summarization, translation, question answering, and more~\cite{brown2020language}.
 %
-However, 
-as every data-driven model, 
-% they can learn only from the data they are trained on, 
+However,
+as every data-driven model,
+% they can learn only from the data they are trained on,
 they are only as good and general as the data they are trained on,
 meaning that they cannot perform precise predictions on every existing domain.
 %
@@ -416,7 +416,7 @@ altre cose che non vengono dette ma che servono dopo:
 
 \gcnote{TODO: mancano:
 \\
---- citazioni, 
+--- citazioni,
 \\
 --- \href{https://www.promptingguide.ai/introduction/elements}{elementi generali di un buon prompt}, \href{https://www.promptingguide.ai/introduction/tips}{pricipi generali del buon prompting}
 \\
@@ -436,16 +436,16 @@ There are several techniques for prompt engineering, including:
 \begin{description}
   \item[Structured prompts]\missingref
   These prompts are designed to follow a specific format or structure, such as a question-answer format or a fill-in-the-blank format.
-  
+
   \item[Few-shot prompting]\missingref
   This technique involves providing the model with a few examples of the desired output in the prompt.
-  
+
   \item[One-shot prompting]\missingref
   It is the case of few-shot prompting where only one example is provided in the prompt.
-  
+
   \item[Zero-shot prompting]\missingref
   This technique involves providing the model with a prompt that describes the task without any examples.
-  
+
   \item[Chain-of-thought prompting]\missingref
   can help improve the model's reasoning abilities and generate more coherent responses.
 \end{description}
@@ -472,7 +472,7 @@ Bisogna anche dire che comunemente detti agenti vengono implementati con una mac
 %
 Nevertheless, they can serve as the decision-making and reasoning core of intelligent agents, which combined with some degree of autonomy can perform actions to achieve specific goals.
 
-In the taxonomy of classical \ac{AI}\missingref, 
+In the taxonomy of classical \ac{AI}\missingref,
 \emph{agents} are software entities capable of perceiving the environment, making decisions, and executing actions to achieve specific goals~\cite{russell2010artificial}.
 %
 Agents operate with varying degrees of autonomy and exhibit an intelligent behavior that is not solely reactive but also proactive and goal-directed.
@@ -498,7 +498,7 @@ and how to interpret the results---also possibly without human intervention.
 Rather than executing a single inference pass,
 agentic systems operate in iterative loops.
 %
-A typical loop consists of: 
+A typical loop consists of:
 \begin{inlinelist}
     \item observing the current state of the environment,
     \item prompting the \ac{LLM} with the goal and context,
@@ -556,7 +556,7 @@ However,
 \ac{LLM}-as-a-Judge is itself not infallible;
 judges can make errors or overlook subtle semantic inconsistencies.
 
-The iterative 
+The iterative
 \gcsidenote{volevi dire `interactive'?}
 nature of agentic systems can be leveraged to mitigate some of these validation issues.
 %
@@ -570,7 +570,7 @@ allows for a more controlled decision-making process,
 on the other hand,
 it also limits the autonomy of the agent and increases the overall latency of the system.
 
-\subsubsection{Risks and Limitations} 
+\subsubsection{Risks and Limitations}
 
 % talking about autonomy (and also of security concerns)
 Increased autonomy of agentic \ac{AI} systems raises important concerns regarding unintended consequences and ethical implications.
@@ -634,7 +634,7 @@ After the explosion of interest in agentic systems, several frameworks have been
 %
 Available frameworks essentially provide APIs to orchestrate the agent loop and manage interactions with \acp{LLM} and tools.
 
-One of the most relevant frameworks is \texttt{LangChain}\footnote{\url{https://www.langchain.com}}, 
+One of the most relevant frameworks is \texttt{LangChain}\footnote{\url{https://www.langchain.com}},
 \gcsidenote{hai controllato che non ci sia un paper di riferimento?}
 which offer a high-level interface for building agents.
 %
@@ -660,172 +660,248 @@ allowing agents to branch based on intermediate outcomes.
 %
 Each node can execute arbitrary logic, invoke \acp{LLM}, or call external tools.
 %
-The customization of graph structure makes the agent's behavior more predictable and controllable, 
-while at the same time, 
+The customization of graph structure makes the agent's behavior more predictable and controllable,
+while at the same time,
 allowing adaptation of the agent's degree of autonomy.
 
 \section{Problem Statement and Assumptions}
 \label{sec:problem-statement-and-assumptions}
-%
-\ac{ML} projects typically follow a well-established end-to-end pipeline\missingref{},
-comprising data understanding and preprocessing, model selection, hyperparameter optimisation, and evaluation.
-%
-Despite the apparent standardisation of this workflow,
-its concrete instantiation remains largely manual, repetitive, and difficult to trace or explain.
-%
-Over time, 
-data scientists and \ac{ML} practitioners have accumulated substantial expertise on how to design effective pipelines across datasets and domains;
-however,
-this knowledge is often implicit,
-scattered across heterogeneous artefacts,
-and rarely formalised in a way that can be systematically reused or revised.
 
-This situation poses two complementary challenges.
-\gcsidenote{BTW queste sono issue o problems, non sono challenges}
+\ac{ML} projects are commonly described as a pipeline that starts from data provisioning and ends with model training, validation, and deployment.
+%
+In practice,
+however,
+this abstraction hides a more intricate reality.
+%
+Between data acquisition and deployment,
+practitioners routinely perform data cleaning, transformation, augmentation, feature engineering, model selection, hyperparameter tuning, cross-validation, and, in some cases, ensembling.
+%
+Moreover,
+these activities are rarely executed once in a strictly linear order.
+%
+They are typically iterative, interleaved, and mutually dependent.
+%
+For instance,
+feature engineering choices depend on the class of models under consideration,
+while model selection is often influenced by the transformations that are feasible or advantageous for the available data.
+
+Despite the centrality of these practices,
+much of the knowledge required to execute them effectively remains either implicit in textbooks or embedded in the experience of expert practitioners.
+%
+This has four consequences.
 %
 First,
-pipeline design requires significant expertise,
-making it difficult for novice practitioners to understand the downstream implications of early design choices.
+mastering data-science workflows is difficult,
+especially for non-experts,
+because the relevant decisions involve many interacting assumptions and dependencies.
 %
 Second,
-even for experienced data scientists,
-the iterative refinement of pipelines remains cumbersome,
-as insights gained during experimentation are not easily fed back into a structured representation of data knowledge.
-\gcsidenote{non mi piace `data knowledge', è ambiguo, perchè non si capisce se si intende `la conoscenza su come condurre un progetto di ML' o `lo conoscenza sui dati'}
+automation is limited,
+because many choices are still made on the basis of tacit heuristics that are not encoded in machine-interpretable form.
 %
-\gcnote{C'è anche il problema che, essendo la conoscenza su come condurre una pipeline poco formalizzata, è difficile automatizzare il ML end-to-end.
-Senza esplicitare questo punto, c'è uno scalino concettuale bello grosso con la frase dopo}
+Third,
+explanation is hindered,
+because the rationale behind a successful workflow is usually not recorded in a structured and retrievable way.
 %
-As a consequence,
-current automated \ac{ML} solutions tend to prioritise algorithmic optimisation,
-\gcsidenote{prioritizzano HPO rispetto alla più generale automazione della pipeline e2e}
-while offering limited support for transparency, human oversight, and participatory control.
-%
-This tension
-\gcsidenote{quale tensione? per tua stessa ammissione, le challenge di cui sopra sono complementary: non sono in competizione tra loro}
-directly impacts the broader goal of \emph{democratic \ac{AI}}\missingref{},
-understood here as the ability for a wide range of stakeholders to meaningfully inspect, influence, and revise the behaviour of \ac{ML} systems throughout their lifecycle.
+Fourth,
+reproducibility is weakened,
+because without an explicit trace of the decisions taken,
+it is difficult to reconstruct the exact process that produced a given model.
 
-\gcnote{TODO: Manca un wrap up:
-\\
-Quindi, alla luce di questi problemi, in questo lavoro ci concentriamo sul problema creare un sistema che 
--- a partire da una rappresentazione strutturata della conoscenza su come condurre un progetto di ML --, 
-riesca a generare e eseguire in modo automatico una pipeline end-to-end, 
-al contempo i) selezionando la combinazione migliore di strumenti ed iper-parametri (per potersi considerare AutoML),
-e ii) supportando il feedback umano e la spiegabilità,
-quindi iii) mantenendo la trasparenza e il controllo sui processi decisionali.}
+Existing research directions only partially address these issues.
+%
+The AutoML community has made substantial progress in automating algorithm selection and hyperparameter tuning,
+while the MLOps community has improved orchestration, traceability, and lifecycle management.
+%
+However,
+both perspectives tend to concentrate on restricted portions of the overall workflow,
+-- most notably the training stage --,
+and neither provides a general mechanism to encode data-science knowledge explicitly,
+exploit it operationally across the full workflow,
+and
+explain the resulting decisions.
+%
+Accordingly,
+the broader end-to-end process remains difficult to automate, difficult to inspect, and difficult to revise.
 
-\subsection{Overview of the research line}
+In this paper,
+we address the following threefold problem:
+%
+\begin{enumerate}[label=(\textbf{P\arabic*})]
+    \item\label{prob:knowledge-encoding} provide data scientists with a way to express data-science knowledge in a machine-interpretable form;
+    \item\label{prob:workflow-automation} leverage such knowledge to automate the execution of the whole \ac{ML} workflow, not just isolated sub-tasks;
+    \item\label{prob:explanation} trace and explain the sequence of decisions that leads from a dataset and a predictive goal to a satisfactory model.
+\end{enumerate}
+
+Problem \ref{prob:knowledge-encoding} concerns the design of a language that is both human- and machine-interpretable,
+and
+that enables practitioners to encode and revise data-science practices.
+%
+Such practices include, at least, the following aspects:
+\begin{enumerate}
+    \item the admissible steps of the workflow and their possible ordering,
+    e.g., data preprocessing $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training $\rightarrow$ validation $\rightarrow$ deployment;
+    %
+    \item the algorithms or procedures that may implement each step,
+    e.g., missing-value imputation in preprocessing or one-hot encoding in feature engineering;
+    %
+    \item the hyperparameters associated with each algorithm,
+    e.g., mean vs.~median imputation or alternative values of $k$ in a $k$-NN model;
+    %
+    \item the conditions under which a choice is required, forbidden, or preferable,
+    e.g., imputation is necessary only when missing values are present,
+    whereas one-hot encoding is relevant only when categorical features occur
+    and the downstream model actually requires a numeric representation.
+\end{enumerate}
+
+Problem \ref{prob:workflow-automation} concerns the automatic execution of the workflow defined by such a specification.
+%
+Given an \ac{ML} problem instance,
+the system should determine which steps to perform,
+which algorithms to instantiate at each step,
+and
+which hyperparameter values to select for each algorithm.
+%
+Operationally,
+the workflow can be regarded as a computational process that
+takes as input a dataset and a predictive goal,
+and
+produces as output a trained model together with the artefacts needed to evaluate and deploy it.
+%
+In this work,
+for the sake of clarity,
+we focus on supervised predictive tasks in which the goal is to predict a target variable already represented as a column in the dataset.
+%
+Under this assumption,
+the target task is inferred from the target type:
+classification when the target is categorical, regression when it is numerical.
+
+Problem \ref{prob:explanation} concerns observability and intelligibility.
+%
+An automated workflow should not merely return a model;
+it should also produce a structured account of the decisions made along the way.
+%
+This includes,
+on the one hand,
+a detailed trace of the execution process and,
+on the other hand,
+mechanisms to summarize and explain that trace in terms understandable to human practitioners.
+%
+Concretely,
+this means recording decisions such as why a task was treated as classification rather than regression,
+why a preprocessing step was enabled or inhibited,
+why one family of models was explored before another,
+and
+how empirical evidence from the data or from intermediate evaluation results influenced subsequent choices.
+%
+The purpose is not only transparency,
+but also persuasion:
+users should be able to assess the correctness, exhaustiveness, and practical adequacy of the generated solution.
+
+To address these problems,
+in the next subsection we present an overview of the research line pursued in this work.
+
+\subsection{Research Line Overview}
 \label{subsec:overview-of-the-research-line}
 
-\gcnote{TODO: qui bisogna flippare la discussione, posso provarci io ASAP.
-\\
-Bisogna partire dalla specifica: è il punto centrale.
-La specifica codifica la conoscenza su come si fa data-science.
-C'è poi un sistema agentico che la reifica in una pipeline di AutoML, end-to-end, explainable che può essere istanziata su un dataset/problema specifico.
-Eseendo la generazione della pipelien completamente automatica, ma explainable, è possible che il data-scientist legga l'outcome di una pipeline, o le explanation in corso d'opera,
-e di conseguenza modifichi la specifica e rilanci la pipeline, in un processo iterativo di miglioramento continuo.
-Solo a questo punto ha senso diche, BTW, è anche pensabile di far generare la prima versione della specifica in modo automatico, a partire da documentazione testuale, 
-ma questo è un aspetto secondario in questo lavoro e verà trattato come sviluppo futuro,
-tuttavia è una direzione assai promettente.
-}
+\Cref{fig:research-line} summarises our research line aimed at addressing the problems outlined above,
+as well as,
+on the longer term,
+the broader vision of Data-Centric \ac{AutoML}.
 
-\Cref{fig:research-line} provides a high-level overview of the research line explored in this work.
+Our vision revolves around the existence of an explicit \emph{specification}
+that encodes how data science should be carried out,
+hence addressing problem \ref{prob:knowledge-encoding}.
 %
-The process is driven by textual sources that encode data-related knowledge,
-potentially originating from heterogeneous stakeholders and artefacts,
-such as technical documentation, code repositories, comments, books, or regulatory documents.
+Such specification
+-- whose actual design is described in \Cref{sec:specification-language} --
+would encode methodological knowledge about how to perform \ac{ML} workflows,
+that would otherwise remain informal,
+and turns it into a representation that can be inspected, edited, executed, and revised by humans,
+as well as interpreted and operationalised by software agents.
 %
-While the extraction of such knowledge from raw text is an important problem, it is not the focus of this paper.
+In this sense,
+the specification acts as a \emph{declarative} interface between human expertise and automated \ac{ML} execution:
+practitioners describe what they know about data-science practices in a structured form,
+and then autonomous software agents can take care of applying that knowledge to concrete datasets and predictive goals.
 %
-Instead,
-we assume that relevant data knowledge can be distilled into a structured form and focus on how such a representation can be exploited to support end-to-end \ac{AutoML} in a way that promotes accessibility and controllability.
+At the same time,
+human experts may extend or revise the specification to reflect new insights, best practices, or domain-specific requirements,
+of possibly to correct errors, omissions, or nuances that were not captured in the initial version
+and that were spotlighted by some prior execution of the system.
+%
+In this way,
+data scientists can focus on devising criteria to process data effectively rather than on low-level coding details,
+hence supporting a Data-Centric perspective on \ac{AutoML}.
 
-In the proposed architecture,
-a first agent is responsible for distilling the available knowledge into a structured specification.
+We also envision that the aforementioned specification could be operationalised into some actual \ac{AutoML} workflow,
+by means of an agentic system
+that combines \ac{LLM}s' and symbolic reasoning capabilties
+to generate the code of \ac{ML} pipelines%
+---hence addressing problem \ref{prob:workflow-automation}.
 %
-This agent may leverage \acp{LLM} both to interpret textual inputs and to generate executable code that operationalises the distillation process.
-%
-The resulting specification constitutes an explicit,
-machine-interpretable representation of Data-Centric and methodological constraints.
-%
-By externalising such knowledge,
-the specification acts as an interface between human intent and automated execution,
-thus enabling forms of interaction that are central to a democratic \ac{AI} perspective.
-%
-Details about the specification language and its expressiveness are discussed in \Cref{sec:specification-language}.
-
-A second,
-possibly distinct,
-agent takes the structured specification as input and performs deliberation.
-%
-Deliberation consists in constructing an execution plan that fulfils the specification by orchestrating existing \ac{ML} libraries and tools,
-or by generating new code fragments when necessary.
-%
-The outcome is an end-to-end \ac{ML} artefact,
-in the form of a single Python script or a Jupyter notebook,
-covering the entire pipeline from data preprocessing to evaluation.
-%
-In this setting,
-\acp{LLM} are exploited as a service by the agents to support code generation,
-while control over the pipeline structure is maintained at the level of the specification and the deliberation logic,
-rather than being fully delegated to opaque optimisation procedures.
-
-\subsection{Revisiting end-to-end \ac{AutoML} requirements}
-\label{subsec:revisiting-end-to-end-ac{automl}-requirements}
-\gcsidenote{@Self, riparti da qui}
-
-From an end-to-end perspective,
-effective \ac{AutoML} systems should go beyond the optimisation of models and hyperparameters.
-%
-They should support the explicit representation of data-related assumptions,
-enable iterative refinement driven by experimental feedback,
-and provide transparency over the rationale underlying pipeline construction.
-%
-These properties are not only desirable from an engineering standpoint,
-but are also key enablers of democratic AI,
-as they allow practitioners to understand, contest, and revise automated decisions.
-%
-In particular, data transformations and preprocessing steps play a dominant role in shaping downstream model behaviour,
-yet they are often treated as secondary or fixed components.
-%
-A specification-driven approach allows such decisions to be first-class citizens,
-making them amenable to inspection, revision, and controlled automation.
-
-\paragraph{Assumptions}
-The proposed framework is grounded on the following assumptions:
-
-\begin{itemize}
-  \item \textbf{Data scientists seek to encode and revise data knowledge.}
-  %
-  Practitioners are willing to externalise their understanding of the data, constraints, and design preferences into an explicit representation that can be inspected, shared, and modified over time, lowering the barrier to participation in the \ac{ML} development process.
-
-  \item \textbf{Insights emerge through iterative execution.}
-  %
-  Meaningful understanding of data and pipeline behaviour arises incrementally, as the result of repeated executions, evaluations, and refinements, rather than from a single optimisation run.
-
-  \item \textbf{Data transformations dominate downstream model behaviour.}
-  %
-  Choices made during data preprocessing and transformation often have a stronger impact on performance and robustness than the selection of a specific learning algorithm or set of hyperparameters, making them a critical locus of human control.
-\end{itemize}
-
-\paragraph{Research questions}
-Building on these assumptions,
-this work opens the door to several research questions centred on Data-Centric control and democratic \ac{AI} in agentic \ac{AutoML} systems.
-%
-In particular, we aim to investigate:
+More precisely,
+a software agent would
 %
 \begin{inlinelist}
-  %
-  \item how structured, specification-driven representations of data knowledge affect the transparency, controllability, and accessibility of automated pipeline generation,
-  %
-  \item whether iterative, agent-driven deliberation can effectively integrate experimental feedback to support human-in-the-loop refinement of Data-Centric decisions, and
-  %
-  \item to what extent explicit control over data transformations enables more robust, explainable, and democratically governed \ac{ML} pipelines compared to model-centric optimisation approaches.
-  %
+  \item parse the specification and tailor it to a given \ac{ML} task (dataset and predictive goal),
+  \item employ symbolic reasoning to determine which steps, algorithms, and hyperparameters are worth exploring for the task at hand,
+  as well as
+  \item\label{phase:code-gen} \ac{LLM}-based sub-symbolic reasoning to generate the code of the corresponding \ac{ML} pipeline(s),
+  and
+  \item automatically execute the generated code to produce and select the best possible model
 \end{inlinelist}
+
+Moreover,
+for the sake of efficiency and effectiveness,
+the code generation phase \ref{phase:code-gen} would produce state-of-the-art Python code,
+involving well-known \ac{ML} libraries such as \texttt{scikit-learn}, \texttt{pandas} and the alike,
+so to avoid to re-invent the wheel and to leverage the best practices already embedded in those libraries,
+while keeping generated code other than readable and maintainable by human practitioners%
+---other than reusable.
+
+Traceability and explainability
+-- namely, problem \ref{prob:explanation} --
+would be achieved by letting both the agent and the generated scripts rely onto well-established \ac{MLOps} tools and practices
+such as version control, logging, and experiment tracking.
+
+Furthermore,
+because pipeline generation is automated yet explainable,
+the specification also enables an iterative human-in-the-loop process.
 %
-The experimental evaluation presented \Cref{sec:experimental-evaluation} is designed to provide empirical evidence in support of these questions.
+A data scientist may inspect either the final generated workflow or the intermediate explanations produced during execution,
+identify inadequacies or omissions in the encoded knowledge,
+modify the specification accordingly,
+and relaunch the process.
+%
+The research line is therefore not limited to one-shot automation.
+%
+It supports a cycle of continuous refinement in which
+explicit knowledge,
+automated execution,
+and
+generated explanations mutually inform one another.
+%
+This iterative loop is one of the main reasons for treating the specification as the primary object of study.
+
+Our vision is also a key enable for intriguing future directions in which
+the specification is not only manually authored and revised by human practitioners,
+but also automatically extracted and updated from textual and semi-structured sources.
+%
+Indeed,
+once the specification is recognised as the pivotal artefact,
+it becomes natural to ask whether an initial version of it can be inferred,
+at least partially,
+from textual and semi-structured sources such as
+technical documentation, code repositories, comments, books, best-practice guides, or regulatory documents.
+%
+This is a promising direction,
+and one in which agents and \ac{LLM} may again play a major role.
+%
+However,
+in this paper we treat that problem as a future work:
+we assume that relevant knowledge has already been distilled into a structured specification,
+and focus on how such a specification can drive end-to-end, explainable \ac{AutoML}.
 
 \section{A Specification Language for Data-Centric AutoML}
 \label{sec:specification-language}
@@ -1058,13 +1134,13 @@ What the overall systems does
       \item automatic HPO may leverage existing AutoML libraries (e.g., FLAML) or alternatively generate custom HPO code (e.g., using Optuna or at least Scikit Learn grid/search)
     \end{itemize}
 
-    \item as a byproduct, explanations are outputted along the way 
+    \item as a byproduct, explanations are outputted along the way
       about decisions being taken and insights about the data being discovered
 
     \item MLOps techniques are included by design (e.g., data versioning, test-set separation, validation, reproducibility)
   \end{itemize}
 
-  \item TODO: define format for logging decisions as they are taken by the overall AutoML pipeline, 
+  \item TODO: define format for logging decisions as they are taken by the overall AutoML pipeline,
     so to make it possible to build explanations out of them
 \end{itemize}
 
@@ -1091,7 +1167,7 @@ What the overall systems does
     \begin{itemize}
       \item what validation checks are performed?
     \end{itemize}
-  \end{itemize} 
+  \end{itemize}
 
   \item About step 3 and 4 (generate the code and execute the code)
   \begin{itemize}
@@ -1164,10 +1240,10 @@ Choice of datasets:
     \item take inspiration from \cite{FranciaGP23}: e.g. wilt, texture, madelon, har, adult, mnist\_784
   \end{itemize}
   \item (optional, maybe to this only upon reviewer request)
-    use also synthetic datasets (or uncommon ones) to account for the bias of LLMs toward memorized datasets, 
+    use also synthetic datasets (or uncommon ones) to account for the bias of LLMs toward memorized datasets,
     and to test the ability of the system to generalize to partially unfamiliar data
   \begin{itemize}
-    \item in the appendix, detail how synthetic datasets are generated, and how they are designed to be partially unfamiliar to the LLM 
+    \item in the appendix, detail how synthetic datasets are generated, and how they are designed to be partially unfamiliar to the LLM
       (e.g., by including features with uncommon names, or by including uncommon data distributions)
   \end{itemize}
 \end{itemize}
@@ -1193,7 +1269,7 @@ General experiment, to be repeated only one on a single dataset of choice (maybe
   \item run AutoML pipeline with the proposed agentic architecture on the dataset
   \item reach decent model, use explainations to derive novel rules to be added to the specification, and update the specification accordingly
   \begin{itemize}
-    \item maybe use LLMs again? 
+    \item maybe use LLMs again?
   \end{itemize}
   \item run AutoML pipeline again with the updated specification
   \item test whether the result produces a better model than before
@@ -1209,7 +1285,7 @@ General experiment, to be repeated only one on a single dataset of choice (maybe
 \subsection{Discussion}
 
 \begin{itemize}
-  \item Experiment A: proves that our approach works well 
+  \item Experiment A: proves that our approach works well
     (w.r.t. automatising end-to-end AutoML, and providing explanations about the design choices being made)
   \item Experiment B: proves that our approach allows for Data-Centric control over the design of the ML pipeline
   \item Comment transversal aspects such as execution time, cost, and technical details
@@ -1255,7 +1331,7 @@ However, the missing explainability of the optimization procedure as well as the
 \begin{itemize}
 \item TODO: for each one, motivate why we're different
 \end{itemize}
-  
+
 \section{Conclusions and Future Work}
 \begin{itemize}
   \item Summary of contributions
