@@ -37,4 +37,108 @@ which remains therefore hard to fully automate.
 Furthermore, AutoML and MLOps methods and tools do not really address the issues of explainability,
 nor they incentivise any better distillation of data-science knowledge in machine-interpretable formats.
 
+Accordingly,
+in this paper we focus on the threefold problem of providing data scientists with means to:
+P1. express their data-science knowledge in a machine-interpretable way,
+P2. automate the execution of the whole ML workflow, by leveraging such knowledge,
+P3. trace and explain the sequence of choices and decisions that are necessary to reach a good model for some given ML task.
 
+More precisely,
+problem P1 is about devising a human- and machine-interpretable language allowing the encoding (and the editing)
+of data-science-related practices,
+including, but not limited to:
+- the order of the various steps in the general ML workflow
+    (e.g. data preprocessing -> feature engineering -> model selection -> training -> validation -> deployment);
+- the particular algorithms that may be used for each step
+    (e.g. missing values imputation should happen in the data preprocessing step,
+    while OHE should happen in the feature engineering step);
+- the particular hyperparameters that may be used for each algorithm
+    (e.g. missing values imputation could be done with either mean or median imputation,
+    while some kNN-based model could be trained with different values of k);
+- the particular conditions under which some choice should be preferred over others
+    (e.g. imputation is necessary if the dataset contains missing values, while it is not necessary otherwise;
+    OHE is only necessary for neural models and provided that the dataset contains categorical features)
+
+Problem P2 is about devising a method to automatically execute the whole ML workflow
+(as defined by the aforementioned language)
+for some given ML task of choice
+-- commonly identified by a dataset and goal,
+e.g. dataset + goal = predicting categorical (resp. numerical) variable => task = classification (resp. regression) --,
+there including the empirical selection of the best algorithm for each step,
+and the best combination of hyperparameters for each algorithm.
+In this regard,
+the ML workflow can be considered as a computational process accepting
+a dataset and a goal as input, and producing a model as output.
+
+For the sake of simplicity,
+we consider the case where the admissible goals about drawing predicitons for some target variable,
+which is assumed to be already represented in the dataset as a column,
+hence subtending a classification or regression task,
+depending on whether the target variable is categorical or numerical.
+
+Regardless of the particularities of the task at hand,
+problem P3 is about i. collecting detailed traces of the execution of the automated ML workflow,
+and ii. providing means to summarise and explain such traces in a way that is understandable by human practitioners,
+so that the human users can be persuaded of the correctness, exhaustiveness, and optimality of the model being produced.
+In practical terms,
+this means logging and presenting relevant decisions and their rationales at the various steps of the workflow,
+(e.g. OHE being inhibited when training a tree-based model,
+or classification being selected as the target task because of the categorical nature of the target variable)
+as well as about the insights that the automated ML procedure automatically devised while inspecting the data or the models' performances
+while deciding which step to execute next, which algorithm to use, and which hyperparameters to set.
+
+\subsection{Overview of the research line}
+\label{subsec:overview-of-the-research-line}
+
+\gcnote{TODO: qui bisogna flippare la discussione, posso provarci io ASAP.
+\\
+Bisogna partire dalla specifica: è il punto centrale.
+La specifica codifica la conoscenza su come si fa data-science.
+C'è poi un sistema agentico che la reifica in una pipeline di AutoML, end-to-end, explainable che può essere istanziata su un dataset/problema specifico.
+Eseendo la generazione della pipelien completamente automatica, ma explainable, è possible che il data-scientist legga l'outcome di una pipeline, o le explanation in corso d'opera,
+e di conseguenza modifichi la specifica e rilanci la pipeline, in un processo iterativo di miglioramento continuo.
+Solo a questo punto ha senso diche, BTW, è anche pensabile di far generare la prima versione della specifica in modo automatico, a partire da documentazione testuale,
+ma questo è un aspetto secondario in questo lavoro e verà trattato come sviluppo futuro,
+tuttavia è una direzione assai promettente.
+}
+
+\Cref{fig:research-line} provides a high-level overview of the research line explored in this work.
+%
+The process is driven by textual sources that encode data-related knowledge,
+potentially originating from heterogeneous stakeholders and artefacts,
+such as technical documentation, code repositories, comments, books, or regulatory documents.
+%
+While the extraction of such knowledge from raw text is an important problem, it is not the focus of this paper.
+%
+Instead,
+we assume that relevant data knowledge can be distilled into a structured form and focus on how such a representation can be exploited to support end-to-end \ac{AutoML} in a way that promotes accessibility and controllability.
+
+In the proposed architecture,
+a first agent is responsible for distilling the available knowledge into a structured specification.
+%
+This agent may leverage \acp{LLM} both to interpret textual inputs and to generate executable code that operationalises the distillation process.
+%
+The resulting specification constitutes an explicit,
+machine-interpretable representation of Data-Centric and methodological constraints.
+%
+By externalising such knowledge,
+the specification acts as an interface between human intent and automated execution,
+thus enabling forms of interaction that are central to a democratic \ac{AI} perspective.
+%
+Details about the specification language and its expressiveness are discussed in \Cref{sec:specification-language}.
+
+A second,
+possibly distinct,
+agent takes the structured specification as input and performs deliberation.
+%
+Deliberation consists in constructing an execution plan that fulfils the specification by orchestrating existing \ac{ML} libraries and tools,
+or by generating new code fragments when necessary.
+%
+The outcome is an end-to-end \ac{ML} artefact,
+in the form of a single Python script or a Jupyter notebook,
+covering the entire pipeline from data preprocessing to evaluation.
+%
+In this setting,
+\acp{LLM} are exploited as a service by the agents to support code generation,
+while control over the pipeline structure is maintained at the level of the specification and the deliberation logic,
+rather than being fully delegated to opaque optimisation procedures.
