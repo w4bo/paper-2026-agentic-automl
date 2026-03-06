@@ -1,0 +1,40 @@
+\section{Problem Statement and Assumptions}
+\label{sec:problem-statement-and-assumptions}
+
+ML projects follow a common workflow, starting with data provisioning, and end with model training, validation, and deployment.
+Intermediate steps may include further activities such as data preprocessing, feature engineering, and model selection.
+Some steps may be in turn be composed of multiple sub-steps, such as data preprocessing which may include data cleaning, data transformation, and data augmentation;
+or training which may include hyperparameter tuning, cross-validation, or ensembling.
+
+The matter is actually even more complicated than this.
+In fact,
+while the many steps in the workflow are commonly described as sequential
+-- namely, a pipeline --
+for the sake of presentation,
+their execution is often iterative and interleaved in practice.
+For instance, feature engineering and model selection are deeply intertwined:
+features may be engineered to suit a particular sort of models
+(e.g. OHE may be necessary for neural models but skippable for tree-based models).
+
+Despite all such practices being so common and well-known,
+they are currently stored either in data science textbooks or in the minds of experienced practitioners,
+hence making the practical exploitation of data-science hard to fully master, automate, explain, and reproduce.
+Mastering is difficult because of the many intricacies and interdependencies between the various ML phases,
+which may be hard to grasp for beginners.
+Automation is difficult because decision making is often based on the intuition of the practitioner,
+which is rarely formalised in a way machines can understand and replicate.
+Explanation
+-- intended as the ability to motivating the sequence of choices that lead to a good model for some ML problem --
+is difficult because the trace of the many choices and their rationale is commonly
+lost in the process, and not recorded in a way that can be easily retrieved, summarized, and understood by others.
+Lack of automation and traceability, in turn, make reproducibility difficult,
+because it prevents replicating the exact same sequence of choices and decisions that led to a good model
+
+The AutoML and MLOps communities are trying to mitigate these issues,
+by proposing methods and tools aimed at automating hyperparameter tuning and pipeline traceability, respectively.
+However, their focus is mostly on the training phase, and they do not cover the whole ML workflow,
+which remains therefore hard to fully automate.
+Furthermore, AutoML and MLOps methods and tools do not really address the issues of explainability,
+nor they incentivise any better distillation of data-science knowledge in machine-interpretable formats.
+
+
