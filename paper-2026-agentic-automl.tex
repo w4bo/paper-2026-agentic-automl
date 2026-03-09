@@ -354,7 +354,7 @@ In environments where auditability and transparency are required, these characte
   \\
 }
 
-The emergent field of \ac{AI} which sees as protagonists \acp{LLM} as core components of intelligent agents---referred to as \emph{Agentic \ac{AI}}~\missingref---offers a promising avenue to address automation challenges in various domains and research areas.
+The emergent field of \ac{AI} which sees as protagonists \acp{LLM} as core components of intelligent agents---referred to as \emph{Agentic \ac{AI}}~\cite{DBLP:conf/uist/ParkOCMLB23}---offers a promising avenue to address automation challenges in various domains and research areas.
 %
 In this contribution, we exploit Agentic \ac{AI} technologies to automate and control the process of an end-to-end \ac{ML} pipeline generation and execution.
 %
@@ -403,56 +403,66 @@ In case of fine-tuning cannot be performed,
 for state-of-the-art models, a reliable and common way to get better predictions is to apply best practices of \emph{prompt engineering}, i.e., designing and optimizing prompts to elicit specific responses from \acp{LLM}.
 
 
+\paragraph{Code Generation}
+%
+In addition to their natural language capabilities,
+state-of-the-art \acp{LLM} have also demonstrated remarkable proficiency in code generation and related software engineering tasks~\cite{DBLP:journals/corr/abs-2107-03374}.
+%
+Recent models can synthesize executable code from textual descriptions,
+perform code completion,
+generate unit tests,
+and even assist in debugging or code refactoring.
+%
+This has led to rapid adoption of \acp{LLM} in both research and industry for tasks ranging from automated programming to intelligent tutoring in computer science.
+%
+Nonetheless,
+the reliability, correctness, and security of generated code remain open challenges,
+especially when models are not fine-tuned for specific programming languages or application domains.
+%
+Ongoing research focuses on improving \acp{LLM}' performance for code generation via domain-specific fine-tuning,
+advanced prompt engineering,
+and integration of external knowledge or verification tools.
 
-\gcnote{TODO:
-altre cose che non vengono dette ma che servono dopo:
-\\
---- infine, manca un paragrafo in cui si dice che i modelli dello stato dell'arte sono molto buoni per la code generation
-}
 
 \subsubsection{Prompt Engineering}
-
-% --- \href{https://www.promptingguide.ai/introduction/elements}{elementi generali di un buon prompt}, \href{https://www.promptingguide.ai/introduction/tips}{pricipi generali del buon prompting}
-
-\gcnote{TODO: mancano:
-\\
---- citazioni,
-\\
---- \href{https://www.promptingguide.ai/introduction/elements}{elementi generali di un buon prompt}, \href{https://www.promptingguide.ai/introduction/tips}{pricipi generali del buon prompting}
-\\
---- e soprattutto manca un paragrafo di chiusura in cui si spiega che queste tecniche posso essere messe in atto da un operatore umano
-su interfaccia conversazione, ma anche e soprattutto possono essere automatizzate da un agente sfrutti template di prompt + un algoritmo che implementa una prompting strategy
-}
-
+%
 \Acp{LLM} inputs,
 known as \emph{prompts},
-can be used to guide the model's output and elicit specific responses~\cite{chain-of-thought}.
+can be used to guide the model's output and elicit specific responses~\cite{chain-of-thought,DBLP:journals/csur/LiuYFJHN23}.
 %
 Prompt engineering is the process of designing and optimizing prompts to obtain desired outputs from \acp{LLM}.
+
+A well-crafted prompt typically consists of several elements:
+an explicit instruction or task description,
+relevant context,
+optional input data,
+and a clearly defined expected output format~\footnote{\url{https://www.promptingguide.ai/}}.
 %
-There are several techniques for prompt engineering, including:
+General principles for effective prompting include clarity, specificity, contextualization, and minimizing ambiguity~\cite{DBLP:journals/csur/LiuYFJHN23}.
+
+Several established techniques for prompt engineering are:
 %
-\malanote{TODO: strutturare meglio, ci devo ancora passare}
 \begin{description}
-  \item[Structured prompts]\missingref
-  These prompts are designed to follow a specific format or structure, such as a question-answer format or a fill-in-the-blank format.
-
-  \item[Few-shot prompting]\missingref
-  This technique involves providing the model with a few examples of the desired output in the prompt.
-
-  \item[One-shot prompting]\missingref
-  It is the case of few-shot prompting where only one example is provided in the prompt.
-
-  \item[Zero-shot prompting]\missingref
-  This technique involves providing the model with a prompt that describes the task without any examples.
-
-  \item[Chain-of-thought prompting]\missingref
-  can help improve the model's reasoning abilities and generate more coherent responses.
+  \item[Structured prompts] These prompts follow a predefined format, such as ``Question: $\dots$ Answer:'', to provide a clear structure for the model and reduce ambiguity~\cite{DBLP:journals/corr/abs-2402-07927}.
+  %
+  \item[Zero-shot prompting] The model is provided only with a task description, without any examples, relying on its pre-trained knowledge to infer the task~\cite{brown2020language}.
+  %
+  \item[One-shot prompting] Only one example is included to demonstrate the expected output format.
+  %
+  \item[Few-shot prompting] Multiple examples are embedded in the prompt to better illustrate the desired behavior and help the model generalize~\cite{brown2020language}.
+  %
+  \item[Chain-of-thought prompting] The prompt encourages intermediate step-by-step reasoning, often improving logical and arithmetic tasks~\cite{chain-of-thought}.
 \end{description}
+
+These techniques can be applied manually by a human operator through conversational interfaces,
+but can also be systematically automated by an agent.
 %
+Automation can leverage prompt templates and implement complex prompting strategies using algorithms that adapt,
+combine, or refine prompts based on feedback or task requirements.
+%
+In this way,
+prompt engineering becomes a fundamental building block not only for human-in-the-loop applications but also for fully autonomous agentic \ac{AI} systems.
 
-
-% \subsubsection{From \acp{LLM} to agents}
 
 \subsubsection{From \acp{LLM} to Agentic AI}
 
