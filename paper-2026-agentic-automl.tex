@@ -403,7 +403,7 @@ As a result, \acp{LLM} are becoming an increasingly practical component of moder
 \paragraph{Fine-tuning}
 Successfully,
 \acp{LLM} have demonstrated impressive skills in a wide range of \ac{NLP} tasks,
-including text generation, summarization, translation, question answering, and more~\cite{brown2020language}.
+including text generation, summarization, translation, question answering, and more~\cite{brown-few-shot}.
 %
 However,
 as every data-driven model,
@@ -416,7 +416,7 @@ With respect to this limitation,
 %
 Fine-tuning proved to be very effective in enhancing pre-trained models' performance in specific domains, still, it requires significant computational resources and expertise, which makes it inaccessible for many practitioners.
 %
-In case of fine-tuning cannot be performed,
+In these situations, 
 for state-of-the-art models, a reliable and common way to get better predictions is to apply best practices of \emph{prompt engineering}, i.e., designing and optimizing prompts to elicit specific responses from \acp{LLM}.
 
 
@@ -473,6 +473,67 @@ Several established techniques for prompt engineering are:
 
 These techniques can be applied manually by a human operator through conversational interfaces,
 but can also be systematically automated by an agent.
+\paragraph{Elements of a Prompt}
+% explain main elements briefly (dont use list) in prose:
+% Instruction - a specific task or instruction you want the model to perform
+% Context - external information or additional context that can steer the model to better responses
+% Input Data - the input or question that we are interested to find a response for
+% Output Indicator - the type or format of the output. 
+A well-formed prompt can be understood as a small specification composed of four complementary parts.
+%
+In practice, it is helpful to make these components explicit:
+\malanote{preso da qui \url{https://www.promptingguide.ai/introduction/elements}, ma non trovo un riferimento scientifico adatto}
+\begin{inlinelist}
+    \item the \emph{instruction}, which states the task the model should accomplish (e.g., summarize, classify, write code, propose a plan) and sets the priority of what ``success'' means;
+
+    \item the \emph{context}, which provides background information that constrains interpretation and improves relevance, such as domain assumptions, definitions, constraints, or snippets from surrounding documents and codebases;
+
+    \item the \emph{input data}, i.e., the concrete instance to operate on---the question to answer, the text to rewrite, the bug report to fix, or the dataset fragment to analyze---which should be clearly separated from general guidance to reduce ambiguity; and
+
+    \item the \emph{output indicator}, which specifies the desired form of the response, including structure, length, style, or a target schema (e.g., JSON fields, a LaTeX paragraph, or a patch).
+\end{inlinelist}
+This structure is not needed for all scenarios, especially when the task is simple. Yet, for complex tasks is strongly recommended making these elements explicit, as it helps to get better results and to reduce unexpected outputs.
+
+
+\paragraph{Designing Prompts}
+% explain the main principles of good prompting
+% 1. Start simple, then improve iterating
+% 2. the instruction, 
+% 3. specificity, 
+% 4. avoid impreciseness,
+% 5. to do or not to do.
+\malanote{principalmente generata.. non avevo molte idee}
+A practical prompt design process usually starts from a simple formulation of the task and then improves it iteratively by inspecting the model output and refining the missing constraints.
+%
+The instruction should be explicit and front-loaded, so that the model can immediately identify the main objective and the priority among possibly competing goals.
+%
+Specificity is equally important: prompts should clearly state the scope of the task, the relevant context, the expected level of detail, and the target output format.
+%
+Vague expressions such as ``be precise'' or ``write something good'' are typically less effective than operational requirements that can be directly followed.
+%
+For the same reason, good prompts often make explicit both what the model \emph{should do} and what it \emph{should avoid doing}, for instance by forbidding unsupported assumptions, irrelevant explanations, or deviations from the requested structure.
+%
+Overall, effective prompting is less about clever wording and more about reducing ambiguity through clear constraints and iterative refinement.
+
+\paragraph{Prompting Techniques}
+%
+There are several techniques for prompt engineering that can be used to improve and guide the output of \acp{LLM}, some of the most common ones are:
+%
+\begin{itemize}
+    \item \emph{Structured Prompts}: prompts are designed to follow a specific format or structure, such as a question-answer format or a fill-in-the-blank format~\cite{structured-prompting}.
+
+    \item \emph{Few-shot Prompting}: consists of providing the model with a one -- one-shot prompting -- or more examples of the task to be performed~\cite{brown-few-shot}.
+    
+    \item \emph{Zero-shot Prompting}: consists of providing the model with a prompt that describes the task without any examples.
+    
+    \item \emph{Chain-of-thoughts}: breaks down complex tasks into smaller steps, guiding the model to reason through the problem step by step~\cite{chain-of-thought}.
+    
+    \item \emph{Self-Consistency}: usually used with few-shot prompting, it generates multiple reasoning paths allowing the model to explore different approaches to the same problem~\cite{self-consistency}.
+
+    \item \emph{ReAct}: interleaves reasoning traces with tool-using actions, enabling the model to iteratively plan, act, and update its reasoning based on observations~\cite{react}.
+    
+    \item \emph{Reflexion}: leverages self-reflection on past trajectories (e.g., failures and feedback) to produce improved strategies and behaviors over subsequent attempts~\cite{reflexion}.
+\end{itemize}
 %
 Automation can leverage prompt templates and implement complex prompting strategies using algorithms that adapt,
 combine, or refine prompts based on feedback or task requirements.
@@ -555,8 +616,7 @@ This non-deterministic nature poses a particular challenge in the validation pha
 where reproducibility and consistency are typical requirements.
 
 Furthermore,
-\ac{LLM} outputs are unstructured natural language text, which complicates formal validation.
-\gcsidenote{non solo la validazione ma anche il parsing di informazioni strutturate}
+\ac{LLM} outputs are unstructured natural language text, which complicates formal validation and parsing of structured information.
 %
 Output text is subject to interpretation,
 and verifying the semantic correctness of a response is non-trivial.
@@ -564,27 +624,30 @@ and verifying the semantic correctness of a response is non-trivial.
 %
 For example,
 how can we check if a performed reasoning step is correct?
-\gcsidenote{@Mala Quando fai domande retoriche su cose astratte, fai anche un esempio conctro in cui la domanda si "istanzia"}
+%
+The output of a step of this kind is unstructured text representing semantic information, hence, there is no formal way to check its correctness.
 
-One of the most common approaches is \emph{\ac{LLM}-as-a-Judge}~\cite{wang2024llm-as-a-judge},
+One of the most common approach to address this challenge is \emph{\ac{LLM}-as-a-Judge}~\cite{wang2024llm-as-a-judge},
 which consists in prompting an \ac{LLM} to evaluate the output of another \ac{LLM}.
-\gcsidenote{Così dai solo l'intuizione, ma non spieghi davvero come funziona. Ci starebbe bene un diagramma + spiegazioncina}
+%
+It consists in using an \ac{LLM} to evaluate the output of another \ac{LLM} by providing it with the original prompt, the generated response, and a set of criteria for evaluation. Then, usually, the judge is prompted to provide a binary judgment (e.g., valid/invalid) depending on a numeric score threshold or a set of rules.
 %
 In this case,
 though,
 the validation process itself is also subject to the same limitations%
 ---resulting in a black box being validated by another black box.
 %
-The judge's response is then parsed to determine whether the result is valid or not,
-if violations are detected,
-the step is repeated with corrective feedback.
+After the judge's response is parsed,
+if violations are detected the step is repeated with corrective feedback.
 %
 However,
-\ac{LLM}-as-a-Judge is itself not infallible;
-judges can make errors or overlook subtle semantic inconsistencies.
+\ac{LLM}-as-a-Judge is itself not fully reliable:
+judges can make errors or overlook subtle semantic inconsistencies just as models subject to validation.
+%
 
 The iterative
 \gcsidenote{volevi dire `interactive'?}
+\malasidenote{no, ma forse meglio `interactive' come dici tu}
 nature of agentic systems can be leveraged to mitigate some of these validation issues.
 %
 In fact,
@@ -610,8 +673,7 @@ or justice,
 fully autonomous systems may be inappropriate or unacceptable due to strict regulatory requirements.
 
 From a model-behaviour perspective,
-outputs from \acp{LLM} can be non-deterministic and inaccurate (e.g., hallucinations),
-\missingref{}
+outputs from \acp{LLM} can be non-deterministic and inaccurate (e.g., hallucinations~\cite{hallucination-survey}),
 which increments the risk of generating harmful or misleading content.
 %
 Additional threats include inadvertent disclosure of sensitive data,
@@ -629,17 +691,17 @@ which restrict the maximum length of prompts and responses.
 %
 Additionally,
 inference latency can be substantial,
-ranging from seconds to minutes\missingref{}
-depending on model size and service availability.
+ranging from seconds to minutes
+depending on model size and service availability~\cite{llm-inference-survey}.
 %
-Model performance also varies significantly with model choice\missingref{}:
-smaller models exhibit limited reasoning capabilities,
+Model performance also varies significantly with model choice:
+smaller models exhibit limited reasoning capabilities~\cite{slm-struggle},
 often necessitating reliance on larger,
 more capable \acp{LLM} that are typically available only through cloud-based services.
 
 Cost considerations arise when \ac{LLM} inference is mediated by service providers,
 which is often the only viable option for accessing state-of-the-art models,
-as deploying sufficiently capable \acp{LLM} on-premises is prohibitively expensive for most organizations\missingref{}.
+as deploying sufficiently capable \acp{LLM} on-premises is prohibitively expensive for most organizations~\cite{llm-inference-survey}.
 %
 This creates a risk of vendor lock-in:
 dependence on proprietary \ac{LLM} services or specific model providers can constrain flexibility and introduce long-term operational dependencies.
@@ -663,6 +725,7 @@ Available frameworks essentially provide APIs to orchestrate the agent loop and 
 
 One of the most relevant frameworks is \texttt{LangChain}\footnote{\url{https://www.langchain.com}},
 \gcsidenote{hai controllato che non ci sia un paper di riferimento?}
+\malasidenote{non mi sembra ci sia}
 which offer a high-level interface for building agents.
 %
 Such agents' workflow consists of a simple loop of model-tool interactions,
