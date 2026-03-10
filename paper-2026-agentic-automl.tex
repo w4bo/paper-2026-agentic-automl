@@ -383,12 +383,8 @@ where providers offer limited access through various pricing plans;
 users typically can interact with them through conversational interfaces or programmatically through \acp{API}.
 
 
-
+\malanote{due versioni dello stesso paragrafo}
 \paragraph{\acp{LLM} for Code Generation}
-% 1. introduce the ability of \acp{LLM} to generate code
-% 2. llms initially performed well on most common programming language, but now are becoming better also in other languages, cite SWE bench benchmarks, including the multilingual.
-% 3. for these reason llms are becoming increasingly used for code generation tasks.
-
 \acp{LLM} have been used to ease software developers in code generation since their early versions.
 %
 Initially, they were mostly used for code completion, but now state-of-the-art models are able to generate entire pieces of code giving appropriate prompts and context, and performing well on various benchmarks such as SWE-bench~\cite{swe-bench}.
@@ -398,26 +394,6 @@ Early successes were most visible in widely used languages (e.g., Python, JavaSc
 Nevertheless, these models now are achieving strong results across various programming languages, as shown by multilingual benchmarks such as SWE-bench Multilingual~\cite{swe-bench-multilingual}.
 %
 As a result, \acp{LLM} are becoming an increasingly practical component of modern development workflows, supporting code generation and modification in a broader range of languages and environments, acting as a code assistant for developers.
-
-
-\paragraph{Fine-tuning}
-Successfully,
-\acp{LLM} have demonstrated impressive skills in a wide range of \ac{NLP} tasks,
-including text generation, summarization, translation, question answering, and more~\cite{brown-few-shot}.
-%
-However,
-as every data-driven model,
-% they can learn only from the data they are trained on,
-they are only as good and general as the data they are trained on,
-meaning that they cannot perform precise predictions on every existing domain.
-%
-With respect to this limitation,
-\emph{fine-tuning} -- the process of further training a pre-trained model on a smaller, task-specific dataset -- can be used to improve performance on specific tasks or domains~\cite{DBLP:fine-tuning-survey}.
-%
-Fine-tuning proved to be very effective in enhancing pre-trained models' performance in specific domains, still, it requires significant computational resources and expertise, which makes it inaccessible for many practitioners.
-%
-In these situations, 
-for state-of-the-art models, a reliable and common way to get better predictions is to apply best practices of \emph{prompt engineering}, i.e., designing and optimizing prompts to elicit specific responses from \acp{LLM}.
 
 
 \paragraph{Code Generation}
@@ -441,6 +417,27 @@ advanced prompt engineering,
 and integration of external knowledge or verification tools.
 
 
+\paragraph{Fine-tuning}
+Successfully,
+\acp{LLM} have demonstrated impressive skills in a wide range of \ac{NLP} tasks,
+including text generation, summarization, translation, question answering, and more~\cite{brown-few-shot}.
+%
+However,
+as every data-driven model,
+% they can learn only from the data they are trained on,
+they are only as good and general as the data they are trained on,
+meaning that they cannot perform precise predictions on every existing domain.
+%
+With respect to this limitation,
+\emph{fine-tuning} -- the process of further training a pre-trained model on a smaller, task-specific dataset -- can be used to improve performance on specific tasks or domains~\cite{DBLP:fine-tuning-survey}.
+%
+Fine-tuning proved to be very effective in enhancing pre-trained models' performance in specific domains, still, it requires significant computational resources and expertise, which makes it inaccessible for many practitioners.
+%
+In these situations, 
+for state-of-the-art models, a reliable and common way to get better predictions is to apply best practices of \emph{prompt engineering}, i.e., designing and optimizing prompts to elicit specific responses from \acp{LLM}.
+
+
+
 \subsubsection{Prompt Engineering}
 %
 \Acp{LLM} inputs,
@@ -448,31 +445,9 @@ known as \emph{prompts},
 can be used to guide the model's output and elicit specific responses~\cite{chain-of-thought,DBLP:journals/csur/LiuYFJHN23}.
 %
 Prompt engineering is the process of designing and optimizing prompts to obtain desired outputs from \acp{LLM}.
-
-A well-crafted prompt typically consists of several elements:
-an explicit instruction or task description,
-relevant context,
-optional input data,
-and a clearly defined expected output format~\footnote{\url{https://www.promptingguide.ai/}}.
 %
 General principles for effective prompting include clarity, specificity, contextualization, and minimizing ambiguity~\cite{DBLP:journals/csur/LiuYFJHN23}.
 
-Several established techniques for prompt engineering are:
-%
-\begin{description}
-  \item[Structured prompts] These prompts follow a predefined format, such as ``Question: $\dots$ Answer:'', to provide a clear structure for the model and reduce ambiguity~\cite{DBLP:journals/corr/abs-2402-07927}.
-  %
-  \item[Zero-shot prompting] The model is provided only with a task description, without any examples, relying on its pre-trained knowledge to infer the task~\cite{brown2020language}.
-  %
-  \item[One-shot prompting] Only one example is included to demonstrate the expected output format.
-  %
-  \item[Few-shot prompting] Multiple examples are embedded in the prompt to better illustrate the desired behavior and help the model generalize~\cite{brown2020language}.
-  %
-  \item[Chain-of-thought prompting] The prompt encourages intermediate step-by-step reasoning, often improving logical and arithmetic tasks~\cite{chain-of-thought}.
-\end{description}
-
-These techniques can be applied manually by a human operator through conversational interfaces,
-but can also be systematically automated by an agent.
 \paragraph{Elements of a Prompt}
 % explain main elements briefly (dont use list) in prose:
 % Instruction - a specific task or instruction you want the model to perform
@@ -481,7 +456,7 @@ but can also be systematically automated by an agent.
 % Output Indicator - the type or format of the output. 
 A well-formed prompt can be understood as a small specification composed of four complementary parts.
 %
-In practice, it is helpful to make these components explicit:
+In practice, it is helpful to make these components explicit~\footnote{\url{https://www.promptingguide.ai/}}:
 \malanote{preso da qui \url{https://www.promptingguide.ai/introduction/elements}, ma non trovo un riferimento scientifico adatto}
 \begin{inlinelist}
     \item the \emph{instruction}, which states the task the model should accomplish (e.g., summarize, classify, write code, propose a plan) and sets the priority of what ``success'' means;
