@@ -1023,7 +1023,7 @@ to be specified in our specification language.
 
 To be useful in practice,
 some \emph{total} ordering relation of the form
-$\le \subseteq \mathcal{S} \times \mathcal{S}$
+$\rightarrow\ \subseteq \mathcal{S} \times \mathcal{S}$
 for the steps in $\mathcal{S}$ should be computed at \emph{execution} time,
 and actual algorithms should be assigned to each step before execution
 (see next paragraph for details).
@@ -1031,7 +1031,7 @@ and actual algorithms should be assigned to each step before execution
 However,
 as far as the specification language is concerned,
 only \emph{partial} ordering constraints should be expressible by the user,
-of the form $s_i \rightarrow s_j$,
+of the form $s_i < s_j$,
 (to be read as ``$s_i$ should precede $s_j$'',
 or, equivalently, ``$s_j$ should follow $s_i$'').
 %
@@ -1045,8 +1045,8 @@ and the best one for the dataset at hand can be selected empirically.
 Formally speaking,
 the partial ordering constraints can be modelled as,
 again,
-a binary relation $\rightarrow \subset \le \subseteq \mathcal{S} \times \mathcal{S}$,
-with strictly fewer pairs than $\le$.
+a binary relation $<\ \subset\ \rightarrow\ \subseteq \mathcal{S} \times \mathcal{S}$,
+with strictly fewer pairs than $\rightarrow$.
 
 Finally,
 some steps in the pipeline specification language may be marked as \emph{terminal},
@@ -1069,8 +1069,60 @@ containing the steps marked as terminal in the specification,
 and the default, implicit constraint for pipeline admissibility,
 forcing them to contain at least one step in $\mathcal{T}$.
 
-\paragraph{Techniques and data-aware usage constraints}
+\paragraph{Actual algorithms and hyper-parameters}
+
+Our specification language should also allow users to specify the actual algorithms
+that can be used to implement each step.
 %
+These we call \emph{candidates},
+as they represent the admissible alternative implementations for each step.
+
+Similarly to steps,
+candidates are identified by symbolic names
+-- such as \texttt{mlp} for a multi-layer perceptron classifier or \texttt{knn} for a $k$-nearest neighbors classifier --
+and we assume the existence of a finite set of candidates $\mathcal{C} = \{c_1, c_2, \ldots, c_M \}$,
+ranged through by variable $c$,
+to be specified in our specification language.
+
+We also assume the specification language to express
+candidates' associations with the steps they can implement.
+%
+Formally speaking,
+this is modelled through a relation of the form $:\ \subseteq \mathcal{C} \times \mathcal{S}$,
+such that $s: c$ is read as ``candidate $c$ can be used to implement step $s$''.
+%
+The idea here is that a specification should include at least one candidate per step,
+so that,
+at execution time,
+when some actual pipeline is generated,
+the system will decide not only the ordering of the steps but also which candidate implementation to use for each step.
+
+Finally,
+we assume the specification language to express the hyper-parameters associated with each candidate,
+as well as their admissible value-sets.
+%
+A parameter, is a name--domain pair of the form $p: r$,
+where $p \in \mathcal{P}$ is a symbolic name for the parameter,
+and $r \in \mathcal{R}$ is \emph{finite} set of admissible values for that parameter.
+%
+For instance,
+for the \texttt{knn} candidate,
+the parameter \texttt{k} could be associated with the domain \texttt{\{3, \ldots, 20\}}.
+
+Formally speaking,
+we model the association between candidates and their parameters through a relation of the form
+$\dashv\ \subseteq \mathcal{C} \times (\mathcal{P} \times \mathcal{R})$,
+such that $c \dashv p: r$ is read as ``candidate $c$ has parameter $p$ with admissible values in $r$''.
+
+At the semantic level,
+specifications should hence define the search space of admissible pipelines in terms of
+the steps that can be included,
+their possible orderings,
+the candidate algorithms that can be used to implement each step,
+and the hyper-parameter domains associated with each candidate.
+\gcsidenote{riparti da qui}
+
+\paragraph{Constraints}
 For each pipeline phase,
 the specification defines a set of alternative techniques.
 %
