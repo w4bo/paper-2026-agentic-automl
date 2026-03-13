@@ -433,7 +433,7 @@ With respect to this limitation,
 %
 Fine-tuning proved to be very effective in enhancing pre-trained models' performance in specific domains, still, it requires significant computational resources and expertise, which makes it inaccessible for many practitioners.
 %
-In these situations, 
+In these situations,
 for state-of-the-art models, a reliable and common way to get better predictions is to apply best practices of \emph{prompt engineering}, i.e., designing and optimizing prompts to elicit specific responses from \acp{LLM}.
 
 
@@ -453,7 +453,7 @@ General principles for effective prompting include clarity, specificity, context
 % Instruction - a specific task or instruction you want the model to perform
 % Context - external information or additional context that can steer the model to better responses
 % Input Data - the input or question that we are interested to find a response for
-% Output Indicator - the type or format of the output. 
+% Output Indicator - the type or format of the output.
 A well-formed prompt can be understood as a small specification composed of four complementary parts.
 %
 In practice, it is helpful to make these components explicit~\footnote{\url{https://www.promptingguide.ai/}}:
@@ -473,8 +473,8 @@ This structure is not needed for all scenarios, especially when the task is simp
 \paragraph{Designing Prompts}
 % explain the main principles of good prompting
 % 1. Start simple, then improve iterating
-% 2. the instruction, 
-% 3. specificity, 
+% 2. the instruction,
+% 3. specificity,
 % 4. avoid impreciseness,
 % 5. to do or not to do.
 \malanote{principalmente generata.. non avevo molte idee}
@@ -498,15 +498,15 @@ There are several techniques for prompt engineering that can be used to improve 
     \item \emph{Structured Prompts}: prompts are designed to follow a specific format or structure, such as a question-answer format or a fill-in-the-blank format~\cite{structured-prompting}.
 
     \item \emph{Few-shot Prompting}: consists of providing the model with a one -- one-shot prompting -- or more examples of the task to be performed~\cite{brown-few-shot}.
-    
+
     \item \emph{Zero-shot Prompting}: consists of providing the model with a prompt that describes the task without any examples.
-    
+
     \item \emph{Chain-of-thoughts}: breaks down complex tasks into smaller steps, guiding the model to reason through the problem step by step~\cite{chain-of-thought}.
-    
+
     \item \emph{Self-Consistency}: usually used with few-shot prompting, it generates multiple reasoning paths allowing the model to explore different approaches to the same problem~\cite{self-consistency}.
 
     \item \emph{ReAct}: interleaves reasoning traces with tool-using actions, enabling the model to iteratively plan, act, and update its reasoning based on observations~\cite{react}.
-    
+
     \item \emph{Reflexion}: leverages self-reflection on past trajectories (e.g., failures and feedback) to produce improved strategies and behaviors over subsequent attempts~\cite{reflexion}.
 \end{itemize}
 %
@@ -729,7 +729,7 @@ The customization of graph structure makes the agent's behavior more predictable
 while at the same time,
 allowing adaptation of the agent's degree of autonomy.
 
-\section{Problem Statement and Assumptions}
+\section{Problem Statement and Formalization}
 \label{sec:problem-statement-and-assumptions}
 
 \ac{ML} projects are commonly described as a pipeline that starts from data provisioning and ends with model training, validation, and deployment.
@@ -790,7 +790,7 @@ Accordingly,
 the broader end-to-end process remains difficult to automate, difficult to inspect, and difficult to revise.
 
 In this paper,
-we address the following threefold problem:
+we address the following problems:
 %
 \begin{enumerate}[label=(\textbf{P\arabic*})]
     \item\label{prob:knowledge-encoding} provide data scientists with a way to express data-science knowledge in a machine-interpretable form;
@@ -968,42 +968,106 @@ in this paper we treat that problem as a future work:
 we assume that relevant knowledge has already been distilled into a structured specification,
 and focus on how such a specification can drive end-to-end, explainable \ac{AutoML}.
 
-\section{A Specification Language for Data-Centric AutoML}
+\section{A Specification Language for Data-Centric \ac{AutoML}}
 \label{sec:specification-language}
-%
-We introduce the specification language underlying the proposed agent \ac{AutoML} architecture.
-%
-The language is designed to support a Data-Centric and democratic view of automated pipeline construction,
-in which human knowledge about data, modelling assumptions, and best practices can be explicitly encoded, inspected and revised,
-while remaining executable by the automated system.
 
-\subsection{Abstract design of the specification}
+Here we present the design of a specification language for democratic, Data-Centric \ac{AutoML}.
+%
+The language is designed to support the expression of data-science knowledge in a structured, declarative form,
+in a human- and machine-interpretable way,
+hence allowing
+%
+\begin{inlinelist}
+  \item human practitioners to externalise and formalise their knowledge about \ac{ML} pipeline design,
+  and
+  \item software systems to automatically validate and execute such specifications over actual datasets
+  and \ac{ML} tasks.
+\end{inlinelist}
+
+\subsection{Abstract Design of the Specification Language}
 \label{subsec:abstract-design-of-the-specification}
 %
 At high level,
-the specification expresses a structured space of admissible \ac{ML} pipelines rather than a single, fixed workflow.
-%
-Its purpose is twofold:
-%
+our specification language is designed to support the expression of data-science knowledge in a structured, declarative form,
+in particular concerning the following aspects:
 \begin{inlinelist}
-  \item to allow human practitioners to externalise and formalise their knowledge about \ac{ML} pipeline design, and
-  %
-  \item to enable a software system to automatically validate and execute such knowledge.
+  \item the admissible \emph{steps} of an \ac{ML} workflow
+  and
+  \item their possible \emph{ordering},
+  \item the \emph{candidate} algorithms that can implement each step,
+  \item the \emph{hyper-parameters} associated with each algorithm,
+  and
+  \item the \emph{constraints} and conditions under which a choice is required or forbidden.
 \end{inlinelist}
 
+In the following paragraphs,
+we delve into the design rationale steering our specification language design,
+focussing on \emph{what} exactly is supposed to be expressed in the specification,
+while abstracting for the concrete syntax of choice
+(which is described in the next subsection).
+
 \paragraph{Pipeline structure and ordering}
+
+Our specification language should allow users to specify the admissible \ac{ML} \emph{steps} and their possible \emph{ordering}.
 %
-The specification explicitly models the main phases of an end-to-end \ac{ML} pipeline,
-including data preprocessing, feature engineering, rebalancing, and learning.
+Admissible steps are as simple as symbolic names corresponding to logical phases that should occur in some given sequential order,
+whenever the pipeline is executed,
+for instance $\texttt{imputation} \rightarrow \texttt{normalization} \rightarrow \texttt{classification}$.
 %
-Rather than imposing a total order,
-the specification supports partial ordering constraints between phases.
+Formally speaking,
+we assume there exists a set of admissible steps $\mathcal{S} = \{s_1, s_2, \ldots, s_N \}$,
+of finite cardinality $N$,
+whose items are identified by symbolic names
+-- ranged through by variable $s$ --,
+to be specified in our specification language.
+
+To be useful in practice,
+some \emph{total} ordering relation of the form
+$\le \subseteq \mathcal{S} \times \mathcal{S}$
+for the steps in $\mathcal{S}$ should be computed at \emph{execution} time,
+and actual algorithms should be assigned to each step before execution
+(see next paragraph for details).
+
+However,
+as far as the specification language is concerned,
+only \emph{partial} ordering constraints should be expressible by the user,
+of the form $s_i \rightarrow s_j$,
+(to be read as ``$s_i$ should precede $s_j$'',
+or, equivalently, ``$s_j$ should follow $s_i$'').
 %
-This choice reflects the fact that multiple valid pipeline structures may exist and enables the automatic construction of execution-plan graphs during deliberation.
+This is not only necessary to avoid that specifications become too long
+% -- and users being forced to specify too many details --,
+but also because we want users to be in control of which and how many ordering constraints to specify,
+so that the many possible pipeline structures compatible with those constraints
+can be automatically generated and explored by the system during execution,
+and the best one for the dataset at hand can be selected empirically.
+
+Formally speaking,
+the partial ordering constraints can be modelled as,
+again,
+a binary relation $\rightarrow \subset \le \subseteq \mathcal{S} \times \mathcal{S}$,
+with strictly fewer pairs than $\le$.
+
+Finally,
+some steps in the pipeline specification language may be marked as \emph{terminal},
+meaning that at least one of them must be present in each admissible pipeline.
 %
-Terminal phases, such as classification or regression,
-mark admissible pipeline endpoints,
-ensuring global structural consistency.
+For instance,
+in a supervised learning setting,
+the steps \texttt{classification} and \texttt{regression} would both be present in the specification and marked as terminal
+so that any admissible pipeline must include at least one of them\footnotemark.
+%
+\footnotetext{
+  in practice,
+  there would also be some constraints to ensure that they cannot co-occur in the same pipeline,
+  as discussed in the next paragraphs
+}
+
+Formally speaking,
+we can model terminality of as a set $\mathcal{T} \subset \mathcal{S}$,
+containing the steps marked as terminal in the specification,
+and the default, implicit constraint for pipeline admissibility,
+forcing them to contain at least one step in $\mathcal{T}$.
 
 \paragraph{Techniques and data-aware usage constraints}
 %
