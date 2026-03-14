@@ -973,12 +973,12 @@ and focus on how such a specification can drive end-to-end, explainable \ac{Auto
 
 Here we present the design of a specification language for democratic, Data-Centric \ac{AutoML}.
 %
-The language is designed to support the expression of data-science knowledge in a structured, declarative form,
-in a human- and machine-interpretable way,
+The language is designed to support the expression of data-science knowledge in a structured and declarative form,
+so to make it both human- and machine-interpretable,
 hence allowing
 %
 \begin{inlinelist}
-  \item human practitioners to externalise and formalise their knowledge about \ac{ML} pipeline design,
+  \item human practitioners to externalise and formalise their knowledge about \ac{ML} pipelines design,
   and
   \item software systems to automatically validate and execute such specifications over actual datasets
   and \ac{ML} tasks.
@@ -988,7 +988,7 @@ hence allowing
 \label{subsec:abstract-design-of-the-specification}
 %
 At high level,
-our specification language is designed to support the expression of data-science knowledge in a structured, declarative form,
+our specification language is designed to support the expression of data-science knowledge, % in a structured, declarative form,
 in particular concerning the following aspects:
 \begin{inlinelist}
   \item the admissible \emph{steps} of an \ac{ML} workflow
@@ -1062,12 +1062,18 @@ so that any admissible pipeline must include at least one of them\footnotemark.
   there would also be some constraints to ensure that they cannot co-occur in the same pipeline,
   as discussed in the next paragraphs
 }
-
-Formally speaking,
-we can model terminality of as a set $\mathcal{T} \subset \mathcal{S}$,
-containing the steps marked as terminal in the specification,
-and the default, implicit constraint for pipeline admissibility,
-forcing them to contain at least one step in $\mathcal{T}$.
+%
+Formally,
+we model terminality via 
+\begin{inlinelist}
+  \item a set $\mathcal{T} \subset \mathcal{S}$,
+  containing the steps marked as terminal in the specification,
+  %
+  and
+  %
+  \item the default, implicit constraint for pipeline admissibility,
+  forcing them to contain at least one step in $\mathcal{T}$.
+\end{inlinelist}
 
 \paragraph{Actual algorithms and hyper-parameters}
 
@@ -1080,7 +1086,8 @@ as they represent the admissible alternative implementations for each step.
 Similarly to steps,
 candidates are identified by symbolic names
 -- such as \texttt{mlp} for a multi-layer perceptron classifier or \texttt{knn} for a $k$-nearest neighbors classifier --
-and we assume the existence of a finite set of candidates $\mathcal{C} = \{c_1, c_2, \ldots, c_M \}$,
+and we assume the existence of a set of candidates $\mathcal{C} = \{c_1, c_2, \ldots, c_M \}$,
+of finite cardinality $M$,
 ranged through by variable $c$,
 to be specified in our specification language.
 
@@ -1091,80 +1098,168 @@ Formally speaking,
 this is modelled through a relation of the form $:\ \subseteq \mathcal{C} \times \mathcal{S}$,
 such that $s: c$ is read as ``candidate $c$ can be used to implement step $s$''.
 %
-The idea here is that a specification should include at least one candidate per step,
+Any valid specification should include at least one candidate per step,
 so that,
 at execution time,
 when some actual pipeline is generated,
 the system will decide not only the ordering of the steps but also which candidate implementation to use for each step.
 
 Finally,
-we assume the specification language to express the hyper-parameters associated with each candidate,
-as well as their admissible value-sets.
+our specification language allows for the expression of 
+the hyper-parameters associated with each candidate,
+as well as their admissible domains.
 %
-A parameter, is a name--domain pair of the form $p: r$,
+Most notably,
+hyper-parameters are expressed as domains (a.k.a. ranges) rather than fixed values.
+%
+This design choice decouples the definition of the search space from the optimisation strategy adopted during execution.
+%
+As a result,
+the specification language remains agnostic with respect to the actual optimisation method,
+while still providing precise control over admissible configurations.
+
+Formally speaking,
+we model hyper-parameters specifications as name--domain pairs of the form $p: r$,
 where $p \in \mathcal{P}$ is a symbolic name for the parameter,
 and $r \in \mathcal{R}$ is \emph{finite} set of admissible values for that parameter.
 %
 For instance,
 for the \texttt{knn} candidate,
 the parameter \texttt{k} could be associated with the domain \texttt{\{3, \ldots, 20\}}.
-
-Formally speaking,
-we model the association between candidates and their parameters through a relation of the form
+%
+We then model the association between candidates and their parameters through a relation of the form
 $\dashv\ \subseteq \mathcal{C} \times (\mathcal{P} \times \mathcal{R})$,
 such that $c \dashv p: r$ is read as ``candidate $c$ has parameter $p$ with admissible values in $r$''.
 
-At the semantic level,
+Wrapping up,
 specifications should hence define the search space of admissible pipelines in terms of
 the steps that can be included,
 their possible orderings,
 the candidate algorithms that can be used to implement each step,
 and the hyper-parameter domains associated with each candidate.
-\gcsidenote{riparti da qui}
 
 \paragraph{Constraints}
-For each pipeline phase,
-the specification defines a set of alternative techniques.
-%
+
 Crucially,
-it also allows the expression of declarative constraints that encode when a technique should be required or forbidden.
+our specification allows for the expression of declarative constraints
+that encode when a technique should be required or forbidden.
 %
-Such constraints capture widely accepted best practices,
+In practice,
+these constraints are the means by which domain expertise is encoded in the specification,
+as they capture the conditions under which certain techniques are appropriate or inappropriate.
+%
+In this way,
+constraints may capture widely accepted best practices,
 for instance requiring normalisation for distance-based models or forbidding discretisation for \acp{NN}.
-%
-By making these rules explicit,
-the specification shifts domain expertise from implicit code-level decisions to a transparent, inspectable representation.
 
-\paragraph{Hyperparameter domains}
+More precisely,
+our specification language prescribes the existence of a finite set of constraints $\mathcal{K}$,
+where each constraint $\mathbf{k} \equiv (k_c, k_r, k_f) \in \mathcal{K}$ is a triple including:
+\begin{itemize}
+  \item a condition $k_c$, 
+  specifying when the constraint is applicable,
+  %
+  \item a requirement list $k_r \in \mathcal{S} \cup \mathcal{C}$, 
+  specifying which phases or candidates become \emph{mandatory} when $k_c$ is satisfied,
+  %
+  \item a forbid list $k_f \in \mathcal{S} \cup \mathcal{C}$, 
+  specifying which phases or candidates become \emph{forbidden} when $k_c$ is satisfied.
+\end{itemize} 
 %
-Hyperparameters are expressed as domains or ranges rather than fixed values.
+In particular,
+conditions are Boolean functions of the form 
+$k_c : \mathbb{D} \times (\mathcal{S} \times \mathcal{C})^* \rightarrow \{\top, \bot\}$,
+where $\mathbb{D}$ is the space of datasets,
+$(\mathcal{S} \times \mathcal{C})^*$ is the space of all possible pipelines%
+-- namely, all possible sequences of step--candidate pairs\footnotemark{} --,
+and $\top$ and $\bot$ are the Boolean values for true and false, 
+respectively.
 %
-This design choice decouples the definition of the search space from the optimisation strategy adopted during execution.
+\footnotetext{
+  we write $(\cdot)^*$ to denote the Kleene star operator, i.e. the set of all possible finite sequences of elements from the given set
+}
 %
-As a result,
-the specification remains agnostic with respect to the concrete optimisation method,
-while still providing precise control over admissible configurations.
+In other words,
+conditions describe testable (true/false) situations about either the dataset or the pipeline at hand.
 
-\paragraph{Evaluation and validation}
+In practice,
+we allow for conditions to capture a wide variety of situations,
+such as:
 %
-An end-to-end \ac{ML} pipeline must account for test-set separation and validation strategies as admissible steps.
+\begin{inlinelist}
+  \item the presence of features in the dataset with certain properties 
+  (e.g., missing values, categorical features, a particular data distribution, etc.)
+  which may be relevant to require/forbid pre-processing steps such as imputation or encoding;
+  %
+  \item the presence of features named in a certain way 
+  (e.g., with a name related to gender or race),
+  which may be relevant to require/forbid bias-mitigation techniques;
+  %
+  \item the presence of certain steps or candidates in the pipeline,
+  which may be relevant to model incompatibilities or dependencies 
+  (e.g., normalisation is required for distance-based models, discretisation is forbidden for \acp{NN}, etc.).
+\end{inlinelist}
 %
-The specification is designed to support data-dependent evaluation choices.
+Combined with the requirement and forbid lists,
+these conditions allow for the expression of a rich variety of data-science knowledge and best practices,
+such as for instance:
+``if the dataset has a feature named like \texttt{class} or \texttt{target},
+and the data in that feature is \texttt{categoric},
+then the step named \texttt{classification} is required, 
+while the \texttt{regression} step is forbidden''.
+
+\paragraph{Test-set separation and evaluation}
+
+Good \ac{ML} pipelines should also include an evaluation phase to assess the performance of the trained model,
+possibly on data that was not used during training
+(cf. ``test-set separation''\missingref).
+
+While the actual percentage of data to be reserved for testing is a matter to be specified upon pipeline execution
+the test-set separation itself is a crucial step that is implicitly assumed to happen before any step of each pipeline is executed.
+%
+For this reason,
+the specification language does not need to include explicit syntactic constructs to express these aspects.
+%
+Yet,
+it does need phases to specify whether they are going to operate on the training- or test-set (or both).
+%
+This is relevant, 
+for instance,
+because pre-processing steps must be reproduced on both datasets,
+while training steps should only be performed on the training set, 
+and evaluation steps should only be performed on the test set.
+
+Evaluation steps, 
+in particular,
+may be modelled as ordinary steps to be marked as required by some constraint.
 %
 For instance,
-classification tasks may be assessed using accuracy for balanced datasets or F1-score for imbalanced ones,
-while regression tasks may rely on metrics such as $R^2$ or \ac{MSE}.
+one specification may account for an \texttt{evaluation} to happen after both the \texttt{classification} and \texttt{regression} steps,
+while operating on the test set rather than the training set.
 %
-These decisions depend on properties of the data distribution and require reasoning during the execution-plan-graph generation phase,
-which is addressed in later sections.
-
-Overall,
-the specification acts as an explicit interface between human intent and automated execution.
+Candidate implementations for evaluation steps may consist of common evaluation metrics,
+such as accuracy, F1-score, $R^2$, \ac{MSE}, etc.
 %
-By allowing practitioners to encode, revise, and share their knowledge,
-while enabling automated reasoning and execution,
-it provides a concrete foundation for Data-Centric and democratic \ac{AutoML}.
+Further constraints may be added to specify which evaluation metrics are appropriate for which tasks and data distributions.
+%
+For instance,
+one constraint may forbid the use of $R^2$ and \ac{MSE} for pipelines involving the \texttt{classification} step,
+while another may require the use of F1-score for imbalanced classification tasks.
 
+\paragraph{Budgetting}
+
+Finally,
+our specification language should also allow users to express budget constraints,
+such as the maximum number of pipelines to be generated and evaluated,
+the maximum number of candidates to be explored for each step,
+the maximum number of hyper-parameter configurations to be tested for each candidate,
+or the maximum time to be spent overall.
+%
+Futhermore,
+as solution relies on \ac{LLM}-based code generation,
+the specification should also allow users to express constraints on 
+the number tokens being generated by the underlying \ac{LLM},
+so to keep the overall financial cost of the process under control.
 
 \subsection{Concrete syntax}
 \label{subsec:concrete-syntax}
