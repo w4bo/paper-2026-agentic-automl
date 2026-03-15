@@ -11,13 +11,13 @@ constraints:
     require: [normalization, features]
 
   - if:
-      classification: nn
+      regression: nn
     require: [normalization]
     forbid: [discretization]
 
   - if:
       dataset:
-        feature:
-          named_like: [class, target]
-          datatype: categoric
+        - has_feature:
+            named_like: [class, target]
+            data_type: categoric
     require: [classification]
