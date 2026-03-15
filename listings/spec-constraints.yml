@@ -1,4 +1,11 @@
+pipeline:
+  ...
+ordering:
+  ...
 constraints:
+  - if: classification
+    forbid: [regression]
+
   - if:
       classification: knn
     require: [normalization, features]
@@ -7,3 +14,10 @@ constraints:
       classification: nn
     require: [normalization]
     forbid: [discretization]
+
+  - if:
+      dataset:
+        feature:
+          named_like: [class, target]
+          datatype: categoric
+    require: [classification]

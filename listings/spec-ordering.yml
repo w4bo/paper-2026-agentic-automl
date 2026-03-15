@@ -1,5 +1,11 @@
-partial_ordering:
-  - before: imputation
-    after: normalization
+pipeline:
+  ...
+ordering:
+  - sequence:
+      - imputation
+      - normalization
+      - features
   - before: features
     after: classification
+  - before: features
+    after: regression
