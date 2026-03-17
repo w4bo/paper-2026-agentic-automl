@@ -226,6 +226,8 @@ our approach could fill the gap since it
   }
   \label{fig:research-line}
 \end{figure}
+\malasidenote{siete d'accordo che il blue agent non esiste? la creazione della specifica non fa parte del workflow, assumiamo che la specifica la scriva l'utente (o la faccia generare). dobbiamo anche rivedere l'immagine}
+
 %
 The proposed framework
 (\Cref{fig:research-line})
@@ -794,7 +796,8 @@ we address the following problems:
 %
 \begin{enumerate}[label=(\textbf{P\arabic*})]
     \item\label{prob:knowledge-encoding} provide data scientists with a way to express data-science knowledge in a machine-interpretable form;
-    \item\label{prob:workflow-automation} leverage such knowledge to automate the execution of the whole \ac{ML} workflow, not just isolated sub-tasks;
+    \item\label{prob:workflow-automation} leverage such knowledge to automate the execution of the whole \ac{ML} workflow, not just isolated sub-tasks;\malasidenote{cosi P2 sembra legato a P1, invece farei in modo che siano problemi già esistenti, a sè stanti. lascio una mia proposta commentata qua sotto}
+    % \item\label{prob:workflow-automation} automate the execution of the whole \ac{ML} workflow starting from a knowledge base;
     \item\label{prob:explanation} trace and explain the sequence of decisions that leads from a dataset and a predictive goal to a satisfactory model.
 \end{enumerate}
 
@@ -805,7 +808,7 @@ that enables practitioners to encode and revise data-science practices.
 Such practices include, at least, the following aspects:
 \begin{enumerate}
     \item the admissible steps of the workflow and their possible ordering,
-    e.g., data preprocessing $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training $\rightarrow$ validation $\rightarrow$ deployment;
+    e.g., data preprocessing $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training $\rightarrow$ validation $\rightarrow$ deployment;\malasidenote{deployment direi che non lo gestiamo, soprattutto nella specifica}
     %
     \item the algorithms or procedures that may implement each step,
     e.g., missing-value imputation in preprocessing or one-hot encoding in feature engineering;
@@ -821,7 +824,7 @@ Such practices include, at least, the following aspects:
 
 Problem \ref{prob:workflow-automation} concerns the automatic execution of the workflow defined by such a specification.
 %
-Given an \ac{ML} problem instance,
+Given a \ac{ML} problem instance,
 the system should determine which steps to perform,
 which algorithms to instantiate at each step,
 and
@@ -901,7 +904,7 @@ hence supporting a Data-Centric perspective on \ac{AutoML}.
 
 We also envision that the aforementioned specification could be operationalised into some actual \ac{AutoML} workflow,
 by means of an agentic system
-that combines \ac{LLM}s' and symbolic reasoning capabilties
+that combines \ac{LLM}s' and symbolic reasoning capabilities
 to generate the code of \ac{ML} pipelines%
 ---hence addressing problem \ref{prob:workflow-automation}.
 %
@@ -914,7 +917,7 @@ a software agent would
   as well as
   \item\label{phase:code-gen} \ac{LLM}-based sub-symbolic reasoning to generate the code of the corresponding \ac{ML} pipeline(s),
   and
-  \item automatically execute the generated code to produce and select the best possible model
+  \item automatically execute the generated code to produce and select the best possible model.
 \end{inlinelist}
 
 Moreover,
@@ -922,7 +925,7 @@ for the sake of efficiency and effectiveness,
 the code generation phase \ref{phase:code-gen} would produce state-of-the-art Python code,
 involving well-known \ac{ML} libraries such as \texttt{scikit-learn}, \texttt{pandas} and the alike,
 so to avoid to re-invent the wheel and to leverage the best practices already embedded in those libraries,
-while keeping generated code other than readable and maintainable by human practitioners%
+while keeping generated code other than\malasidenote{typo?} readable and maintainable by human practitioners%
 ---other than reusable.
 
 Traceability and explainability
@@ -1050,7 +1053,7 @@ a binary relation $<\ \subset\ \rightarrow\ \subseteq \mathcal{S} \times \mathca
 with strictly fewer pairs than $\rightarrow$.
 
 Finally,
-some steps in the pipeline specification language may be marked as \emph{terminal},
+some steps in the pipeline specification language may be marked as \emph{terminal},\malasidenote{attualmente ho tolto \emph{terminal} e \emph{initial}, si gestiscono con ordering}
 meaning that at least one of them must be present in each admissible pipeline.
 %
 For instance,
@@ -1112,7 +1115,7 @@ the hyper-parameters associated with each candidate,
 as well as their admissible domains.
 %
 Most notably,
-hyper-parameters are expressed as domains (a.k.a. ranges) rather than fixed values.
+hyper-parameters are expressed as domains (a.k.a. ranges) rather than fixed values.\malasidenote{questo è falsissimo a dire il vero (attualmente)}
 %
 This design choice decouples the definition of the search space from the optimisation strategy adopted during execution.
 %
@@ -1127,7 +1130,7 @@ and $r \in \mathcal{R}$ is \emph{finite} set of admissible values for that param
 %
 For instance,
 for the \texttt{knn} candidate,
-the parameter \texttt{k} could be associated with the domain \texttt{\{3, \ldots, 20\}}.
+the parameter \texttt{k} could be associated with the domain \texttt{\{3, \ldots, 20\}}.\malasidenote{e di conseguenza anche questo}
 %
 We then model the association between candidates and their parameters through a relation of the form
 $\dashv\ \subseteq \mathcal{C} \times (\mathcal{P} \times \mathcal{R})$,
@@ -1163,10 +1166,10 @@ where each constraint $\mathbf{k} \equiv (k_c, k_r, k_f) \in \mathcal{K}$ is a t
   specifying when the constraint is applicable,
   %
   \item a requirement list $k_r \in \mathcal{S} \cup \mathcal{C}$, 
-  specifying which phases or candidates become \emph{mandatory} when $k_c$ is satisfied,
+  specifying which phases or\malasidenote{forse meglio `along with'? (tra l'altro possibilmente col candidato, non necessariamente)} candidates become \emph{mandatory} when $k_c$ is satisfied,
   %
   \item a forbid list $k_f \in \mathcal{S} \cup \mathcal{C}$, 
-  specifying which phases or candidates become \emph{forbidden} when $k_c$ is satisfied.
+  specifying which phases or\malasidenote{idem} candidates become \emph{forbidden} when $k_c$ is satisfied.
 \end{itemize} 
 %
 In particular,
@@ -1260,15 +1263,16 @@ while another may require the use of F1-score for imbalanced classification task
 
 Finally,
 our specification language should also allow users to express budget constraints,
-such as the maximum number of pipelines to be generated and evaluated,
-the maximum number of candidates to be explored for each step,
-the maximum number of hyper-parameter configurations to be tested for each candidate,
-or the maximum time to be spent overall.
+such as the maximum number of pipelines to be generated and evaluated,\malasidenote{implementato}
+the maximum number of candidates to be explored for each step,\malasidenote{NON implementato}
+the maximum number of hyper-parameter configurations to be tested for each candidate,\malasidenote{NON implementato},
+the maximum number of workers (processes) to be used for pipeline executions in parallel,\malasidenote{implementato}
+or the maximum time to be spent overall.\malasidenote{implementato}
 %
 Furthermore,
 as solution relies on \ac{LLM}-based code generation,
 the specification should also allow users to express constraints on 
-the number of tokens generated by the underlying \ac{LLM},
+the number of tokens generated by the underlying \ac{LLM},\malasidenote{NON implementato}
 so to keep the overall financial cost of the process under control.
 
 \subsection{Concrete Syntax of the Specification Language}
@@ -1530,9 +1534,9 @@ the constraints in \cref{lst:spec-constraints} state that
   would make the \texttt{normalization} step mandatory, 
   while inhibiting the \texttt{discretization} step;
   %
-  \item the precesence of a feature in the dataset at hand, 
-  named similary to either ``class'' or ``target''
-  and containing categoric values
+  \item the presence of a feature in the dataset at hand, 
+  named similarly to either ``class'' or ``target''
+  and containing categorical values
   would make \texttt{classification} step mandatory.
 \end{enumerate}
 
@@ -1627,7 +1631,7 @@ What the overall systems does
   \item Macro steps: 1. generate execution plan as a DAG, 2. verify the plan, 3. generate the code, 4. execute the code
   %
   \begin{itemize}
-    \item meanwhile, collect artifacts, models, metrics, and parameters via MLflow
+    \item meanwhile, collect artefacts, models, metrics, and parameters via MLflow
     \item log explanations about decisions being taken along the way
   \end{itemize}
 
