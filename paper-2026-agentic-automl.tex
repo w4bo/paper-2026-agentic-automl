@@ -1351,7 +1351,7 @@ i.e., an item from the set $\mathcal{S}$ of admissible steps.
 %
 Then, 
 each step item has an associated \texttt{candidates} field,
-which contains second-level keys corresponding to the candidate algorithms that can be used to implement that step,
+which contains second-level keys corresponding to the candidate algorithms that can be used to implement that step,\malasidenote{nell implementazione è una lista, decidedere cosa tenere}
 i.e., items from the set $\mathcal{C}$ of admissible candidates.
 %
 Finally,
@@ -1364,7 +1364,7 @@ the specification language graphically and structurally reflects
 the association among steps, candidates, hyper-parameters, and domains.
 
 First-level keys (steps) may also be marked as \texttt{terminal} by setting the corresponding field to \texttt{true}
-(which would default to \texttt{false} if unspecified).
+(which would default to \texttt{false} if unspecified).\malasidenote{da rimuovere se togliamo terminal}
 %
 This implicitly defines the set $\mathcal{T}$ of terminal steps.
 
@@ -1377,7 +1377,7 @@ while the \texttt{classification} step is terminal and admits multiple classific
 .
 %
 Hyper-parameters are expressed as lists of admissible values,
-defining a structured search space without committing to a specific optimisation strategy.
+defining a structured search space without committing to a specific optimisation strategy.\malasidenote{falso, come sopra}
 %
 % By design,
 % the specification does not prescribe that all steps must be present,
@@ -1412,9 +1412,10 @@ whereas the latter syntax is interpreted as a single precedence relation between
 ---formally, $s < s'$.
 
 In the general case,
-ordering constraints should describe a \ac{DAG} over pipeline steps,
+ordering constraints should describe a \ac{DAG} over pipeline steps,\malasidenote{in realtà non abbiamo più bisogno di un DAG, semplicemente se non si mettono vincoli di ordine la generazione esplode}
 where nodes represent steps and edges represent precedence relations,
 hence enabling the automatic construction of execution plans as described in \cref{sec:agentic-architecture-for-specification-driven-automl}. 
+\malanote{forse infine è bene far notare che senza mettere vincoli la generazione esplode e questa è di fatto una limitation}
 
 So,
 for instance,
@@ -1425,7 +1426,7 @@ despite possibly having other steps in between),
 and that both \texttt{classification} and \texttt{regression} should be after \texttt{features}.
 %
 In this way,
-\texttt{imputation} would precede step \texttt{features} even if \texttt{normalization} is skipped for some reason.
+\texttt{imputation} would precede step \texttt{features} even if \texttt{normalization} is skipped for some reason.\malasidenote{non è `for some reason', ma perchè le tra le pipeline esplorate ci sono anche quelle senza step non mandatory}
 
 Importantly,
 ordering rules are applied \emph{conditionally},
