@@ -974,7 +974,7 @@ and focus on how such a specification can drive end-to-end, explainable \ac{Auto
 \section{A Specification Language for Data-Centric \ac{AutoML}}
 \label{sec:specification-language}
 
-Here we present the design of a specification language for democratic, Data-Centric \ac{AutoML}.
+Here we present the design of a specification language for democratic, Data-Centric \ac{AutoML} addressing problem \ref{prob:knowledge-encoding}.
 %
 The language is designed to support the expression of data-science knowledge in a structured and declarative form,
 so to make it both human- and machine-interpretable,
@@ -1602,101 +1602,173 @@ where pipeline behaviour is not only optimised, but also understandable, control
 \section{Agentic Architecture for Specification-Driven AutoML}
 \label{sec:agentic-architecture-for-specification-driven-automl}
 
-\subsection{Architecture overview}
+% \subsection{Architecture overview}
 
-What the overall systems does
-\begin{itemize}
-  \item End2end AutoML: dataset in, trained model out + predictions + evaluation
-  \begin{itemize}
-    \item trained model is selected by automatic model selection + automatic hyperparameter optimization
-    %
-    \begin{itemize}
-      \item automatic model selection may rely on the hints given in the specification
-      \item automatic hyperparameter optimization should explore the ranges given in the specification
-      \item automatic HPO may leverage existing AutoML libraries (e.g., FLAML) or alternatively generate custom HPO code (e.g., using Optuna or at least Scikit Learn grid/search)
-    \end{itemize}
+% What the overall systems does
+% \begin{itemize}
+%   \item End2end AutoML: dataset in, trained model out + predictions + evaluation
+%   \begin{itemize}
+%     \item trained model is selected by automatic model selection + automatic hyperparameter optimization
+%     %
+%     \begin{itemize}
+%       \item automatic model selection may rely on the hints given in the specification
+%       \item automatic hyperparameter optimization should explore the ranges given in the specification
+%       \item automatic HPO may leverage existing AutoML libraries (e.g., FLAML) or alternatively generate custom HPO code (e.g., using Optuna or at least Scikit Learn grid/search)
+%     \end{itemize}
 
-    \item as a byproduct, explanations are outputted along the way
-      about decisions being taken and insights about the data being discovered
+%     \item as a byproduct, explanations are outputted along the way
+%       about decisions being taken and insights about the data being discovered
 
-    \item MLOps techniques are included by design (e.g., data versioning, test-set separation, validation, reproducibility)
-  \end{itemize}
+%     \item MLOps techniques are included by design (e.g., data versioning, test-set separation, validation, reproducibility)
+%   \end{itemize}
 
-  \item TODO: define format for logging decisions as they are taken by the overall AutoML pipeline,
-    so to make it possible to build explanations out of them
-\end{itemize}
+%   \item TODO: define format for logging decisions as they are taken by the overall AutoML pipeline,
+%     so to make it possible to build explanations out of them
+% \end{itemize}
 
-\subsection{Overall functioning}
+\begin{figure}
+  \centering
+  \includegraphics[width=\textwidth]{figures/software-modules-io.pdf}
+  \caption{
+    Layered view of the proposed agentic architecture for specification-driven \ac{AutoML}.
+    Yellow boxes represent software modules, while the inputs and outputs of each module are represented by icons.
+    Arrows represent information flow.
+  }
+  \label{fig:layered-architecture}
+\end{figure}
 
-\begin{itemize}
-  \item Macro steps: 1. generate execution plan as a DAG, 2. verify the plan, 3. generate the code, 4. execute the code
+Here we describe our proposed agentic architecture for specification-driven \ac{AutoML} 
+addressing problems \ref{prob:workflow-automation} and \ref{prob:explanation}.
+%
+\Cref{fig:layered-architecture} provides an overview of the software modules composing the architecture,
+as well as the intended information flow among them.
+
+The architecture describes a system consuming a specification 
+(compliant to the syntax and semantics described in \cref{sec:specification-language})
+and a dataset as inputs,
+and selecting the best \ac{ML} model as output%
+---in a fully automated way;
+so to address problem \ref{prob:workflow-automation}.
+%
+The \emph{best} model is selected 
+in compliance with the data science knowledge encoded in the specification file,
+and w.r.t. the dataset at hand,
+upon which multiple admissible pipelines could be applied,
+each one leading to different trained models with different performance and properties%
+---among which the best one in terms of test-set performance is selected as the final output of the system.
+%
+As part of the process,
+the system may
+\begin{inlinelist}
+  \item exploit agents -- in turns backed by \acp{LLM} -- for the sake of code generation,
+  and, most importantly,
+  \item collect executions traces and explanations about the decisions being taken along the way,
+  which are logged and made available to the end user via an ad-hoc \ac{UI};
+  for the sake of addressing problem \ref{prob:explanation}.
+\end{inlinelist}
+
+To make this possible,
+the architecture accounts for four interrelated software modules,
+each one responsible for a specific aspect of the overall process:
+%
+\begin{description}
+  \item[the pipeline planner] is the module responsible for parsing the specification file,
+  and producing execution plans for admissible pipelines, 
+  possibly exploiting \ac{LLM}-based agents under the hood to interpret the constraint conditions in the specification
+  against the dataset at hand;
   %
-  \begin{itemize}
-    \item meanwhile, collect artefacts, models, metrics, and parameters via MLflow
-    \item log explanations about decisions being taken along the way
-  \end{itemize}
+  \item[the code generator] is the module responsible for generating executable code 
+  for any given admissible pipeline's execution plan,
+  possibly exploiting \ac{LLM}-based agents under the hood for the sake of code generation;
+  %
+  \item[the executor] is the module responsible for executing the generated code,
+  essentially implementing a \ac{HPO} process by deciding which pipelines to execute,
+  under which hyper-parameter configurations, and for how long;
+  %
+  \item[the logging backend] is the module responsible for collecting execution traces
+  (there including intermediate models, their hyper-parameters, performance metrics, etc.)
+  and explanations 
+  (there including relevant insights gathered by inspecting the dataset or by training models)
+  as produced by the other module along the way.
+\end{description}
 
-  \item About step 1 and 2 (generate execution plan as a DAG and verify the plan)
-  \begin{itemize}
-    \item define how the DAG is structured (meaning of nodes, and edges) motivate why DAG
-    \item explain principles behind the conversion from specification to DAG
-    \item Reason-Generate-Validate loop for agents to iteratively create the DAG via LLM calls
-    %
-    \begin{itemize}
-      \item in the paper: present LangGraph state machine (without mentioning LangGraph explicitly)
-    \end{itemize}
-    \item The approach ensures the generated plan is valid, but need to explain what valid means in this context
-    \begin{itemize}
-      \item what validation checks are performed?
-    \end{itemize}
-  \end{itemize}
+In the following subsections,
+we delve into the details of each module,
+in order to give a clear picture of how the overall architecture is supposed to work in practice.
 
-  \item About step 3 and 4 (generate the code and execute the code)
-  \begin{itemize}
-    \item Shape of the target code, pick the best among the following hypotheses:
-    \begin{enumerate}
-      \item a single monolithic Python script with all steps, optionally not executed depending on command line or env variables
-      \item multiple Python scripts with redundancies (copy pasted code among scripts)
-      \item multiple Python scripts with shared modules (e.g., utils.py) to avoid redundancies
-      \item single Jupyter notebook with all steps in different cells, possibly leveraging shared modules
-    \end{enumerate}
-    \item Explain principles behind the conversion from DAG to code
-    %
-    \begin{itemize}
-      \item this is where we say that DAG \textbf{paths} are enumerated and each path is converted to code
-    \end{itemize}
-    \item Reason-Generate-Validate loop for agents to iteratively create the code via LLM calls
-    \item The approach ensures the generated code is valid, but need to explain what valid means in this context
-    \begin{itemize}
-      \item what validation checks are performed?
-      \item mention unit-test generation approach
-    \end{itemize}
-  \end{itemize}
+\gcnote{@Self riprendi da qui}
 
-  \item About explanations
-  \begin{itemize}
-    \item What is being explained?
-    \begin{itemize}
-      \item the decision making behind how the ML pipeline is designed
-    \end{itemize}
-    \item Who is explaining and to whom?
-    \begin{itemize}
-      \item The overall AutoML system should be able to explain its choices...
-      \item ... to the end user, the one who will eventually run the ML pipeline or exploit its outcomes
-    \end{itemize}
-    \item How? (What is an explanation in this context?)
-    \begin{itemize}
-      \item natural language text + charts or tables describing insights gathered about the data along the way, and how they influenced the design of the pipeline
-      \item TODO: define actual format
-    \end{itemize}
-    \item When is the explanation being generated? Where is the user supposed to see it?
-    \begin{enumerate}
-      \item either in the final script (comments) or in the final notebook (text cells),
-      \item or along the way in the form of logs (command line output, or MLflow logs),
-      \item or both
-    \end{enumerate}
-  \end{itemize}
-\end{itemize}
+% \subsection{Overall functioning}
+
+% \begin{itemize}
+%   \item Macro steps: 1. generate execution plan as a DAG, 2. verify the plan, 3. generate the code, 4. execute the code
+%   %
+%   \begin{itemize}
+%     \item meanwhile, collect artefacts, models, metrics, and parameters via MLflow
+%     \item log explanations about decisions being taken along the way
+%   \end{itemize}
+
+%   \item About step 1 and 2 (generate execution plan as a DAG and verify the plan)
+%   \begin{itemize}
+%     \item define how the DAG is structured (meaning of nodes, and edges) motivate why DAG
+%     \item explain principles behind the conversion from specification to DAG
+%     \item Reason-Generate-Validate loop for agents to iteratively create the DAG via LLM calls
+%     %
+%     \begin{itemize}
+%       \item in the paper: present LangGraph state machine (without mentioning LangGraph explicitly)
+%     \end{itemize}
+%     \item The approach ensures the generated plan is valid, but need to explain what valid means in this context
+%     \begin{itemize}
+%       \item what validation checks are performed?
+%     \end{itemize}
+%   \end{itemize}
+
+%   \item About step 3 and 4 (generate the code and execute the code)
+%   \begin{itemize}
+%     \item Shape of the target code, pick the best among the following hypotheses:
+%     \begin{enumerate}
+%       \item a single monolithic Python script with all steps, optionally not executed depending on command line or env variables
+%       \item multiple Python scripts with redundancies (copy pasted code among scripts)
+%       \item multiple Python scripts with shared modules (e.g., utils.py) to avoid redundancies
+%       \item single Jupyter notebook with all steps in different cells, possibly leveraging shared modules
+%     \end{enumerate}
+%     \item Explain principles behind the conversion from DAG to code
+%     %
+%     \begin{itemize}
+%       \item this is where we say that DAG \textbf{paths} are enumerated and each path is converted to code
+%     \end{itemize}
+%     \item Reason-Generate-Validate loop for agents to iteratively create the code via LLM calls
+%     \item The approach ensures the generated code is valid, but need to explain what valid means in this context
+%     \begin{itemize}
+%       \item what validation checks are performed?
+%       \item mention unit-test generation approach
+%     \end{itemize}
+%   \end{itemize}
+
+%   \item About explanations
+%   \begin{itemize}
+%     \item What is being explained?
+%     \begin{itemize}
+%       \item the decision making behind how the ML pipeline is designed
+%     \end{itemize}
+%     \item Who is explaining and to whom?
+%     \begin{itemize}
+%       \item The overall AutoML system should be able to explain its choices...
+%       \item ... to the end user, the one who will eventually run the ML pipeline or exploit its outcomes
+%     \end{itemize}
+%     \item How? (What is an explanation in this context?)
+%     \begin{itemize}
+%       \item natural language text + charts or tables describing insights gathered about the data along the way, and how they influenced the design of the pipeline
+%       \item TODO: define actual format
+%     \end{itemize}
+%     \item When is the explanation being generated? Where is the user supposed to see it?
+%     \begin{enumerate}
+%       \item either in the final script (comments) or in the final notebook (text cells),
+%       \item or along the way in the form of logs (command line output, or MLflow logs),
+%       \item or both
+%     \end{enumerate}
+%   \end{itemize}
+% \end{itemize}
 
 \section{Prototype Implementation and Technical Details}
 
