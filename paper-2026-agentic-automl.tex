@@ -1672,6 +1672,7 @@ the architecture accounts for four interrelated software modules,
 each one responsible for a specific aspect of the overall process:
 %
 \begin{description}
+  % https://github.com/Mala1180/automl-llm/blob/main/automlllm/planning/solver/__init__.py
   \item[the pipeline planner] is the module responsible for parsing the specification file,
   and producing execution plans for admissible pipelines, 
   possibly exploiting \ac{LLM}-based agents under the hood to interpret the constraint conditions in the specification
@@ -1696,9 +1697,80 @@ In the following subsections,
 we delve into the details of each module,
 in order to give a clear picture of how the overall architecture is supposed to work in practice.
 
-\gcnote{@Self riprendi da qui}
+\subsection{Pipeline Planning}
 
-% \subsection{Overall functioning}
+Pipeline planning is the process of generating execution plans for admissible pipelines for a given dataset,
+in compliance with a specification file matching the language defined in \cref{sec:specification-language}.
+%
+The pipeline planner is the software module responsible for this process.
+%
+It works by parsing the specification file,
+computing the set of all admissible pipelines,
+and sampling it randomply in compliance with the budget constraints defined in the specification itself.
+%
+Following the notation from \cref{sec:specification-language-design},
+we model such problem as 
+``sampling the set of pipelines $\mathbf{p} \in (\mathcal{S} \times \mathcal{C})^*$ 
+such that $\mathbf{p}$:
+\begin{inlinelist}
+  \item contains at least one terminal step from $\mathcal{T}$,
+  and
+  \item satisfies all partial ordering constraints in $<$
+  as well as
+  \item all the constraints in $\mathcal{K}$
+\end{inlinelist}%
+''.
+
+In particular,
+our model assumes that pipelines are $N$-uples of pairs of the form:
+%
+\begin{equation*}
+  \mathbf{p} \equiv (s_1 : c_1, s_2 : c_2, \ldots, s_N : c_N)
+\end{equation*}
+%
+Under this assumption, $\mathbf{p}$ is \emph{admissible} for some given dataset $\mathbf{D}$
+if and only if the following conditions hold simultaneously:
+%
+\begin{itemize}
+  \item $\exists i \in \{1, \ldots, N\} : s_i \in \mathcal{T}$
+  \item $\forall i, j \in \{1, \ldots, N\} : s_i < s_j \implies i < j$
+  \item $(k_c, k_r, k_f) \in \mathcal{K} : k_c(\mathbf{D}, \mathbf{p}) \implies k_r(\mathbf{p}) \wedge \neg k_f(\mathbf{p})$
+\end{itemize}
+%
+where $k_r(\mathbf{p})$ is notational shorthand for $\exists i \in \{1, \ldots, N\} : s_i \in k_r \vee  c_i \in k_f$ 
+and 
+$\neg k_f(\mathbf{p})$ is notational shorthand for $\forall i \in \{1, \ldots, N\} : s_i \not\in k_r \wedge c_i \not\in k_f$.
+
+To compute the set of admissible pipelines,
+the pipeline planner relies on a mapping from the problem definition above 
+into a constraint satisfaction problem over finite domains.
+%
+\gcnote{@Mattia TODO:
+In turn,
+the constraint satisfaction problem is modelled as follows.
+\\
+--- spiega come vengono definite le variabili (per ogni step $s$ ci sono due variabili $x_s$ e $i_s$, spiega cosa modellano)
+\\
+--- spiega il dominio di ogni variabile ($x_s$ è numerica –definisci il range–, mentre $i_s$ è booleana)
+\\
+--- spiega come vengono modellati i vincoli di ordinamento in funzione dei vincoli che ci sono nella specifica
+\\
+--- spiega come vengono modellati i vincoli di require e forbid in funzione dei vincoli che ci sono nella specifica
+\\
+--- spiega come vengono mappate le condizioni
+\\
+--- spiega qual è l'obiettivo della della ricerca (banalmente, enumerare i possibili assegnamenti delle variabili)
+\\
+--- spiega come viene ricostruita la pipeline, a partire da un assegnamento ammissibile delle variabili
+\\
+%
+Puoi usare lo pseudocodice, se lo ritieni necessario per l'ultimo punto, in tal caso usa il package latex apposito
+\url{https://www.overleaf.com/learn/latex/Algorithms}
+}
+
+\subsection{Code Generation}
+
+\subsection{Pipeline Execution}
 
 % \begin{itemize}
 %   \item Macro steps: 1. generate execution plan as a DAG, 2. verify the plan, 3. generate the code, 4. execute the code
