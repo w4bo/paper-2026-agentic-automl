@@ -1474,44 +1474,52 @@ We explain the syntax of each constraint component in a dedicated paragraph.
 Conditions ($k_c$) can be of various sorts:
 %
 \begin{description}
-  \item[step name] (e.g., \texttt{classification}) 
+  \item[step name] (e.g., \texttt{\{step: classification\}}) 
   meaning that the condition applies to all pipelines containing that particular step,
   %
-  \item[list of step names] (e.g., \texttt{[classification, regression]})
-  meaning that the condition applies to all pipelines contaning at least one name among the ones in the list,
+  \item[list of step names] (e.g., \texttt{\{steps: [classification, regression]\}})
+  meaning that the condition applies to all pipelines contaning at least one name among the ones in the list,\malasidenote{questo attualmente non è implementato, e nel caso non direi 'at least one', ma tutti}
   %
-  \item[step--candidate pair] (e.g., \texttt{\{classification: knn\}})
+  \item[step--candidate pair] (e.g., \texttt{\{step: \{classification: knn\}\}})
   meaning that the condition applies to all pipelines containing that particular step instantiated with that particular candidate,
   %
-  \item[set of step--candidate pairs] (e.g., \texttt{\{classification: knn, regression: glm\}})
-  meaning that the condition applies to all pipelines containing at least one of the step--candidate pairs in the set,
+  \item[set of step--candidate pairs] (e.g., \texttt{\{steps: [classification: knn, regression: glm]\}})
+  meaning that the condition applies to all pipelines containing at least one of the step--candidate pairs in the set,\malasidenote{idem sopra}
   %
-  \item[dataset predicate] (e.g., \texttt{\{dataset: [$k_{d,1}$, $k_{d,2}$, \ldots]\}})
-  meaning that the condition applies if the dataset at hand satisfies any predicate $k_{d,1}, k_{d,2}, \ldots$
+  \item[dataset predicate] (e.g., \texttt{\{dataset: \{$k_{d,1}$, $k_{d,2}$, \ldots\}\}})
+  meaning that the condition applies if the dataset at hand satisfies all \malasidenote{era 'any', ho messo 'all'} predicate $k_{d,1}, k_{d,2}, \ldots$
+  %
+  \item[natural language predicate] (e.g., \texttt{target feature is categorical})
+  meaning that the condition applies if the statement expressed in natural language is true.
 \end{description}
 %
 Currently, 
 dataset predicates ($k_d$) express conditions on the presence of features with certain properties,
 such as missing values, categorical features, or particular data distributions.
 %
-The actual YAML syntax consists of a \texttt{\{has\_feature: \ldots\}} block, 
+The actual YAML syntax consists of a \texttt{\{feature: \ldots\}} block, 
 containing a set of feature predicates which must simultaneously hold for the same feature in the dataset.
 %
 In particular,
-the language currently supports the selection of features having
+the language currently supports the selection of features matching the following properties:
 %
 \begin{description}
-  \item[a name matching some pattern,] where patterns are strings (e.g. \texttt{\{named\_like: $n$\}})
+  \item[name matching some pattern,] where patterns are strings (e.g. \texttt{\{named\_like: $n$\}})
   or lists of strings (e.g. \texttt{\{named\_like: [$n_1$, $n_2$, \ldots]\}})
   to be matched semantically (via some language model) against the actual name of the feature,
   %
-  \item[a data type] (e.g. \texttt{\{data\_type: $t$\}}) where $t$ is one of the possible data types 
-  (e.g. \texttt{numeric}, \texttt{categoric}, \texttt{ordinal}, etc.)
-  which should describe the data in the feature,
+  \item[feature role] (e.g. \texttt{\{is\_target: true\}}) to be verified (via some language model) after identifying and analysing the dataset at hand,
   %
-  \item[a data distribution] described in natural language (e.g. \texttt{`evenly distributed'}), 
-  to be tested against the actual data in the feature, again via language models.
+  \item[data type] (e.g. \texttt{\{data\_type: $t$\}})\malasidenote{modificato perchè: $t$ in realtà è una stringa in NL} where $t$ is an arbitrary string representing the possible types 
+  (e.g. \texttt{float}, \texttt{categorical or integer}, \texttt{ordinal}, etc.) 
+  of data in the feature, 
+  %
+  \item[data distribution] described in natural language (e.g. \texttt{\{data\_distribution: $d$\}}) where $d$ is an arbitrary string describing the data distribution in the feature (e.g. \texttt{evenly distributed}, \texttt{highly imbalanced}, etc.).
 \end{description}
+
+These conditions are evaluated at execution time via language model, against the actual dataset,
+hence enabling the specification to constraint the generation of the pipelines based on the properties of the data at hand.
+%
 
 \paragraph{About require and forbid lists}
 
@@ -1560,11 +1568,12 @@ where keys are named after the resources they are limiting.
 As esemplified in \cref{lst:spec-budgets},
 we currently supports budget limitations related to:
 \begin{description}
-  \item[the total time] consumed by the whole, end-to-end \ac{AutoML} process since the outset,
   \item[the maximum amount of pipelines] to be explored in process,
-  \item[the total amount of tokens] being consumed or generated in the process. 
+  \item[the number of workers] to be used for parallel pipelines execution,
+  \item[the maximum number of code generation attempts] to be made by the underlying \ac{LLM} for each pipeline,
+  \item[the total time] consumed by the whole, end-to-end \ac{AutoML} process since the outset,
+%   \item[the total amount of tokens] being consumed or generated in the process. 
 \end{description}
-
 Meeting any of these budget limitations in the execution phase implies the termination of the phase itself,
 and the selection of the best pipeline
 -- and therefore the best model -- 

@@ -5,4 +5,4 @@ ordering:
 constraints:
   # if-forbid-require constraints are defined here
 budgets:
-  # time/iterations/token budgets are defined here
+  # time/workers/pipelines budgets are defined here
