@@ -1501,23 +1501,20 @@ such as missing values, categorical features, or particular data distributions.
 The actual YAML syntax consists of a \texttt{\{feature: \ldots\}} block, 
 containing a set of feature predicates which must simultaneously hold for the same feature in the dataset.
 %
-In particular,
-the language currently supports the selection of features matching the following properties:
+In particular, the language currently supports the selection of features matching the following properties:
 %
 \begin{description}
-  \item[name matching some pattern,] where patterns are strings (e.g. \texttt{\{named\_like: $n$\}})
-  or lists of strings (e.g. \texttt{\{named\_like: [$n_1$, $n_2$, \ldots]\}})
-  to be matched semantically (via some language model) against the actual name of the feature,
+  \item[name similarity,] expressed as \texttt{\{named\_like: $n$\}}, where $n$ is an arbitrary string, or a list of strings, describing the feature name to be matched semantically against actual feature name,
   %
-  \item[feature role] (e.g. \texttt{\{is\_target: true\}}) to be verified (via some language model) after identifying and analysing the dataset at hand,
+  \item[feature role,] expressed as \texttt{\{is\_target: true\}}, to be verified (via some language model) after identifying and analysing the dataset at hand,
   %
-  \item[data type] (e.g. \texttt{\{data\_type: $t$\}})\malasidenote{modificato perchè: $t$ in realtà è una stringa in NL} where $t$ is an arbitrary string representing the possible types 
-  (e.g. \texttt{float}, \texttt{categorical or integer}, \texttt{ordinal}, etc.) 
-  of data in the feature, 
+  \item[data type,] expressed as \texttt{\{data\_type: $t$\}}, where $t$ is an arbitrary string, or a list of strings, describing the type of data in the feature (e.g. \texttt{ordinal} or \texttt{[categorical, integer]}, etc.),
   %
-  \item[data distribution] described in natural language (e.g. \texttt{\{data\_distribution: $d$\}}) where $d$ is an arbitrary string describing the data distribution in the feature (e.g. \texttt{evenly distributed}, \texttt{highly imbalanced}, etc.).
+  \item[cardinality,] expressed as \texttt{\{cardinality: $r$\}}, where $r$ is an arbitrary string describing the cardinality of the feature (e.g. \texttt{high}, \texttt{high}, \texttt{> 20}, etc.),
+  %
+  \item[data distribution,] expressed as \texttt{\{data\_distribution: $d$\}}, where $d$ is an arbitrary string describing the distribution of feature values (e.g. \texttt{evenly distributed}, \texttt{highly imbalanced}, etc.).
 \end{description}
-
+ 
 These conditions are evaluated at execution time via language model, against the actual dataset,
 hence enabling the specification to constraint the generation of the pipelines based on the properties of the data at hand.
 %

@@ -23,5 +23,13 @@ constraints:
         has_feature:
           named_like: [class, target]
           is_target: true
-          data_type: categorical or integer
+          data_type: [categorical, integer]
     require: [classification]
+
+  - if:
+      dataset:
+        feature:
+          is_target: true
+          data_type: [float, integer]
+          cardinality: high
+    require: [regression]
