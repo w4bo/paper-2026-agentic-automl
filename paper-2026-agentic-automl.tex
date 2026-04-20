@@ -1985,6 +1985,181 @@ ready to be passed to the subsequent code-generation phase.
 
 \subsection{Code Generation}
 
+Code generation is the process of translating an admissible pipeline
+produced by the planner into an executable and parametric Python script.
+%
+Its purpose is to bridge the gap between the symbolic representation of a pipeline
+and a concrete training procedure that can be executed on actual data.
+%
+Given an admissible pipeline
+$
+  \mathbf{p} \equiv (s_1 : c_1, \ldots, s_L : c_L)
+$,
+the code generator emits a Python program implementing exactly the candidates
+$c_1, \ldots, c_L$ in the prescribed order,
+without having to re-check admissibility,
+which is already guaranteed by the pipeline-planning phase.
+
+The generated script is parametric with respect to the hyper-parameters
+associated with the candidates appearing in the target pipeline in the user-provided specification.
+%
+In particular,
+let $\mathcal{P}_c$ be the set of hyper-parameters associated with candidate $c$ in the specification
+-- formally: $\mathcal{P}_c \triangleq \{ p \in \mathcal{P} \mid c \dashv p : \ldots \}$ --,
+and let $\mathcal{P}_\mathbf{p} \triangleq \bigcup_{\ell=1}^L \mathcal{P}_{c_\ell}$ be the set of all hyper-parameters the pipeline $\mathbf{p}$.
+%
+Then,
+the generated code exposes one parameter for each hyper-parameter in $\mathcal{P}_\mathbf{p}$,
+so that pipeline can be re-executed multiple times with different hyper-parameter assignments during the subsequent execution phase.
+
+Operationally,
+the target artifact is a Python function of the form
+\lstinline[
+  language=Python,
+  basicstyle=\normalsize\ttfamily
+]{def train_model(X_train, y_train, ...)},
+where the additional arguments correspond to the selected hyper-parameters.
+%
+The function accepts a training set in input,
+constructs the corresponding \ac{ML} workflow,
+fits all intermediate components requiring training,
+and returns the trained model object,
+there including the fitted preprocessing and feature-engineering stages whenever present.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\textwidth]{figures/generation-state-machine.png}
+  \caption{
+    State machine governing code generation out of an admissible pipeline and dataset.
+    Starting from contextual such information,
+    the agent iteratively generates Python code,
+    validates its compliance w.r.t. the intended pipeline,
+    executes it to check effective executability,
+    and finally produces a textual explanation of the resulting artifact.
+    % Dashed edges denote retry paths triggered by failed validation or failed execution.
+  }
+  \label{fig:generation-state-machine}
+\end{figure}
+
+\gcsidenote{@Mattia cosa rappresetano le linee tratteggiate?}
+%
+\Cref{fig:generation-state-machine} depicts the state machine governing the code generation process.
+%
+The figure highlights that code generation is not treated as a single-shot translation problem,
+but rather as an iterative synthesis procedure in which generation,
+semantic validation,
+runtime validation,
+and explanation are tightly coupled.
+%
+An example of the resulting artifact is reported in \cref{lst:generated-pipeline},
+which shows a generated Python script implementing one admissible pipeline as a Scikit-learn-compatible training function.
+
+\lstinputlisting[
+  float,
+  language=python,
+  caption={Example of generated Python code implementing an admissible pipeline as a parametric training function.},
+  label={lst:generated-pipeline}
+]{listings/generated-pipeline.py}
+
+The generation process starts by collecting the information needed to condition the synthesis task.
+%
+This includes:
+\begin{inlinelist}
+  \item the dataset location and a compact description of its structure,
+  \item the parsed specification (which includes budget constraints, 
+  e.g. on the amount of retries allowed in the generation process, as well as token or time limitations),
+  \item the admissible pipeline selected by the planner,
+  \item the target feature,
+  and
+  \item the validation metric to be optimised.
+\end{inlinelist}
+%
+Such information is used to build the prompt context for the underlying \ac{LLM}-driven agent,
+so that code synthesis is constrained both by the symbolic pipeline produced upstream
+and by the properties of the dataset being considered.
+
+The core generator agent then asks the LLM to produce only Python code,
+with a fixed interface and a fixed responsibility.
+%
+The interface is the aforementioned \texttt{train\_model} function,
+whose parameters include the training data and all hyper-parameters belonging to the selected candidates.
+%
+The responsibility is to implement all and only the steps occurring in the admissible pipeline,
+preserving their order and compatibility.
+%
+This design choice has two advantages.
+%
+First,
+it yields artifacts that are directly callable by the execution backend.
+%
+Second,
+it decouples structural synthesis from hyper-parameter search:
+the code generator produces one parametric script per admissible pipeline,
+whereas the executor later instantiates that script multiple times with different hyper-parameter assignments.
+
+After code is generated,
+the process performs a first validation stage aimed at checking semantic compliance.
+%
+Rather than relying solely on syntactic well-formedness,
+the generated program is inspected against the intended pipeline specification
+to verify that it contains exactly the expected steps and no unintended ones.
+%
+This validation can be formulated as a judgement problem in which an \ac{LLM} is asked to compare
+the admissible pipeline and the generated code,
+and determine whether the latter faithfully implements the former.
+%
+When the compliance check fails,
+the feedback is injected back into the conversational context,
+and a new generation attempt is performed.
+
+A second validation stage concerns executability.
+%
+Even code that is semantically compliant may still fail at runtime because of,
+for instance,
+library-level incompatibilities,
+shape mismatches between consecutive transformations,
+or incorrect assumptions on the data.
+%
+For this reason,
+the generated script is imported dynamically and invoked on the current training set.
+%
+During this phase,
+the executor explores specific hyper-parameter assignments,
+obtained from the domains specified in the original YAML file,
+and evaluates the resulting trained model on a validation split.
+%
+Runtime failures are treated as additional evidence for regeneration,
+thus creating the second retry loop shown in \cref{fig:generation-state-machine}.
+
+This execution-oriented validation is also the point where experiment tracking becomes relevant.
+%
+In our prototype,
+each generated script is executed under \ac{MLflow} tracking,
+so that validation metrics,
+artifacts,
+trained models,
+and failure traces can be recorded systematically.
+%
+Although the details of pipeline execution are discussed in the next subsection,
+its role within code generation is already essential:
+it provides an operational criterion for deciding whether the synthesized script is not only plausible,
+but actually usable.
+
+Finally,
+once a satisfactory artifact has been produced,
+the agent generates a human-readable explanation in Markdown.
+%
+Such explanation reports the steps composing the final pipeline,
+the rationale behind their composition,
+and a concise summary of the issues encountered during the iterative generation process, if any.
+%
+The outcome of the overall module is therefore not limited to executable code,
+but includes a pair of complementary artifacts:
+the parametric training script to be used by the execution backend,
+and an explanatory document that supports inspection, reproducibility, and communication with end users.
+
+
+
 \subsection{Pipeline Execution}
 
 % \begin{itemize}
