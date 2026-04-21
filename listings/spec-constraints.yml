@@ -3,21 +3,33 @@ pipeline:
 ordering:
   ...
 constraints:
-  - if: classification
+  - if: 
+      step: classification
     forbid: [regression]
 
   - if:
-      classification: knn
+      step:
+        classification: knn
     require: [normalization, features]
 
   - if:
-      regression: nn
+      step:
+        regression: nn
     require: [normalization]
     forbid: [discretization]
 
   - if:
       dataset:
-        - has_feature:
-            named_like: [class, target]
-            data_type: categoric
+        has_feature:
+          named_like: [class, target]
+          is_target: true
+          data_type: [categorical, integer]
     require: [classification]
+
+  - if:
+      dataset:
+        feature:
+          is_target: true
+          data_type: [float, integer]
+          cardinality: high
+    require: [regression]
