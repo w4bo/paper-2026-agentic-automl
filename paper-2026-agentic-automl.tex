@@ -132,7 +132,7 @@ LLMs
 %   \item Contributions and scope
 % \end{itemize}
 
-Data-Centric \ac{AI} emphasizes the improvement of data quality and curation as the primary driver of the performance of machine learning models \cite{zha2025data}.
+Data-Centric \ac{AI} emphasizes the improvement of data quality and curation as the primary driver of the performance of machine learning models~\cite{zha2025data}.
 %
 In this paradigm,
 the role of the data scientist extends beyond model selection and hyperparameter tuning to the design of effective data preprocessing, feature engineering and validation.
@@ -146,14 +146,14 @@ On one hand,
 data scientists possess domain knowledge,
 a-priori experience,
 and contextual understanding
-that are indispensable for designing robust and trustworthy pipelines \cite{DBLP:conf/pakdd/FranciaGG24}.
+that are indispensable for designing robust and trustworthy pipelines~\cite{DBLP:conf/pakdd/FranciaGG24}.
 %
 On the other hand,
-the increasing scale and velocity of data demand \emph{automation} to ensure efficiency, reproducibility, and scalability \cite{he2021automl}.
+the increasing scale and velocity of data demand \emph{automation} to ensure efficiency, reproducibility, and scalability~\cite{he2021automl}.
 
 In such automation,
 our perspective is to reposition human effort toward high-value tasks
-(as it is happening to vibe coding \cite{welsh2022end})
+(as it is happening to vibe coding~\cite{welsh2022end})
 rather than low-level coding,
 repetitive experimentation,
 and manual orchestration of workflow components;
@@ -352,7 +352,7 @@ In environments where auditability and transparency are required, these characte
   \\
   --- $\sim$ Prompt engineering overview (structured prompts, few-shot, chain-of-thought)
   \\
-  --- $\times$ mention technicalities (token limits, cost, latency, model size, etc.), take inspiration from \cite{CiattoAMO25}
+  --- $\times$ mention technicalities (token limits, cost, latency, model size, etc.), take inspiration from~\cite{CiattoAMO25}
   \\
 }
 
@@ -659,7 +659,7 @@ or manipulation of the system by adversarial inputs.
 %
 \gcsidenote{serve una frase rassicurante che spieghi come si possono mitiagare questi rischi}
 
-% talking about technicalities (token limits, cost, latency, model size, etc.), take inspiration from \cite{CiattoAMO25}
+% talking about technicalities (token limits, cost, latency, model size, etc.), take inspiration from~\cite{CiattoAMO25}
 While \acp{LLM} offer powerful inference capabilities,
 their deployment in production systems introduces practical constraints.
 %
@@ -1858,21 +1858,70 @@ Provide some major technical details, such as:
 \label{sec:experimental-evaluation}
 
 \subsection{Experimental design}
+\label{subsec:experimental-design}
 
-Choice of datasets:
-\begin{itemize}
-  \item heterogeneous datasets (in terms of sorts of data, size, dimensionality etc) to test the generality of the approach
-  \begin{itemize}
-    \item take inspiration from \cite{FranciaGP23}: e.g. wilt, texture, madelon, har, adult, mnist\_784
-  \end{itemize}
-  \item (optional, maybe to this only upon reviewer request)
-    use also synthetic datasets (or uncommon ones) to account for the bias of LLMs toward memorized datasets,
-    and to test the ability of the system to generalize to partially unfamiliar data
-  \begin{itemize}
-    \item in the appendix, detail how synthetic datasets are generated, and how they are designed to be partially unfamiliar to the LLM
-      (e.g., by including features with uncommon names, or by including uncommon data distributions)
-  \end{itemize}
-\end{itemize}
+\subsubsection{Datasets}
+
+\input{tables/datasets}
+
+We evaluate our approach on a diverse collection of benchmark datasets commonly used in the machine learning literature,
+covering both classification and regression tasks,
+with varying dimensionality and feature types.
+
+The \textit{Wilt} dataset is a binary classification task derived from remote sensing data,
+where the objective is to distinguish diseased trees from healthy ones using spectral features extracted from satellite imagery.
+%
+The dataset is part of the UCI Machine Learning Repository collection of benchmark datasets and has been widely used in studies on imbalanced classification and remote sensing applications~\cite{dua2019uci}.
+It is relatively small and fully numerical.
+
+The \textit{Texture} dataset is a multiclass classification problem involving image texture recognition,
+where each instance corresponds to statistical descriptors extracted from texture images.
+%
+Texture representation and recognition have been extensively studied in the literature, for example using filter bank and texton-based representations~\cite{leung2001textons}.
+The dataset is moderately sized and entirely composed of numerical features.
+
+The \textit{Madelon} dataset is an artificial dataset designed specifically for feature selection benchmarking.
+It is a binary classification task with a high number of features, many of which are irrelevant or redundant,
+%
+making it particularly challenging for feature selection and model selection methods.
+It was introduced in the NIPS 2003 feature selection challenge~\cite{guyon2004nipsfs}.
+
+The \textit{\ac{HAR}} dataset consists of sensor signals collected from smartphones,
+used to classify different physical activities performed by subjects.
+%
+It is a multiclass classification problem with only numerical features.
+%
+The dataset was introduced for human activity recognition using smartphones~\cite{anguita2013har} and is widely used in wearable computing research.
+
+The \textit{Adult} dataset
+(also known as Census Income)
+is a binary classification task where the goal is to predict whether an individual's income exceeds a given threshold.
+%
+It contains a mix of numerical and categorical features and is one of the most widely used benchmarks for tabular classification.
+%
+It was introduced by Becker and Kohavi~\cite{becker1996adult}.
+
+The \textit{MNIST\_784} dataset is a well-known multiclass classification benchmark consisting of handwritten digit images.
+%
+Each instance is represented as a flattened vector of pixel intensities.
+%
+It originates from the work of LeCun et al.~\cite{lecun1998mnist} and remains a fundamental benchmark for image classification.
+
+The \textit{Ames Housing} dataset is a regression problem aimed at predicting house prices based on a rich set of features describing residential properties.
+%
+It includes both numerical and categorical variables and is an extended and more modern alternative to the Boston Housing dataset~\cite{decock2011ames}.
+
+The \textit{California Housing} dataset is a regression task where the goal is to predict median house values in California districts using demographic and geographic features.
+%
+It is derived from census data and is widely used for regression benchmarking~\cite{pace1997california}.
+
+The \textit{Auto MPG} dataset is a regression problem focused on predicting fuel efficiency (miles per gallon) of automobiles based on various car attributes.
+%
+It contains both numerical and categorical features and was introduced by Quinlan~\cite{quinlan1993c45}.
+
+\Cref{tab:datasets} summarizes the main characteristics of each dataset, including the number of instances, features, and the type of task.
+
+
 
 \subsection{Experiment A: our approach works well}
 
@@ -1942,13 +1991,13 @@ General experiment, to be repeated only one on a single dataset of choice (maybe
 % \item non-LLM-related AutoML systems (e.g., AutoSklearn, FLAML, etc.)
 % \item TODO: for each one, motivate why they are not end-to-end, or not Data-Centric, or not explainable, etc.
 
-Many AutoML approaches have been proposed, but most of them only focus on some parts of the AutoML pipeline \cite{he2021automl}.
-TPOT \cite{olson2016tpot}, Auto-WEKA \cite{DBLP:conf/kdd/ThorntonHHL13}, and Auto-Sklearn \cite{DBLP:journals/jmlr/FeurerEFLH22} are built on top of the Combined Algorithm Selection and Hyperparameter optimization (CASH) problem, which extends both the Algorithm selection problem and the Hyperparameter optimization problem, by searching for the best algorithm and also its hyperparameters for a given dataset.
-Other frameworks (e.g., Auto-Keras \cite{DBLP:conf/kdd/JinSH19}) focused more on searching for deep learning models and support multi-modal and multi-task.
-More recently, FLAML \cite{DBLP:conf/kdd/0001W0Q22} has outperformed the above-mentioned approaches.
+Many AutoML approaches have been proposed, but most of them only focus on some parts of the AutoML pipeline~\cite{he2021automl}.
+TPOT~\cite{olson2016tpot}, Auto-WEKA~\cite{DBLP:conf/kdd/ThorntonHHL13}, and Auto-Sklearn~\cite{DBLP:journals/jmlr/FeurerEFLH22} are built on top of the Combined Algorithm Selection and Hyperparameter optimization (CASH) problem, which extends both the Algorithm selection problem and the Hyperparameter optimization problem, by searching for the best algorithm and also its hyperparameters for a given dataset.
+Other frameworks (e.g., Auto-Keras~\cite{DBLP:conf/kdd/JinSH19}) focused more on searching for deep learning models and support multi-modal and multi-task.
+More recently, FLAML~\cite{DBLP:conf/kdd/0001W0Q22} has outperformed the above-mentioned approaches.
 
-%Vega \cite{wang2020vega} is an AutoML approach that attempts to complete a machine learning pipeline, including some data preprocessing.
-More recently, \cite{DBLP:journals/fgcs/FranciaGP23} and \cite{DBLP:conf/pakdd/FranciaGG24} formalized and introduced AutoML for end-to-end pipelines, including data preprocessing.
+%Vega~\cite{wang2020vega} is an AutoML approach that attempts to complete a machine learning pipeline, including some data preprocessing.
+More recently,~\cite{DBLP:journals/fgcs/FranciaGP23} and~\cite{DBLP:conf/pakdd/FranciaGG24} formalized and introduced AutoML for end-to-end pipelines, including data preprocessing.
 However, the missing explainability of the optimization procedure as well as the injection of data and domain semantics are missing, leaving the floor to a new approach for Data-Centric AutoML solutions.
 
 \subsection{Agentic or LLM-related AutoML systems}
