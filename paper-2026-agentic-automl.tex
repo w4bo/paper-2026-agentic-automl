@@ -1634,11 +1634,14 @@ where pipeline behaviour is not only optimised, but also understandable, control
 
 \begin{figure}
   \centering
-  \includegraphics[width=\textwidth]{figures/software-modules-io.pdf}
+  \includegraphics[width=\textwidth]{figures/agents-io.png}
   \caption{
     Layered view of the proposed agentic architecture for specification-driven \ac{AutoML}.
-    Yellow boxes represent software modules, while the inputs and outputs of each module are represented by icons.
-    Arrows represent information flow.
+    Androids represent agents 
+    (different colours denote different types of agents), 
+    while the inputs and outputs of each module are represented by icons.
+    Arrows represent data flow,
+    while dashed arrows represent interaction of agents with LLMs.
   }
   \label{fig:layered-architecture}
 \end{figure}
@@ -1666,38 +1669,54 @@ each one leading to different trained models with different performance and prop
 As part of the process,
 the system may
 \begin{inlinelist}
-  \item exploit agents -- in turns backed by \acp{LLM} -- for the sake of code generation,
+  \item exploit agents 
+  -- in turns backed by \acp{LLM} -- 
+  for the sake of pipeline planning and code generation,
   and, most importantly,
-  \item collect executions traces and explanations about the decisions being taken along the way,
-  which are logged and made available to the end user via an ad-hoc \ac{UI};
-  for the sake of addressing problem \ref{prob:explanation}.
+  \item collect logs about the decisions being taken along the way,
+  as well as 
+  \item human-intelligible explanations about the pipelines being generated;
 \end{inlinelist}
+which are logged and made available to the end user via an ad-hoc logging-backend;
+for the sake of addressing problem \ref{prob:explanation}.
 
 To make this possible,
-the architecture accounts for four interrelated software modules,
+the architecture accounts for four interrelated software modules
+-- three of which are agents --,
 each one responsible for a specific aspect of the overall process:
 %
 \begin{description}
   % https://github.com/Mala1180/automl-llm/blob/main/automlllm/planning/solver/__init__.py
-  \item[the pipeline planner] is the module responsible for parsing the specification file,
+  \item[the pipeline planner] is the agent responsible for parsing the specification file,
   and producing execution plans for admissible pipelines,
-  possibly exploiting \ac{LLM}-based agents under the hood to interpret the constraint conditions in the specification
+  possibly interacting with \acp{LLM} under the hood
+  to interpret the constraint conditions in the specification
   against the dataset at hand;
   %
-  \item[the code generator] is the module responsible for generating executable code
+  \item[the pipeline executor] is the agent responsible for 
+  generating and running executable code
   for any given admissible pipeline's execution plan,
-  possibly exploiting \ac{LLM}-based agents under the hood for the sake of code generation;
+  possibly interacting with \acp{LLM} under the hood 
+  for the sake of code generation and explanation;
   %
-  \item[the executor] is the module responsible for executing the generated code,
-  essentially implementing a \ac{HPO} process by deciding which pipelines to execute,
-  under which hyper-parameter configurations, and for how long;
+  \item[the logging backend] is a passive software module 
+  responsible for collecting execution traces
+  (including intermediate models, their hyper-parameters, performance metrics, etc.),
+  pipelines scripts and explanations
+  as produced by the other agents along the way;
   %
-  \item[the logging backend] is the module responsible for collecting execution traces
-  (there including intermediate models, their hyper-parameters, performance metrics, etc.)
-  and explanations
-  (there including relevant insights gathered by inspecting the dataset or by training models)
-  as produced by the other module along the way.
+  \item[the evaluator] is the agent in charge of assessing the performance of 
+  the many models produced by the executor
+  -- and stored on the logging backend --
+  on the test set,
+  hence selecting the best model, pipeline, and explanation.
 \end{description}
+%
+Most notably,
+while the pipeline planner and the evaluator are singletons,
+the pipeline executor is designed to be instantiated multiple times in parallel,
+so to execute multiple pipelines are explored in parallel%
+---essentially implementing a \ac{HPO} process. %for the problem at hand.
 
 In the following subsections,
 we delve into the details of each module,
@@ -1708,11 +1727,11 @@ in order to give a clear picture of how the overall architecture is supposed to 
 Pipeline planning is the process of generating execution plans for admissible pipelines for a given dataset,
 in compliance with a specification file matching the language defined in \cref{sec:specification-language}.
 %
-The pipeline planner is the software module responsible for this process.
+The pipeline planner is the agent responsible for this process.
 %
 It works by parsing the specification file,
 computing the set of all admissible pipelines,
-and sampling it randomply in compliance with the budget constraints defined in the specification itself.
+and sampling it randomly in compliance with the budget constraints defined in the specification itself.
 %
 Following the notation from \cref{sec:specification-language-design},
 we model such problem as
@@ -1987,17 +2006,20 @@ ready to be passed to the subsequent code-generation phase.
 Code generation is the process of translating an admissible pipeline
 produced by the planner into an executable and parametric Python script.
 %
-Its purpose is to bridge the gap between the symbolic representation of a pipeline
+Executor agents are responsible for this process.
+
+
+Code generation aims to bridge the gap between the symbolic representation of a pipeline
 and a concrete training procedure that can be executed on actual data.
 %
 Given an admissible pipeline
 $
   \mathbf{p} \equiv (s_1 : c_1, \ldots, s_L : c_L)
 $,
-the code generator emits a Python program implementing exactly the candidates
+the executor agent produces a Python program implementing exactly the candidates
 $c_1, \ldots, c_L$ in the prescribed order,
 without having to re-check admissibility,
-which is already guaranteed by the pipeline-planning phase.
+which is already guaranteed by the pipeline planner.
 
 The generated script is parametric with respect to the hyper-parameters
 associated with the candidates appearing in the target pipeline in the user-provided specification.
@@ -2011,8 +2033,16 @@ Then,
 the generated code exposes one parameter for each hyper-parameter in $\mathcal{P}_\mathbf{p}$,
 so that pipeline can be re-executed multiple times with different hyper-parameter assignments during the subsequent execution phase.
 
+\lstinputlisting[
+  float,
+  language=python,
+  caption={Example of generated code implementing an admissible pipeline as a parametric Python function.},
+  label={lst:generated-pipeline}
+]{listings/generated-pipeline.py}
+
 Operationally,
-the target artifact is a Python function of the form
+the target artifact is a Python script,
+containing a function of the form
 \lstinline[
   language=Python,
   basicstyle=\normalsize\ttfamily
@@ -2024,92 +2054,123 @@ constructs the corresponding \ac{ML} workflow,
 fits all intermediate components requiring training,
 and returns the trained model object,
 there including the fitted preprocessing and feature-engineering stages whenever present.
+%
+An example of generated script is reported in \cref{lst:generated-pipeline},
+which shows a Python function implementing one admissible pipeline via SciKit-Learn.
+%
+In particular,
+the function implements a pipeline with four steps:
+\texttt{normalization},
+\texttt{features},
+\texttt{rebalancing},
+and
+\texttt{classification};
+corresponding to as many candidates, respectively:
+\texttt{MinMaxScaler},
+\texttt{SelectKBest},
+\texttt{NearMiss},
+and
+\texttt{MLPClassifier}.
 
 \begin{figure}
   \centering
-  \includegraphics[width=\textwidth]{figures/generation-state-machine.png}
+  \includegraphics[width=\textwidth]{figures/executor-state-machine.png}
   \caption{
-    State machine governing code generation out of an admissible pipeline and dataset.
-    Starting from contextual such information,
+    State machine governing the behavior of executor agents.
+    Starting from an admissible pipeline for the dataset at hand
     the agent iteratively generates Python code,
-    validates its compliance w.r.t. the intended pipeline,
-    executes it to check effective executability,
-    and finally produces a textual explanation of the resulting artifact.
+    validates its compliance w.r.t. the pipeline,
+    executes it on the training set
+    -- multiple times, exploring different hyper-parameter assignments --,
+    and finally produces a textual explanation of outcome.
     % Dashed edges denote retry paths triggered by failed validation or failed execution.
   }
-  \label{fig:generation-state-machine}
+  \label{fig:executor-state-machine}
 \end{figure}
 
-\gcsidenote{@Mattia cosa rappresetano le linee tratteggiate?}
-%
-\Cref{fig:generation-state-machine} depicts the state machine governing the code generation process.
+\Cref{fig:executor-state-machine} depicts the state machine governing behaviour of executor agents.
 %
 The figure highlights that code generation is not treated as a single-shot translation problem,
 but rather as an iterative synthesis procedure in which generation,
 semantic validation,
 runtime validation,
 and explanation are tightly coupled.
-%
-An example of the resulting artifact is reported in \cref{lst:generated-pipeline},
-which shows a generated Python script implementing one admissible pipeline as a Scikit-learn-compatible training function.
-
-\lstinputlisting[
-  float,
-  language=python,
-  caption={Example of generated Python code implementing an admissible pipeline as a parametric training function.},
-  label={lst:generated-pipeline}
-]{listings/generated-pipeline.py}
 
 The generation process starts by collecting the information needed to condition the synthesis task.
 %
 This includes:
 \begin{inlinelist}
-  \item the dataset location and a compact description of its structure,
-  \item the parsed specification (which includes budget constraints, 
-  e.g. on the amount of retries allowed in the generation process, as well as token or time limitations),
+  \item a compact description of the dataset's structure,
+  \item the parsed specification 
+  (which includes budget constraints, 
+  e.g. on the amount of retries allowed in the generation process, 
+  as well as token or time limitations),
   \item the admissible pipeline selected by the planner,
   \item the target feature,
   and
   \item the validation metric to be optimised.
 \end{inlinelist}
 %
-Such information is used to build the prompt context for the underlying \ac{LLM}-driven agent,
-so that code synthesis is constrained both by the symbolic pipeline produced upstream
-and by the properties of the dataset being considered.
-
-The core generator agent then asks the LLM to produce only Python code,
-with a fixed interface and a fixed responsibility.
+Such information is used by executor agents to build the prompt context for some underlying \ac{LLM},
+which is then asked to produce Python code,
+with a fixed interface and responsibility.
 %
 The interface is the aforementioned \texttt{train\_model} function,
 whose parameters include the training data and all hyper-parameters belonging to the selected candidates.
 %
 The responsibility is to implement all and only the steps occurring in the admissible pipeline,
-preserving their order and compatibility.
-%
+preserving their order.
+
 This design choice has two advantages.
 %
 First,
-it yields artifacts that are directly callable by the execution backend.
+it yields artifacts that are directly callable by executor agents.
 %
 Second,
 it decouples structural synthesis from hyper-parameter search:
-the code generator produces one parametric script per admissible pipeline,
-whereas the executor later instantiates that script multiple times with different hyper-parameter assignments.
+the code generation step produces one parametric script per admissible pipeline,
+whereas the executor later runs that script multiple times with different hyper-parameter assignments.
 
 After code is generated,
-the process performs a first validation stage aimed at checking semantic compliance.
+executor agents perform an automatic validation step aimed at checking semantic compliance.
 %
-Rather than relying solely on syntactic well-formedness,
+Rather than relying on syntactical correctness alone,
 the generated program is inspected against the intended pipeline specification
-to verify that it contains exactly the expected steps and no unintended ones.
+to verify that it contains \emph{exactly} the expected steps and \emph{no unintended} ones.
 %
-This validation can be formulated as a judgement problem in which an \ac{LLM} is asked to compare
-the admissible pipeline and the generated code,
-and determine whether the latter faithfully implements the former.
+This validation can be formulated as a combination of
+\begin{inlinelist}
+  \item a judgment problem in which a \ac{LLM} is asked to compare
+  the admissible pipeline and the generated code,
+  and determine whether the latter faithfully implements the former\footnotemark;
+  and
+  \item a matching problem in which the generated code matched against a number of regular expressions,
+  to ensure that it matches the desired syntax,
+  and that all necessary hyper-parameters are mentioned.
+\end{inlinelist}
 %
-When the compliance check fails,
+\footnotetext{
+  In particular,
+  the \ac{LLM}-as-a-judge approach is employed,
+  to check that all necessary candidates appear in the code,
+  and that no extraneous candidate is present.
+}
+%
+Whenever any of these checks fail,
 the feedback is injected back into the conversational context,
-and a new generation attempt is performed.
+and a new generation attempt is performed,
+up to reaching the retry budget limit.
+
+Successfully validated code is then executed by the executor agent
+(see next subsection)
+and,
+if execution fails at runtime,
+another generation round is attempted,
+in compliance with the retry budget.
+
+\subsection{Pipeline Execution}
+
+\gcnote{@Self Riparti da qui}
 
 A second validation stage concerns executability.
 %
@@ -2157,9 +2218,6 @@ but includes a pair of complementary artifacts:
 the parametric training script to be used by the execution backend,
 and an explanatory document that supports inspection, reproducibility, and communication with end users.
 
-
-
-\subsection{Pipeline Execution}
 
 % \begin{itemize}
 %   \item Macro steps: 1. generate execution plan as a DAG, 2. verify the plan, 3. generate the code, 4. execute the code
