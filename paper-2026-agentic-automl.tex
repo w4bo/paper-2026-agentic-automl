@@ -1053,7 +1053,8 @@ a binary relation $<\ \subset\ \rightarrow\ \subseteq \mathcal{S} \times \mathca
 with strictly fewer pairs than $\rightarrow$.
 
 Finally,
-some steps in the pipeline specification language may be marked as \emph{terminal},\malasidenote{attualmente ho tolto \emph{terminal} e \emph{initial}, si gestiscono con ordering}
+some steps in the pipeline specification language may be marked as \emph{terminal},\malasidenote{ \emph{terminal} e \emph{initial} non ci sono più, si gestiscono con ordering}
+\malasidenote{va introdotto invece il \emph{mandatory} step}
 meaning that at least one of them must be present in each admissible pipeline.
 %
 For instance,
@@ -1112,10 +1113,10 @@ the system will decide not only the ordering of the steps but also which candida
 Finally,
 our specification language allows for the expression of
 the hyper-parameters associated with each candidate,
-as well as their admissible domains.
+as well as their admissible values.
 %
 Most notably,
-hyper-parameters are expressed as domains (a.k.a. ranges) rather than fixed values.\malasidenote{questo è falsissimo a dire il vero (attualmente)}
+hyper-parameters are expressed as domains (a.k.a. ranges)\malasidenote{è dominio ma non ranges, credo basti togliere la parentesi} rather than fixed values.
 %
 This design choice decouples the definition of the search space from the optimisation strategy adopted during execution.
 %
@@ -1124,8 +1125,8 @@ the specification language remains agnostic with respect to the actual optimisat
 while still providing precise control over admissible configurations.
 
 Formally speaking,
-we model hyper-parameters specifications as name--domain pairs of the form $p: r$,
-where $p \in \mathcal{P}$ is a symbolic name for the parameter,
+we model hyper-parameters specifications as name--domain pairs of the form $h: r$,
+where $h \in \mathcal{H}$ is a symbolic name for the parameter,
 and $r \in \mathcal{R}$ is \emph{finite} set of admissible values for that parameter.
 %
 For instance,
@@ -1133,8 +1134,8 @@ for the \texttt{knn} candidate,
 the parameter \texttt{k} could be associated with the domain \texttt{\{3, \ldots, 20\}}.\malasidenote{e di conseguenza anche questo}
 %
 We then model the association between candidates and their parameters through a relation of the form
-$\dashv\ \subseteq \mathcal{C} \times (\mathcal{P} \times \mathcal{R})$,
-such that $c \dashv p: r$ is read as ``candidate $c$ has parameter $p$ with admissible values in $r$''.
+$\dashv\ \subseteq \mathcal{C} \times (\mathcal{H} \times \mathcal{R})$,
+such that $c \dashv h: r$ is read as ``candidate $c$ has parameter $h$ with admissible values in $r$''.
 
 Wrapping up,
 specifications should hence define the search space of admissible pipelines in terms of
@@ -1357,14 +1358,14 @@ i.e., items from the set $\mathcal{C}$ of admissible candidates.
 Finally,
 each candidate item has an associated \texttt{params} field,
 which contains third-level keys corresponding to that candidate's hyper-parameters' name--domain pairs,
-i.e., items from the set $\mathcal{P} \times \mathcal{R}$ of admissible parameters and their domains.
+i.e., items from the set $\mathcal{H} \times \mathcal{R}$ of admissible parameters and their domains.
 %
 With this hierarchical structure,
 the specification language graphically and structurally reflects
 the association among steps, candidates, hyper-parameters, and domains.
 
 First-level keys (steps) may also be marked as \texttt{terminal} by setting the corresponding field to \texttt{true}
-(which would default to \texttt{false} if unspecified).\malasidenote{da rimuovere se togliamo terminal}
+(which would default to \texttt{false} if unspecified).\malasidenote{rimuovere terminal e rimpiazzare con mandatory}
 %
 This implicitly defines the set $\mathcal{T}$ of terminal steps.
 
@@ -1373,7 +1374,7 @@ for instance,
 \cref{lst:spec-steps} is describing a pipeline where
 the \texttt{normalization} step may be instantiated using either \texttt{standard} scaling
 or \texttt{min-max} scaling algorithms,
-while the \texttt{classification} step is terminal and admits multiple classification algorithms
+while the \texttt{classification} step is terminal\malasidenote{anche qui} and admits multiple classification algorithms
 .
 %
 Hyper-parameters are expressed as lists of admissible values,
@@ -1513,6 +1514,7 @@ In particular, the language currently supports the selection of features matchin
   %
   \item[data distribution,] expressed as \texttt{\{data\_distribution: $d$\}}, where $d$ is an arbitrary string describing the distribution of feature values (e.g. \texttt{evenly distributed}, \texttt{highly imbalanced}, etc.).
 \end{description}
+\malasidenote{ho preso l'iniziativa di aggiornare questa parte sui constraints senza chiedere (siccome l'ho modificata anche nel codice)}
 
 These conditions are evaluated at execution time via language model, against the actual dataset,
 hence enabling the specification to constraint the generation of the pipelines based on the properties of the data at hand.
@@ -1540,11 +1542,24 @@ the constraints in \cref{lst:spec-constraints} state that
   would make the \texttt{normalization} step mandatory,
   while inhibiting the \texttt{discretization} step;
   %
-  \item the presence of a feature in the dataset at hand,
-  named similarly to either ``class'' or ``target''
-  and containing categorical values
-  would make \texttt{classification} step mandatory.
+  \item the presence of a feature in the dataset at hand
+  \begin{inlinelist}
+    \item named similarly to either ``class'' or ``target'',
+    \item being actually the target feature, and
+    \item containing categorical or integer values
+  \end{inlinelist}
+  would make \texttt{classification} step mandatory;
+  %
+  \item the presence of a feature in the dataset at hand
+  \begin{inlinelist}
+    \item named similarly to either ``class'' or ``target'',
+    \item being actually the target feature
+    \item containing float or integer values, and
+    \item having a high cardinality
+  \end{inlinelist}
+  would make \texttt{regression} step mandatory.
 \end{enumerate}
+\malasidenote{modificati gli ultimi due item perchè ho aggiornato il listing}
 
 \subsubsection{Budgets}
 \label{sec:specification-language-syntax:budgets}
@@ -1568,7 +1583,7 @@ we currently supports budget limitations related to:
   \item[the maximum amount of pipelines] to be explored in process,
   \item[the number of workers] to be used for parallel pipelines execution,
   \item[the maximum number of code generation attempts] to be made by the underlying \ac{LLM} for each pipeline,
-  \item[the total time] consumed by the whole, end-to-end \ac{AutoML} process since the outset,
+  \item[the total time] consumed by the whole, end-to-end \ac{AutoML} process since the outset.
 %   \item[the total amount of tokens] being consumed or generated in the process.
 \end{description}
 Meeting any of these budget limitations in the execution phase implies the termination of the phase itself,
@@ -1586,15 +1601,18 @@ Each specification can be parsed into a structured internal representation,
 validated against structural, ordering, and constraint-based requirements, and ultimately executed.
 %
 Validation encompasses multiple aspects, including:
+\malasidenote{non abbiamo più initial e terminal}
 \begin{inlinelist}
   \item admissibility of pipeline steps and candidate values,
   \item satisfaction of mandatory, initial, and terminal step constraints,
   \item connectivity and consistency of the induced pipeline graph, and
   \item satisfaction of all declarative constraints.
 \end{inlinelist}
+\malasidenote{le lettere degli items della lista non vanno in corsivo?}
 %
 When violations occur,
 the system can provide structured feedback explaining which assumptions or best practices have been breached.
+\malasidenote{actually non è cosi}
 
 This tight coupling between a human-readable syntax and an executable semantics is a key enabler of the proposed agentic architecture.
 %
@@ -1724,7 +1742,7 @@ in order to give a clear picture of how the overall architecture is supposed to 
 
 \subsection{Pipeline Planning}
 
-Pipeline planning is the process of generating execution plans for admissible pipelines for a given dataset,
+Pipeline planning is the process of generating admissible pipelines for a given dataset,
 in compliance with a specification file matching the language defined in \cref{sec:specification-language}.
 %
 The pipeline planner is the agent responsible for this process.
@@ -1737,6 +1755,7 @@ Following the notation from \cref{sec:specification-language-design},
 we model such problem as
 ``sampling the set of pipelines $\mathbf{p} \in (\mathcal{S} \times \mathcal{C})^*$
 such that $\mathbf{p}$:
+\malasidenote{aggiustare con mandatory anche qui}
 \begin{inlinelist}
   \item contains at least one terminal step from $\mathcal{T}$,
   and
@@ -1883,7 +1902,7 @@ the constraints above guarantee that
 each satisfying assignment determines a well-formed partial ordering of the selected steps.
 
 \subparagraph{Terminal steps}
-
+\malasidenote{rimuovere terminal e rimpiazzare con mandatory}
 The default admissibility condition requiring at least one terminal step to occur in every pipeline is encoded as:
 \begin{equation*}%\label{csp:constraint:terminality}
   \sum_{s \in \mathcal{T}} i_s \geq 1
@@ -2018,19 +2037,19 @@ $
 $,
 the executor agent produces a Python program implementing exactly the candidates
 $c_1, \ldots, c_L$ in the prescribed order,
-without having to re-check admissibility,
+without having to re-check admissibility,\malasidenote{in realtà c'è comunque lo step di validate\_code\_compliance}
 which is already guaranteed by the pipeline planner.
 
 The generated script is parametric with respect to the hyper-parameters
 associated with the candidates appearing in the target pipeline in the user-provided specification.
 %
 In particular,
-let $\mathcal{P}_c$ be the set of hyper-parameters associated with candidate $c$ in the specification
--- formally: $\mathcal{P}_c \triangleq \{ p \in \mathcal{P} \mid c \dashv p : \ldots \}$ --,
-and let $\mathcal{P}_\mathbf{p} \triangleq \bigcup_{\ell=1}^L \mathcal{P}_{c_\ell}$ be the set of all hyper-parameters the pipeline $\mathbf{p}$.
+let $\mathcal{H}_c$ be the set of hyper-parameters associated with candidate $c$ in the specification
+-- formally: $\mathcal{H}_c \equiv \{ h \in \mathcal{H} \mid c \dashv h : \ldots \}$ --,
+and let $\mathcal{H}_\mathbf{p} \equiv \bigcup_{\ell=1}^L \mathcal{H}_{c_\ell}$ be the set of all hyper-parameters the pipeline $\mathbf{p}$.
 %
 Then,
-the generated code exposes one parameter for each hyper-parameter in $\mathcal{P}_\mathbf{p}$,
+the generated code exposes one parameter for each hyper-parameter in $\mathcal{H}_\mathbf{p}$,
 so that pipeline can be re-executed multiple times with different hyper-parameter assignments during the subsequent execution phase.
 
 \lstinputlisting[
@@ -2041,7 +2060,7 @@ so that pipeline can be re-executed multiple times with different hyper-paramete
 ]{listings/generated-pipeline.py}
 
 Operationally,
-the target artifact is a Python script,
+the target artifact is a Python script,\malasidenote{decidiamo per consistenza se usare artefact o artifact}
 containing a function of the form
 \lstinline[
   language=Python,
