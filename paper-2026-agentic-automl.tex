@@ -2444,40 +2444,39 @@ General experiment, to be repeated only one on a single dataset of choice (maybe
 
 \section{Related Works}
 
-\begin{table}[t]
-  \centering
-  \begin{tabular}{lll}
-  \hline
-  Feature                     & Non LLM-based & LLM-based \\
-  \hline
-  Core Approach               & Algorithmic search  & Generative     \\
-  Search Space                & Structured / constrained & Potentially unbounded \\
-  Reproducibility             & High      & Potentially low \\
-  End-to-end Pipeline         & No        & Yes           \\   
-  Error Handling              & Robust    & Fragile \\
-  Optimization explainability & Low       & Low           \\
-  Generative overhead         & None      & High          \\
-  Compute Efficiency          & High      & Potentially low \\
-  \hline
-  \end{tabular}
-  \caption{Comparison of AutoML non-LLM and LLM-based approaches.}
-  \label{tbl:automl}
-\end{table}
+% \begin{table}[t]
+%  \centering
+%  \begin{tabular}{lll}
+%  \hline
+%  Feature                     & Non LLM-based & LLM-based \\
+%  \hline
+%  Core idea                   & Algorithmic optimization  & Pipeline generation based on given specifics \\
+%  Search space                & Structured and constrained    & Unstructured \\
+%  Reproducibility             & High              & Low \\
+%  Error Handling              & Robust by design  & Fragile and requires validation \\
+%  Optimization explainability & Low       & Low           \\
+%  Generative overhead         & None      & High          \\
+%  Compute efficiency          & High      & Potentially low \\
+%  \hline
+%  \end{tabular}
+%  \caption{Comparison of AutoML non-LLM and LLM-based approaches.}
+%  \label{tbl:automl}
+% \end{table}
 
 This paper focuses on advancing automation and democratizing data-centric AI. 
 The quest to democratize AI has long been championed by AutoML, by automating the intricate process of building ML solutions.
 Non-LLM-based AutoML systems have advanced the automation of machine learning by relying on algorithmic search techniques, typically operating over structured and constrained search spaces. 
 This design choice contributes to their high reproducibility, robust error handling, and strong computational efficiency. 
-However, they still require substantial manual configuration and expert input.
+However, they still require substantial manual configuration and expert input, and lack of customizability.
 
 With the advent of agentic AI, recent research has explored the broader potential of the LLM agent system for comprehensive AutoML solutions.
 Recent contributions leverage Large Language Models (LLMs) also to automate different stages of the AutoML pipeline.
 LLM-based approaches leverage generative models to construct complete machine learning pipelines, enabling end-to-end automation and the exploration of more flexible, potentially unbounded solution spaces. 
 This increased flexibility comes at the cost of lower reproducibility, due to the stochastic nature of large language models, as well as reduced reliability in error handling. 
-Additionally, LLM-based methods introduce significant generative overhead (in terms of money per used tokens and time necessary for the generation of pipelines) and may incur higher computational costs (e.g., AutoML frameworks leverage mathematical optimization techniques to drive the search; FLAML \cite{DBLP:conf/kdd/0001W0Q22} also has early stop strategies to stop the computation of poorly performing pipelines).
+Additionally, LLM-based methods introduce significant generative overhead (in terms of money per used tokens and time necessary for the generation of pipelines) and may incur higher computational costs (e.g., AutoML frameworks leverage mathematical optimization techniques to drive the search of \textit{promising} solutions; FLAML \cite{DBLP:conf/kdd/0001W0Q22} also has early stop strategies to stop the computation of poorly performing pipelines).
 
 Finally, both paradigms exhibit limited optimization explainability, albeit for different reasons: traditional AutoML methods rely on complex search heuristics, while LLM-based approaches are inherently constrained by the black-box nature of generative models.
-A comparison between non-LLM-based and LLM-based AutoML approaches is reported in \Cref{tbl:automl}.
+%A comparison between non-LLM-based and LLM-based AutoML approaches is reported in \Cref{tbl:automl}.
 
 \paragraph{Non-LLM-based frameworks}
 Several frameworks have been proposed, but many only focus on the modeling step of the ML pipeline~\cite{he2021automl}.
@@ -2485,20 +2484,20 @@ TPOT~\cite{olson2016tpot}, Auto-WEKA~\cite{DBLP:conf/kdd/ThorntonHHL13}, and Aut
 Other frameworks (e.g., Auto-Keras~\cite{DBLP:conf/kdd/JinSH19}) focused more on searching for deep learning models and support multi-modal and multi-task.
 More recently, FLAML~\cite{DBLP:conf/kdd/0001W0Q22} has outperformed the above-mentioned approaches.
 
-Newer AutoML frameworks also focus on end-to-end automation, such as~\cite{DBLP:journals/fgcs/FranciaGP23} and~\cite{DBLP:conf/pakdd/FranciaGG24} which formalized and introduced AutoML for end-to-end pipelines, including data preprocessing.
+Newer AutoML frameworks also focus on end-to-end automation, such as~\cite{FranciaGP23} and~\cite{DBLP:conf/pakdd/FranciaGG24} which formalized and introduced AutoML for end-to-end pipelines, including data preprocessing.
 
 \paragraph{LLM-based frameworks}
 Several recent frameworks address end-to-end machine learning pipelines through LLM-driven and multi-agent approaches. 
 DS-Agent~\cite{DBLP:conf/icml/GuoD0C0024} leverages case-based reasoning~\cite{kolodner1992introduction}  to iteratively construct and refine pipelines by retrieving and adapting prior solutions, incorporating human insights (e.g., from Kaggle) and execution feedback.
 CBR operates by retrieving similar past problems, reusing their solutions for the current problem, evaluating the effectiveness, revising the solution, and retaining successful solutions. 
 MLZero \cite{DBLP:journals/corr/abs-2505-13941} extends this paradigm with a multi-agent architecture that combines perception, semantic memory, and episodic memory to iteratively generate, evaluate, and improve code, enabling both domain knowledge integration and error-driven learning. 
-The semantic memory Module enhances the LLM's parametric knowledge with domain-specific information from external knowledge that is not constructed by humans but rather by the summarization agent (compresses relevant knowledge into concise paragraphs serving as queryable indices) and the condensation agent (transforms this knowledge into precise and streamlined guidance).
+The semantic memory enhances the LLM's parametric knowledge with domain-specific information from external knowledge that is not constructed by humans but rather by the summarization agent (compresses relevant knowledge into concise paragraphs serving as queryable indices) and the condensation agent (transforms this knowledge into precise and streamlined guidance).
 Similarly, AutoML-Agent~\cite{DBLP:conf/icml/TriratJH25} adopts a coordinated multi-agent strategy to automate the full pipeline, from data processing and model selection to deployment, by decomposing the task into specialized roles. 
 
-Despite these advances, current approaches still exhibit key limitations, particularly in the lack of transparent optimization processes and insufficient integration of structured data and domain semantics from data scientists, motivating the need for more explainable and data-centric AutoML solutions.
+Despite these advances, current approaches still exhibit key limitations, particularly in the lack of transparent optimization processes and insufficient integration of constraints and domain semantics from data scientists, motivating the need for more explainable and data-centric AutoML solutions.
 A detailed comparison of older contributions can be found in \cite{DBLP:conf/icml/TriratJH25}.
 
-\paragraph{Distinguishing features of our approach?}
+\paragraph{Distinguishing features of our approach ??}
 
 \begin{table}[t]
 \centering
@@ -2509,7 +2508,7 @@ A detailed comparison of older contributions can be found in \cite{DBLP:conf/icm
 & \multicolumn{3}{c}{LLM-based} \\
 \cmidrule(lr){2-3} \cmidrule(lr){4-7}
 Feature
-                        & HAMLET \cite{DBLP:journals/fgcs/FranciaGP23} & FLAML~\cite{DBLP:conf/kdd/0001W0Q22} & DS-Agent \cite{DBLP:conf/icml/GuoD0C0024} & AutoML-Agent \cite{DBLP:conf/icml/TriratJH25} & MLZero \cite{DBLP:journals/corr/abs-2505-13941} & Our approach ?? \\
+                        & HAMLET \cite{FranciaGP23} & FLAML~\cite{DBLP:conf/kdd/0001W0Q22} & DS-Agent \cite{DBLP:conf/icml/GuoD0C0024} & AutoML-Agent \cite{DBLP:conf/icml/TriratJH25} & MLZero \cite{DBLP:journals/corr/abs-2505-13941} & Our approach ?? \\
 \hline
 End-to-end pipeline     & Yes                                           & No                                  & Yes                                       & Yes                                           & Yes                         & Yes \\
 Human-centered design   & Yes                                           & No                                  & No                                        & No                                            & No                          & Yes \\
