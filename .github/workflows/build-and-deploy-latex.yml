@@ -22,6 +22,22 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: DanySK/compile-and-publish-all-latex@2.2.0
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.0
+
+      - name: Install dependencies
+        run: |
+          gem install bibtex-ruby
+
+      - name: Generate bibliography
+        run: |
+          ruby bibtex_prettifier.rb
+
+      - uses: DanySK/compile-and-publish-all-latex@2.3.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
