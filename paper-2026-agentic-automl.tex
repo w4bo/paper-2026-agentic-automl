@@ -700,9 +700,9 @@ After the explosion of interest in agentic systems, several frameworks have been
 %
 Available frameworks essentially provide APIs to orchestrate the agent loop and manage interactions with \acp{LLM} and tools.
 
-One of the most relevant frameworks is \texttt{LangChain}\footnote{\url{https://www.langchain.com}},
+One of the most relevant frameworks is \texttt{LangChain}\footnote{\url{https://www.langchain.com}}~\cite{mavroudis:hal-04817573},
 \gcsidenote{hai controllato che non ci sia un paper di riferimento?}
-\malasidenote{non mi sembra ci sia}
+\malasidenote{l'unico che ho trovato è questo}
 which offer a high-level interface for building agents.
 %
 Such agents' workflow consists of a simple loop of model-tool interactions,
@@ -1052,33 +1052,27 @@ again,
 a binary relation $<\ \subset\ \rightarrow\ \subseteq \mathcal{S} \times \mathcal{S}$,
 with strictly fewer pairs than $\rightarrow$.
 
-Finally,
-some steps in the pipeline specification language may be marked as \emph{terminal},\malasidenote{ \emph{terminal} e \emph{initial} non ci sono più, si gestiscono con ordering}
-\malasidenote{va introdotto invece il \emph{mandatory} step}
-meaning that at least one of them must be present in each admissible pipeline.
-%
-For instance,
+Concretely,
 in a supervised learning setting,
-the steps \texttt{classification} and \texttt{regression} would both be present in the specification and marked as terminal
-so that any admissible pipeline must include at least one of them\footnotemark.
+the ordering is useful to express that \texttt{classification} and \texttt{regression} steps
+should occur as the last steps of the pipeline.
+
+% Finally,
+% some steps in the pipeline specification language may be marked as \emph{terminal},\malasidenote{ \emph{terminal} e \emph{initial} non ci sono più, si gestiscono con ordering}
+% \malasidenote{va introdotto invece il \emph{mandatory} step}
+% meaning that at least one of them must be present in each admissible pipeline.
+% %
+% For instance,
+% in a supervised learning setting,
+% the steps \texttt{classification} and \texttt{regression} would both be present in the specification and marked as terminal
+% so that any admissible pipeline must include at least one of them\footnotemark.
+% %
+% \footnotetext{
+%   in practice,
+%   there would also be some constraints to ensure that they cannot co-occur in the same pipeline,
+%   as discussed in the next paragraphs
+% }
 %
-\footnotetext{
-  in practice,
-  there would also be some constraints to ensure that they cannot co-occur in the same pipeline,
-  as discussed in the next paragraphs
-}
-%
-Formally,
-we model terminality via
-\begin{inlinelist}
-  \item a set $\mathcal{T} \subset \mathcal{S}$,
-  containing the steps marked as terminal in the specification,
-  %
-  and
-  %
-  \item the default, implicit constraint for pipeline admissibility,
-  forcing them to contain at least one step in $\mathcal{T}$.
-\end{inlinelist}
 
 \subsubsection{Actual algorithms and hyper-parameters}
 \label{sec:specification-language-design:hyperparameters}
@@ -1364,21 +1358,20 @@ With this hierarchical structure,
 the specification language graphically and structurally reflects
 the association among steps, candidates, hyper-parameters, and domains.
 
-First-level keys (steps) may also be marked as \texttt{terminal} by setting the corresponding field to \texttt{true}
-(which would default to \texttt{false} if unspecified).\malasidenote{rimuovere terminal e rimpiazzare con mandatory}
+First-level keys (steps) may also be marked as \texttt{mandatory} by setting the corresponding field to \texttt{true}
+(which would default to \texttt{false} if unspecified)
 %
-This implicitly defines the set $\mathcal{T}$ of terminal steps.
+This implicitly defines the set $\mathcal{M}$ of mandatory steps.
 
 So,
 for instance,
 \cref{lst:spec-steps} is describing a pipeline where
-the \texttt{normalization} step may be instantiated using either \texttt{standard} scaling
+the \texttt{normalization} step \emph{may} be instantiated using either \texttt{standard} scaling
 or \texttt{min-max} scaling algorithms,
-while the \texttt{classification} step is terminal\malasidenote{anche qui} and admits multiple classification algorithms
-.
+while the \texttt{classification} step is \emph{mandatory} and admits multiple classification algorithms.
 %
 Hyper-parameters are expressed as lists of admissible values,
-defining a structured search space without committing to a specific optimisation strategy.\malasidenote{falso, come sopra}
+defining a structured search space without committing to a specific optimisation strategy.
 %
 % By design,
 % the specification does not prescribe that all steps must be present,
@@ -1601,10 +1594,9 @@ Each specification can be parsed into a structured internal representation,
 validated against structural, ordering, and constraint-based requirements, and ultimately executed.
 %
 Validation encompasses multiple aspects, including:
-\malasidenote{non abbiamo più initial e terminal}
 \begin{inlinelist}
   \item admissibility of pipeline steps and candidate values,
-  \item satisfaction of mandatory, initial, and terminal step constraints,
+  \item satisfaction of mandatory step constraints,
   \item connectivity and consistency of the induced pipeline graph, and
   \item satisfaction of all declarative constraints.
 \end{inlinelist}
@@ -1754,9 +1746,8 @@ Following the notation from \cref{sec:specification-language-design},
 we model such problem as
 ``sampling the set of pipelines $\mathbf{p} \in (\mathcal{S} \times \mathcal{C})^*$
 such that $\mathbf{p}$:
-\malasidenote{aggiustare con mandatory anche qui}
 \begin{inlinelist}
-  \item contains at least one terminal step from $\mathcal{T}$,
+  \item contains all mandatory steps from $\mathcal{M}$,
   and
   \item satisfies all partial ordering constraints in $<$
   as well as
@@ -1777,7 +1768,8 @@ Under this assumption, $\mathbf{p}$ is \emph{admissible} for some given dataset 
 if and only if the following conditions hold simultaneously:
 %
 \begin{itemize}
-  \item $\exists i \in \{1, \ldots, N\} : s_i \in \mathcal{T}$
+%   \item $\forall i \in \{1, \ldots, N\} : s_i \in \mathcal{S} \wedge c_i \in \mathcal{C}$
+  \item $\forall m \in \mathcal{M} : \exists i \in \{1, \ldots, N\} : s_i = m$ \malasidenote{aggiunta condizione per i mandatory steps}
   \item $\forall i, j \in \{1, \ldots, N\} : s_i < s_j \implies i < j$
   \item $(k_c, k_r, k_f) \in \mathcal{K} : k_c(\mathbf{D}, \mathbf{p}) \implies k_r(\mathbf{p}) \wedge \neg k_f(\mathbf{p})$
 \end{itemize}
@@ -1900,13 +1892,12 @@ Together,
 the constraints above guarantee that 
 each satisfying assignment determines a well-formed partial ordering of the selected steps.
 
-\subparagraph{Terminal steps}
-\malasidenote{rimuovere terminal e rimpiazzare con mandatory}
-The default admissibility condition requiring at least one terminal step to occur in every pipeline is encoded as:
-\begin{equation*}%\label{csp:constraint:terminality}
-  \sum_{s \in \mathcal{T}} i_s \geq 1
-\end{equation*}
-which is the finite-domain counterpart of the terminality condition discussed in \cref{sec:specification-language-design:pipeline}.
+\subparagraph{Mandatory steps}
+Mandatory steps are enforced by the simple constraint:
+%
+\begin{equation}
+    \forall s \in \mathcal{M}, i_s = 1
+\end{equation}
 
 \subparagraph{Step ordering}
 

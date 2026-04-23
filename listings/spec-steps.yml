@@ -9,7 +9,7 @@ pipeline:
             feature_range: [0, 1]
 
     classification:
-      terminal: true
+      mandatory: true
       candidates:
         knn:
           params:
