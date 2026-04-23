@@ -22,6 +22,14 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Install dependencies
+        run: |
+          gem install bibtex-ruby
+
+      - name: Generate bibliography
+        run: |
+          ruby bibtex_prettifier.rb
+
       - uses: DanySK/compile-and-publish-all-latex@2.2.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
