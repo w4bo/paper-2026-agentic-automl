@@ -1,0 +1,642 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:java="http://www.yworks.com/xml/yfiles-common/1.0/java" xmlns:sys="http://www.yworks.com/xml/yfiles-common/markup/primitives/2.0" xmlns:x="http://www.yworks.com/xml/yfiles-common/markup/2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:y="http://www.yworks.com/xml/graphml" xmlns:yed="http://www.yworks.com/xml/yed/3" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://www.yworks.com/xml/schema/graphml/1.1/ygraphml.xsd">
+  <!--Created by yEd 3.25.1-->
+  <key attr.name="Description" attr.type="string" for="graph" id="d0"/>
+  <key for="port" id="d1" yfiles.type="portgraphics"/>
+  <key for="port" id="d2" yfiles.type="portgeometry"/>
+  <key for="port" id="d3" yfiles.type="portuserdata"/>
+  <key attr.name="url" attr.type="string" for="node" id="d4"/>
+  <key attr.name="description" attr.type="string" for="node" id="d5"/>
+  <key for="node" id="d6" yfiles.type="nodegraphics"/>
+  <key for="graphml" id="d7" yfiles.type="resources"/>
+  <key attr.name="url" attr.type="string" for="edge" id="d8"/>
+  <key attr.name="description" attr.type="string" for="edge" id="d9"/>
+  <key for="edge" id="d10" yfiles.type="edgegraphics"/>
+  <graph edgedefault="directed" id="G">
+    <data key="d0"/>
+    <node id="n0" yfiles.foldertype="group">
+      <data key="d4" xml:space="preserve"/>
+      <data key="d5"/>
+      <data key="d6">
+        <y:ProxyAutoBoundsNode>
+          <y:Realizers active="0">
+            <y:GroupNode>
+              <y:Geometry height="119.5" width="785.0" x="-43.0" y="-154.375"/>
+              <y:Fill color="#F5F5F5" transparent="false"/>
+              <y:BorderStyle color="#000000" type="dashed" width="1.0"/>
+              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#EBEBEB" borderDistance="0.0" fontFamily="Dialog" fontSize="15" fontStyle="plain" hasLineColor="false" height="24.430143356323242" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="false" width="785.0" x="0.0" xml:space="preserve" y="0.0">1</y:NodeLabel>
+              <y:Shape type="roundrectangle"/>
+              <y:State closed="false" closedHeight="50.0" closedWidth="50.0" innerGraphDisplayEnabled="false"/>
+              <y:Insets bottom="15" bottomF="15.0" left="15" leftF="15.0" right="15" rightF="15.0" top="15" topF="15.0"/>
+              <y:BorderInsets bottom="0" bottomF="0.0" left="0" leftF="0.0" right="0" rightF="0.0" top="32" topF="32.0"/>
+            </y:GroupNode>
+            <y:GroupNode>
+              <y:Geometry height="50.0" width="50.0" x="216.5" y="31.0"/>
+              <y:Fill color="#F5F5F5" transparent="false"/>
+              <y:BorderStyle color="#000000" type="dashed" width="1.0"/>
+              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#EBEBEB" borderDistance="0.0" fontFamily="Dialog" fontSize="15" fontStyle="plain" hasLineColor="false" height="24.430143356323242" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="50.0" x="0.0" xml:space="preserve" y="0.0">1</y:NodeLabel>
+              <y:Shape type="roundrectangle"/>
+              <y:State closed="true" closedHeight="50.0" closedWidth="50.0" innerGraphDisplayEnabled="false"/>
+              <y:Insets bottom="15" bottomF="15.0" left="15" leftF="15.0" right="15" rightF="15.0" top="15" topF="15.0"/>
+              <y:BorderInsets bottom="0" bottomF="0.0" left="0" leftF="0.0" right="0" rightF="0.0" top="0" topF="0.0"/>
+            </y:GroupNode>
+          </y:Realizers>
+        </y:ProxyAutoBoundsNode>
+      </data>
+      <graph edgedefault="directed" id="n0:">
+        <node id="n0::n0">
+          <data key="d5"/>
+          <data key="d6">
+            <y:GenericNode configuration="com.yworks.flowchart.terminator">
+              <y:Geometry height="57.5" width="98.75" x="101.25" y="-107.375"/>
+              <y:Fill color="#E8EEF7" color2="#B7C9E3" transparent="false"/>
+              <y:BorderStyle color="#000000" type="line" width="1.0"/>
+              <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="12" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="36.688228607177734" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="56.47637939453125" x="21.136810302734375" xml:space="preserve" y="10.405885696411133">Generate
+Code<y:LabelModel><y:SmartNodeLabelModel distance="4.0"/></y:LabelModel><y:ModelParameter><y:SmartNodeLabelModelParameter labelRatioX="0.0" labelRatioY="0.0" nodeRatioX="0.0" nodeRatioY="0.0" offsetX="0.0" offsetY="0.0" upX="0.0" upY="-1.0"/></y:ModelParameter></y:NodeLabel>
+            </y:GenericNode>
+          </data>
+        </node>
+        <node id="n0::n1">
+          <data key="d5"/>
+          <data key="d6">
+            <y:GenericNode configuration="com.yworks.flowchart.start1">
+              <y:Geometry height="42.5" width="81.25" x="-28.0" y="-99.875"/>
+              <y:Fill color="#E8EEF7" color2="#B7C9E3" transparent="false"/>
+              <y:BorderStyle color="#000000" type="line" width="2.0"/>
+              <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="12" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="20.344114303588867" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="30.940185546875" x="25.1549072265625" xml:space="preserve" y="11.077942848205566">Start<y:LabelModel><y:SmartNodeLabelModel distance="4.0"/></y:LabelModel><y:ModelParameter><y:SmartNodeLabelModelParameter labelRatioX="0.0" labelRatioY="0.0" nodeRatioX="0.0" nodeRatioY="0.0" offsetX="0.0" offsetY="0.0" upX="0.0" upY="-1.0"/></y:ModelParameter></y:NodeLabel>
+            </y:GenericNode>
+          </data>
+        </node>
+        <node id="n0::n2">
+          <data key="d5"/>
+          <data key="d6">
+            <y:GenericNode configuration="com.yworks.flowchart.terminator">
+              <y:Geometry height="57.5" width="98.75" x="376.75" y="-107.375"/>
+              <y:Fill color="#E8EEF7" color2="#B7C9E3" transparent="false"/>
+              <y:BorderStyle color="#000000" type="line" width="1.0"/>
+              <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="12" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="20.344114303588867" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="48.064300537109375" x="25.342849731445312" xml:space="preserve" y="18.577942848205566">Execute<y:LabelModel><y:SmartNodeLabelModel distance="4.0"/></y:LabelModel><y:ModelParameter><y:SmartNodeLabelModelParameter labelRatioX="0.0" labelRatioY="0.0" nodeRatioX="0.0" nodeRatioY="0.0" offsetX="0.0" offsetY="0.0" upX="0.0" upY="-1.0"/></y:ModelParameter></y:NodeLabel>
+            </y:GenericNode>
+          </data>
+        </node>
+        <node id="n0::n3">
+          <data key="d5"/>
+          <data key="d6">
+            <y:GenericNode configuration="com.yworks.flowchart.terminator">
+              <y:Geometry height="57.5" width="98.75" x="514.5" y="-107.375"/>
+              <y:Fill color="#E8EEF7" color2="#B7C9E3" transparent="false"/>
+              <y:BorderStyle color="#000000" type="line" width="1.0"/>
+              <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="12" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="36.688228607177734" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="48.88032531738281" x="24.934837341308594" xml:space="preserve" y="10.405885696411133">Explain
+Pipeline<y:LabelModel><y:SmartNodeLabelModel distance="4.0"/></y:LabelModel><y:ModelParameter><y:SmartNodeLabelModelParameter labelRatioX="0.0" labelRatioY="0.0" nodeRatioX="0.0" nodeRatioY="0.0" offsetX="0.0" offsetY="0.0" upX="0.0" upY="-1.0"/></y:ModelParameter></y:NodeLabel>
+            </y:GenericNode>
+          </data>
+        </node>
+        <node id="n0::n4">
+          <data key="d5"/>
+          <data key="d6">
+            <y:GenericNode configuration="com.yworks.flowchart.start2">
+              <y:Geometry height="42.5" width="98.75" x="628.25" y="-99.875"/>
+              <y:Fill color="#E8EEF7" color2="#B7C9E3" transparent="false"/>
+              <y:BorderStyle color="#000000" type="line" width="2.0"/>
+              <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="12" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="20.344114303588867" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="25.4681396484375" x="36.64093017578125" xml:space="preserve" y="11.077942848205566">End<y:LabelModel><y:SmartNodeLabelModel distance="4.0"/></y:LabelModel><y:ModelParameter><y:SmartNodeLabelModelParameter labelRatioX="0.0" labelRatioY="0.0" nodeRatioX="0.0" nodeRatioY="0.0" offsetX="0.0" offsetY="0.0" upX="0.0" upY="-1.0"/></y:ModelParameter></y:NodeLabel>
+            </y:GenericNode>
+          </data>
+        </node>
+        <node id="n0::n5">
+          <data key="d5"/>
+          <data key="d6">
+            <y:GenericNode configuration="com.yworks.flowchart.terminator">
+              <y:Geometry height="57.5" width="98.75" x="239.0" y="-107.375"/>
+              <y:Fill color="#E8EEF7" color2="#B7C9E3" transparent="false"/>
+              <y:BorderStyle color="#000000" type="line" width="1.0"/>
+              <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="12" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="36.688228607177734" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="70.31246948242188" x="14.218765258789062" xml:space="preserve" y="10.405885696411133">Validate
+Compliance<y:LabelModel><y:SmartNodeLabelModel distance="4.0"/></y:LabelModel><y:ModelParameter><y:SmartNodeLabelModelParameter labelRatioX="0.0" labelRatioY="0.0" nodeRatioX="0.0" nodeRatioY="0.0" offsetX="0.0" offsetY="0.0" upX="0.0" upY="-1.0"/></y:ModelParameter></y:NodeLabel>
+            </y:GenericNode>
+          </data>
+        </node>
+      </graph>
+    </node>
+    <node id="n1">
+      <data key="d6">
+        <y:SVGNode>
+          <y:Geometry height="146.39999999999998" width="92.09638632202146" x="693.4048633774917" y="-246.27499999999998"/>
+          <y:Fill color="#CCCCFF" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="12" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="36.688228607177734" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="n" textColor="#000000" verticalTextPosition="bottom" visible="true" width="59.16438293457031" x="16.466001693725616" xml:space="preserve" y="-40.688228607177734">execution
+agent</y:NodeLabel>
+          <y:SVGNodeProperties usingVisualBounds="true"/>
+          <y:SVGModel svgBoundsPolicy="0">
+            <y:SVGContent refid="1"/>
+          </y:SVGModel>
+        </y:SVGNode>
+      </data>
+    </node>
+    <node id="n2">
+      <data key="d6">
+        <y:SVGNode>
+          <y:Geometry height="95.58123987124216" width="96.14837346008335" x="292.46533634089997" y="4.842599569557592"/>
+          <y:Fill color="#CCCCFF" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="12" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="20.344114303588867" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="s" textColor="#000000" verticalTextPosition="bottom" visible="true" width="98.29666137695312" x="-1.0741439584348882" xml:space="preserve" y="99.58123987124216">LLM-as-a-Service</y:NodeLabel>
+          <y:SVGNodeProperties usingVisualBounds="true"/>
+          <y:SVGModel svgBoundsPolicy="0">
+            <y:SVGContent refid="2"/>
+          </y:SVGModel>
+        </y:SVGNode>
+      </data>
+    </node>
+    <node id="n3">
+      <data key="d6">
+        <y:SVGNode>
+          <y:Geometry height="66.75310690154441" width="54.028295898437506" x="536.8608520507812" y="-239.82660689170277"/>
+          <y:Fill color="#CCCCFF" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="12" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="20.344114303588867" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="n" textColor="#000000" verticalTextPosition="bottom" visible="true" width="70.57644653320312" x="-8.274075317382767" xml:space="preserve" y="-24.344114303588896">explanation</y:NodeLabel>
+          <y:SVGNodeProperties usingVisualBounds="true"/>
+          <y:SVGModel svgBoundsPolicy="0">
+            <y:SVGContent refid="3"/>
+          </y:SVGModel>
+        </y:SVGNode>
+      </data>
+    </node>
+    <node id="n4">
+      <data key="d6">
+        <y:SVGNode>
+          <y:Geometry height="66.7149077427459" width="66.72205769818248" x="117.26397115090879" y="-242.6399411074929"/>
+          <y:Fill color="#CCCCFF" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="12" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="36.688228607177734" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="n" textColor="#000000" verticalTextPosition="bottom" visible="true" width="49.00032043457031" x="8.860868631806085" xml:space="preserve" y="-40.688228607177706">pipeline
+code</y:NodeLabel>
+          <y:SVGNodeProperties usingVisualBounds="true"/>
+          <y:SVGModel svgBoundsPolicy="0">
+            <y:SVGContent refid="4"/>
+          </y:SVGModel>
+        </y:SVGNode>
+      </data>
+    </node>
+    <node id="n5">
+      <data key="d6">
+        <y:SVGNode>
+          <y:Geometry height="61.050040152367075" width="61.00003940607843" x="395.62498029696076" y="-236.97507351711408"/>
+          <y:Fill color="#CCCCFF" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="12" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="20.344114303588867" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="39.72425842285156" x="10.637890491613462" xml:space="preserve" y="-24.344114303588867">model<y:LabelModel><y:SmartNodeLabelModel distance="4.0"/></y:LabelModel><y:ModelParameter><y:SmartNodeLabelModelParameter labelRatioX="0.0" labelRatioY="0.5" nodeRatioX="4.440892098500626E-16" nodeRatioY="-0.5" offsetX="0.0" offsetY="-4.0" upX="0.0" upY="-1.0"/></y:ModelParameter></y:NodeLabel>
+          <y:SVGNodeProperties usingVisualBounds="true"/>
+          <y:SVGModel svgBoundsPolicy="0">
+            <y:SVGContent refid="5"/>
+          </y:SVGModel>
+        </y:SVGNode>
+      </data>
+    </node>
+    <node id="n6">
+      <data key="d6">
+        <y:SVGNode>
+          <y:Geometry height="56.37539513656591" width="57.91531546853457" x="-16.332657734267286" y="-237.47018480440292"/>
+          <y:Fill color="#CCCCFF" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="12" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="36.688228607177734" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="n" textColor="#000000" verticalTextPosition="bottom" visible="true" width="64.26443481445312" x="-3.174559672959276" xml:space="preserve" y="-40.688228607177734">admissible
+pipeline</y:NodeLabel>
+          <y:SVGNodeProperties usingVisualBounds="true"/>
+          <y:SVGModel svgBoundsPolicy="0">
+            <y:SVGContent refid="6"/>
+          </y:SVGModel>
+        </y:SVGNode>
+      </data>
+    </node>
+    <edge id="n0::e0" source="n0::n1" target="n0::n0">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="40.625" sy="-0.0" tx="-49.375" ty="-0.0">
+            <y:Point x="77.25" y="-78.625"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="line" width="1.0"/>
+          <y:Arrows source="none" target="short"/>
+          <y:Arc height="0.0" ratio="-0.0" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="n0::e1" source="n0::n0" target="n0::n5">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="42.03125" sy="19.166666666666686" tx="-45.53125" ty="14.375">
+            <y:Point x="218.20875549316406" y="-57.04924011230469"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="line" width="1.0"/>
+          <y:Arrows source="none" target="short"/>
+          <y:Arc height="-4.8267741203308105" ratio="-0.3829578161239624" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="n0::e2" source="n0::n5" target="n0::n0">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="-45.53125" sy="-14.375" tx="44.4296875" ty="-16.150108337402344">
+            <y:Point x="219.320556640625" y="-103.88468933105469"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="line" width="1.0"/>
+          <y:Arrows source="none" target="short"/>
+          <y:Arc height="-10.004023551940918" ratio="-0.8367713093757629" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="n0::e3" source="n0::n5" target="n0::n2">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="49.375" sy="-0.0" tx="-49.37286376953125" ty="0.0">
+            <y:Point x="357.2510681152344" y="-78.625"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="line" width="1.0"/>
+          <y:Arrows source="none" target="short"/>
+          <y:Arc height="-2.0576732140398235E-7" ratio="-2.1103184977278033E-8" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="n0::e4" source="n0::n2" target="n0::n0">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="-37.19562583859147" sy="-23.508074814439027" tx="25.607819207967793" ty="-28.316840815211236">
+            <y:Point x="283.3593444824219" y="-138.95896911621094"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="line" width="1.0"/>
+          <y:Arrows source="none" target="short"/>
+          <y:Arc height="-34.4303092956543" ratio="-0.6473355889320374" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="n0::e5" source="n0::n2" target="n0::n3">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="49.375" sy="-0.0" tx="-49.375" ty="-0.0">
+            <y:Point x="495.0" y="-78.625"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="line" width="1.0"/>
+          <y:Arrows source="none" target="short"/>
+          <y:Arc height="0.0" ratio="0.0" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="n0::e6" source="n0::n3" target="n0::n4">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="49.375" sy="-0.0" tx="-21.21875" ty="0.0">
+            <y:Point x="634.828125" y="-78.625"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="line" width="1.0"/>
+          <y:Arrows source="none" target="short"/>
+          <y:Arc height="0.0" ratio="0.0" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="n0::e7" source="n0::n1" target="n0::n1">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0">
+            <y:Point x="12.625" y="-78.625"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+          <y:Arc height="0.0" ratio="1.0" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="e0" source="n2" target="n2">
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0">
+            <y:Point x="340.5395202636719" y="52.63322067260742"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+          <y:Arc height="0.0" ratio="1.0" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="e1" source="n0::n0" target="n2">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0">
+            <y:Point x="226.02711486816406" y="15.298004150390625"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="dashed" width="1.0"/>
+          <y:Arrows source="plain" target="plain"/>
+          <y:Arc height="-34.394012451171875" ratio="-0.595928966999054" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="e2" source="n0::n5" target="n2">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0">
+            <y:Point x="347.2718200683594" y="-26.037017822265625"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="dashed" width="1.0"/>
+          <y:Arrows source="plain" target="plain"/>
+          <y:Arc height="35.31098937988281" ratio="1.0" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="e3" source="n0::n3" target="n2">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0">
+            <y:Point x="474.36163330078125" y="24.699684143066406"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="dashed" width="1.0"/>
+          <y:Arrows source="plain" target="plain"/>
+          <y:Arc height="43.723812103271484" ratio="0.6751381158828735" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="e4" source="n6" target="n0::n1">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0">
+            <y:Point x="12.625" y="-143.9537353515625"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="dotted" width="2.0"/>
+          <y:Arrows source="none" target="short"/>
+          <y:Arc height="0.0" ratio="0.0" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="e5" source="n0::n0" target="n4">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0">
+            <y:Point x="150.625" y="-143.9537353515625"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="dotted" width="2.0"/>
+          <y:Arrows source="none" target="short"/>
+          <y:Arc height="0.0" ratio="-0.0" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="e6" source="n0::n2" target="n5">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0">
+            <y:Point x="426.125" y="-142.53753662109375"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="dotted" width="2.0"/>
+          <y:Arrows source="none" target="short"/>
+          <y:Arc height="0.0" ratio="0.0" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+    <edge id="e7" source="n0::n3" target="n3">
+      <data key="d9"/>
+      <data key="d10">
+        <y:ArcEdge>
+          <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0">
+            <y:Point x="563.875" y="-142.53753662109375"/>
+          </y:Path>
+          <y:LineStyle color="#000000" type="dotted" width="2.0"/>
+          <y:Arrows source="none" target="short"/>
+          <y:Arc height="6.373285032168496E-6" ratio="1.994377356595578E-7" type="fixedRatio"/>
+        </y:ArcEdge>
+      </data>
+    </edge>
+  </graph>
+  <data key="d7">
+    <y:Resources>
+      <y:Resource id="1" xml:space="preserve">&lt;?xml version="1.0" encoding="iso-8859-1"?&gt;
+&lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
+&lt;svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
+	 viewBox="0 0 512.01 512.01" xml:space="preserve"&gt;
+&lt;rect x="139.754" y="18.145" transform="matrix(-0.462 -0.8869 0.8869 -0.462 218.115 201.9963)" style="fill:#B5E45F;" width="61.143" height="33.392"/&gt;
+&lt;rect x="324.998" y="4.255" transform="matrix(-0.8869 -0.462 0.462 -0.8869 628.6475 223.5738)" style="fill:#7DBB4E;" width="33.392" height="61.143"/&gt;
+&lt;rect x="180.697" y="431.47" style="fill:#92E5EA;" width="33.391" height="66.326"/&gt;
+&lt;rect x="297.922" y="431.47" style="fill:#79BBBC;" width="33.391" height="66.326"/&gt;
+&lt;rect x="239.309" y="431.47" style="fill:#92E5EA;" width="33.391" height="80.54"/&gt;
+&lt;rect x="256.005" y="431.47" style="fill:#79BBBC;" width="16.696" height="80.54"/&gt;
+&lt;path style="fill:#D7D7D7;" d="M417.047,204.029H94.963v-16.696c0-88.793,72.243-161.031,161.042-161.031
+	S417.047,98.54,417.047,187.333V204.029z"/&gt;
+&lt;path style="fill:#B0B0B0;" d="M417.047,204.029H256.005c0,0,0-141.324,0-177.726c88.799,0,161.042,72.238,161.042,161.031V204.029z
+	"/&gt;
+&lt;circle style="fill:#8B8B8B;" cx="216.96" cy="128.277" r="23.689"/&gt;
+&lt;circle style="fill:#6F6F6F;" cx="295.051" cy="128.277" r="23.689"/&gt;
+&lt;rect x="94.959" y="187.335" style="fill:#B5E45F;" width="322.081" height="232.415"/&gt;
+&lt;rect x="256.005" y="187.335" style="fill:#7DBB4E;" width="161.046" height="232.415"/&gt;
+&lt;path style="fill:#F0C838;" d="M256.005,315.088c-25.814,0-46.815-21-46.815-46.812c0-25.811,21.001-46.812,46.815-46.812
+	s46.815,21,46.815,46.812S281.819,315.088,256.005,315.088z"/&gt;
+&lt;path style="fill:#E79C25;" d="M256.005,315.088v-93.625c25.814,0,46.815,21,46.815,46.812S281.819,315.088,256.005,315.088z"/&gt;
+&lt;rect x="180.697" y="344.442" style="fill:#ECECED;" width="150.628" height="75.309"/&gt;
+&lt;rect x="256.005" y="344.442" style="fill:#D7D7D7;" width="75.309" height="75.309"/&gt;
+&lt;path style="fill:#ECECED;" d="M256.005,254.855c-7.402,0-13.423,6.02-13.423,13.421s6.022,13.421,13.423,13.421
+	s13.423-6.02,13.423-13.421C269.428,260.876,263.407,254.855,256.005,254.855z"/&gt;
+&lt;path style="fill:#D7D7D7;" d="M256.005,254.855v26.842c7.402,0,13.423-6.02,13.423-13.421
+	C269.428,260.876,263.407,254.855,256.005,254.855z"/&gt;
+&lt;/svg&gt;</y:Resource>
+      <y:Resource id="2" xml:space="preserve">&lt;?xml version="1.0" encoding="iso-8859-1"?&gt;
+&lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
+&lt;svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
+	 viewBox="0 0 512 512" xml:space="preserve"&gt;
+&lt;g&gt;
+	&lt;path style="fill:#79BBBC;" d="M98.218,348.286H83.404c-6.552-15.653-22.026-26.68-40.028-26.68
+		C19.458,321.607,0,341.065,0,364.982s19.457,43.375,43.375,43.375c18.003,0,33.476-11.027,40.028-26.68h48.206v-50.087H98.218
+		V348.286z M43.375,374.966c-5.505,0-9.984-4.479-9.984-9.984s4.478-9.984,9.984-9.984s9.984,4.479,9.984,9.984
+		S48.88,374.966,43.375,374.966z"/&gt;
+	&lt;rect x="98.215" y="257.77" style="fill:#79BBBC;" width="33.391" height="40.426"/&gt;
+&lt;/g&gt;
+&lt;g&gt;
+	&lt;rect x="380.394" y="257.77" style="fill:#466F70;" width="33.391" height="40.426"/&gt;
+	&lt;path style="fill:#466F70;" d="M468.625,321.608c-18.003,0-33.476,11.027-40.028,26.68h-14.815v-16.696H380.39v50.087h48.206
+		c6.552,15.653,22.026,26.68,40.028,26.68c23.917,0,43.375-19.458,43.375-43.375S492.543,321.608,468.625,321.608z M468.625,374.966
+		c-5.505,0-9.984-4.479-9.984-9.984s4.478-9.984,9.984-9.984c5.506,0,9.984,4.479,9.984,9.984S474.131,374.966,468.625,374.966z"/&gt;
+&lt;/g&gt;
+&lt;g&gt;
+	&lt;rect x="192.278" y="343.363" style="fill:#79BBBC;" width="33.391" height="31.607"/&gt;
+	&lt;path style="fill:#79BBBC;" d="M225.667,427.086v-18.729h-33.391v18.729c-15.653,6.554-26.68,22.026-26.68,40.028
+		c0,23.917,19.457,43.375,43.375,43.375s43.375-19.458,43.375-43.375C252.347,449.112,241.32,433.64,225.667,427.086z
+		 M208.972,477.1c-5.505,0-9.984-4.479-9.984-9.984s4.478-9.984,9.984-9.984c5.506,0,9.984,4.479,9.984,9.984
+		C218.956,472.621,214.477,477.1,208.972,477.1z"/&gt;
+&lt;/g&gt;
+&lt;g&gt;
+	&lt;rect x="286.33" y="343.363" style="fill:#466F70;" width="33.391" height="31.607"/&gt;
+	&lt;path style="fill:#466F70;" d="M319.724,427.086v-18.729h-33.391v18.729c-15.653,6.554-26.68,22.026-26.68,40.028
+		c0,23.917,19.457,43.375,43.375,43.375c23.918,0,43.375-19.458,43.375-43.375C346.404,449.112,335.377,433.64,319.724,427.086z
+		 M303.028,477.1c-5.505,0-9.984-4.479-9.984-9.984s4.478-9.984,9.984-9.984s9.984,4.479,9.984,9.984
+		C313.012,472.621,308.533,477.1,303.028,477.1z"/&gt;
+&lt;/g&gt;
+&lt;path style="fill:#C8F9FA;" d="M383.291,267.673H128.712c-48.107,0-87.245-37.888-87.245-84.457
+	c0-31.285,17.607-59.537,45.551-74.212c4.66-16.696,14.456-31.777,28.179-43.153c16.164-13.401,36.803-20.781,58.113-20.781
+	c4.259,0,8.498,0.291,12.686,0.868c22.712-28.01,57.277-44.428,94.583-44.428c31.527,0,61.321,11.703,83.892,32.952
+	c18.99,17.875,31.11,40.818,34.976,65.742c17.19,3.103,33.012,11.144,45.607,23.364c16.43,15.941,25.478,37.124,25.478,59.648
+	C470.532,229.786,431.397,267.673,383.291,267.673z"/&gt;
+&lt;path style="fill:#92E5EA;" d="M445.055,123.568c-12.594-12.22-28.416-20.261-45.607-23.364
+	c-3.867-24.924-15.987-47.866-34.976-65.742C341.901,13.212,312.107,1.51,280.58,1.51c-8.367,0-16.592,0.833-24.58,2.43v263.733
+	h127.291c48.106,0,87.241-37.888,87.241-84.457C470.532,160.692,461.484,139.509,445.055,123.568z"/&gt;
+&lt;path style="fill:#EEBF70;" d="M342.486,244.802c6.115-6.477,9.87-15.204,9.87-24.814c0-18.792-14.335-34.225-32.664-35.987
+	c0.292-1.011,0.545-3.572,0.545-9.452c0-17.739-14.381-32.119-32.119-32.119s-32.119,14.381-32.119,32.119
+	c0-17.739-14.381-32.119-32.119-32.119s-32.119,14.381-32.119,32.119c0,5.88,0.255,8.441,0.545,9.452
+	c-18.33,1.762-32.664,17.195-32.664,35.987c0,9.61,3.755,18.337,9.87,24.814l-0.08-0.073c-6.072,6.469-9.79,15.172-9.79,24.744
+	c0,19.079,14.778,34.697,33.509,36.057l-0.002,0.01c-0.903,2.965-1.389,6.112-1.389,9.372c0,17.739,14.381,32.119,32.119,32.119
+	s32.119-14.381,32.119-32.119c0,17.739,14.381,32.119,32.119,32.119s32.119-14.381,32.119-32.119c0-3.26-0.486-6.407-1.389-9.372
+	l-0.002-0.01c18.731-1.361,33.509-16.978,33.509-36.057c0-9.572-3.719-18.275-9.79-24.744L342.486,244.802z"/&gt;
+&lt;path style="fill:#E79C25;" d="M342.486,244.802c6.115-6.477,9.87-15.204,9.87-24.814c0-19.081-14.778-34.711-33.513-36.069
+	c0,0,1.394,4.399,1.394-9.371c0-17.739-14.381-32.119-32.119-32.119s-32.119,14.381-32.119,32.119v140.364
+	c0,17.739,14.381,32.119,32.119,32.119c17.739,0,32.119-14.381,32.119-32.119c0-3.26-0.486-6.407-1.389-9.372l-0.002-0.01
+	c18.731-1.361,33.509-16.978,33.509-36.057c0-9.572-3.719-18.275-9.79-24.744L342.486,244.802z"/&gt;
+&lt;path style="fill:#F3D49D;" d="M369.052,219.988c0-21.634-13.254-40.546-32.236-48.652c-1.662-25.423-22.862-45.601-48.698-45.601
+	c-12.291,0-23.527,4.577-32.118,12.102c-8.592-7.525-19.827-12.102-32.118-12.102c-25.836,0-47.036,20.178-48.698,45.601
+	c-18.982,8.106-32.236,27.018-32.236,48.652c0,8.929,2.234,17.342,6.158,24.725c-4.013,7.555-6.158,16.019-6.158,24.76
+	c0,21.835,13.308,40.617,32.237,48.669c1.67,25.415,22.866,45.585,48.697,45.585c12.291,0,23.528-4.576,32.118-12.102
+	c8.592,7.525,19.827,12.102,32.118,12.102c25.83,0,47.026-20.169,48.697-45.585c18.93-8.052,32.237-26.834,32.237-48.669
+	c0-8.741-2.146-17.204-6.158-24.76C366.818,237.329,369.052,228.916,369.052,219.988z M223.882,330.335
+	c-6.527,0-12.107-4.082-14.355-9.822c9.716-2.618,18.6-7.979,25.469-15.564l-24.75-22.416c-3.741,4.132-8.869,6.407-14.436,6.407
+	c-10.736,0-19.469-8.734-19.469-19.469c0-0.117,0.014-0.233,0.017-0.349c6.026,2.394,12.585,3.725,19.453,3.725v-33.391
+	c-10.736,0-19.469-8.734-19.469-19.469c0-6.647,3.405-12.582,8.583-16.105c5.473,7.279,12.966,13.059,21.817,16.38l11.728-31.264
+	c-5.987-2.246-10.008-8.053-10.008-14.45c0-8.505,6.92-15.423,15.423-15.423c8.504,0,15.421,6.92,15.421,15.425v140.364
+	C239.304,323.416,232.386,330.335,223.882,330.335z M288.118,330.335c-8.505,0-15.422-6.919-15.422-15.422V174.549
+	c0-8.505,6.919-15.423,15.422-15.423s15.423,6.919,15.423,15.423c0,6.398-4.021,12.205-10.008,14.45l11.728,31.264
+	c8.851-3.32,16.344-9.1,21.817-16.38c5.178,3.523,8.583,9.458,8.583,16.105c0,10.735-8.734,19.469-19.469,19.469v33.391
+	c6.869,0,13.428-1.331,19.454-3.725c0.002,0.117,0.017,0.232,0.017,0.349c0,10.735-8.734,19.469-19.469,19.469
+	c-5.567,0-10.694-2.275-14.436-6.407l-24.75,22.416c6.869,7.583,15.753,12.946,25.469,15.564
+	C300.226,326.254,294.645,330.335,288.118,330.335z"/&gt;
+&lt;path style="fill:#EEBF70;" d="M369.052,219.988c0-21.634-13.254-40.546-32.236-48.652c-1.662-25.423-22.862-45.601-48.698-45.601
+	c-12.291,0-23.527,4.577-32.118,12.102c0,31.269,0,186.687,0,213.789c8.592,7.525,19.827,12.102,32.118,12.102
+	c25.83,0,47.026-20.169,48.697-45.585c18.93-8.052,32.237-26.834,32.237-48.669c0-8.741-2.146-17.204-6.158-24.76
+	C366.818,237.329,369.052,228.916,369.052,219.988z M288.118,330.335c-8.505,0-15.422-6.919-15.422-15.422V174.549
+	c0-8.505,6.919-15.423,15.422-15.423s15.423,6.919,15.423,15.423c0,6.398-4.021,12.205-10.008,14.45l11.728,31.264
+	c8.851-3.32,16.344-9.1,21.817-16.38c5.178,3.523,8.583,9.458,8.583,16.105c0,10.735-8.734,19.469-19.469,19.469v33.391
+	c6.869,0,13.428-1.331,19.454-3.725c0.002,0.117,0.017,0.232,0.017,0.349c0,10.735-8.734,19.469-19.469,19.469
+	c-5.567,0-10.694-2.275-14.436-6.407l-24.75,22.416c6.869,7.583,15.753,12.946,25.469,15.564
+	C300.226,326.254,294.645,330.335,288.118,330.335z"/&gt;
+&lt;/svg&gt;</y:Resource>
+      <y:Resource id="3" xml:space="preserve">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
+&lt;svg width="800px" height="800px" viewBox="0 0 1024 1024" class="icon"  version="1.1" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path d="M129.6 992h608v-163.2h156.8V32H129.6z" fill="#E8E8E8" /&gt;&lt;path d="M881.6 859.2h-112v112l0.016-0.016z" fill="#E8E8E8" /&gt;&lt;path d="M97.6 0v1024h665.6l163.2-163.2V0H97.6z m672 971.2v-112h112l-112 112z m124.8-142.4h-156.8V992h-608V32h764.8v796.8z" fill="" /&gt;&lt;path d="M243.2 152h536v32h-536zM243.2 264h536v32h-536zM243.2 376h536v32h-536zM243.2 488h536v32h-536zM243.2 600h536v32h-536zM243.2 712h536v32h-536z" fill="" /&gt;&lt;/svg&gt;</y:Resource>
+      <y:Resource id="4" xml:space="preserve">&lt;?xml version="1.0" encoding="UTF-8" standalone="no"?&gt;
+&lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
+
+&lt;svg
+   width="800px"
+   height="800px"
+   viewBox="0 0 32 32"
+   version="1.1"
+   id="svg4"
+   sodipodi:docname="script-svgrepo-com.svg"
+   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"&gt;
+  &lt;defs
+     id="defs4" /&gt;
+  &lt;sodipodi:namedview
+     id="namedview4"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.725"
+     inkscape:cx="-177.93103"
+     inkscape:cy="583.44828"
+     inkscape:window-width="2560"
+     inkscape:window-height="1368"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg4" /&gt;
+  &lt;title
+     id="title1"&gt;file_type_script&lt;/title&gt;
+  &lt;path
+     d="M10.016,2H25.539a4.188,4.188,0,0,1,2.55,1.09,6.307,6.307,0,0,1,1.818,3.776c.04.282.063.567.093.851v.491a.927.927,0,0,1-.409.655,1.6,1.6,0,0,1-.9.138C27.96,9,27.232,9,26.5,9q-.011,8.092,0,16.184a4.766,4.766,0,0,1-.709,2.517,4.838,4.838,0,0,1-2.512,2.027,5.812,5.812,0,0,1-1.3.269H7.227a5.38,5.38,0,0,1-2.954-1.069,5.975,5.975,0,0,1-2.131-3.6c-.072-.345-.1-.7-.142-1.046v-.547a.971.971,0,0,1,.405-.6A1.48,1.48,0,0,1,3.258,23Q4.378,23,5.5,23q0-8.093,0-16.186A4.785,4.785,0,0,1,6.992,3.328,4.865,4.865,0,0,1,10.016,2"
+     style="fill:#333"
+     id="path1" /&gt;
+  &lt;path
+     d="M7.456,5.7a6.093,6.093,0,0,0-.206,2.2q0,7.545,0,15.09c3.246.008,6.491,0,9.736,0a.866.866,0,0,1,.783.577,3.989,3.989,0,0,1,.068.762,4.555,4.555,0,0,0,1.384,3.038,3.549,3.549,0,0,0,2.408.87,3.059,3.059,0,0,0,3.117-3.061q0-9,0-17.992a2.6,2.6,0,0,1,.039-.622,6.1,6.1,0,0,1,.759-1.86,2.949,2.949,0,0,1,.9-.959q-8.068-.01-16.135,0A3.076,3.076,0,0,0,7.456,5.7Z"
+     style="fill:#ffffff"
+     id="path2" /&gt;
+  &lt;path
+     d="M12.678,11.092a.93.93,0,0,1,.81-.343.874.874,0,0,1,.764,1.039c-.06.342-.357.553-.583.788-.85.854-1.724,1.686-2.565,2.549.872.888,1.769,1.751,2.648,2.632a1.4,1.4,0,0,1,.5.706.877.877,0,0,1-.622,1.014.865.865,0,0,1-.838-.211c-1.18-1.154-2.342-2.326-3.52-3.482a.887.887,0,0,1-.051-1.26Q10.946,12.8,12.678,11.092Z"
+     style="fill:#333"
+     id="path3" /&gt;
+  &lt;path
+     d="M17.749,11.568a.877.877,0,0,1,.766-.813.9.9,0,0,1,.729.25q1.729,1.715,3.46,3.431a.9.9,0,0,1,.014,1.391q-1.677,1.659-3.349,3.322a1.023,1.023,0,0,1-.634.37.874.874,0,0,1-.959-.639.885.885,0,0,1,.242-.861c.965-.963,1.941-1.912,2.9-2.883-.948-.951-1.907-1.89-2.861-2.834A.916.916,0,0,1,17.749,11.568Z"
+     style="fill:#333"
+     id="path4" /&gt;
+&lt;/svg&gt;
+</y:Resource>
+      <y:Resource id="5" xml:space="preserve">&lt;?xml version="1.0" encoding="UTF-8" standalone="no"?&gt;
+&lt;!-- Created with Inkscape (http://www.inkscape.org/) --&gt;
+
+&lt;svg
+   width="126.66003mm"
+   height="126.76385mm"
+   viewBox="0 0 126.66003 126.76385"
+   version="1.1"
+   id="svg1"
+   xml:space="preserve"
+   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
+   sodipodi:docname="nn.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"&gt;&lt;sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="1.0324986"
+     inkscape:cx="202.42158"
+     inkscape:cy="75.060635"
+     inkscape:window-width="2560"
+     inkscape:window-height="1368"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" /&gt;&lt;defs
+     id="defs1" /&gt;&lt;g
+     inkscape:label="Livello 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-51.551356,-128.64249)"&gt;&lt;g
+       id="g1"
+       transform="translate(-0.51251079,36.900777)"&gt;&lt;path
+         style="fill:#6fd0dd"
+         d="m 113.69165,214.15079 c -9.38878,-1.42027 -14.023195,-12.36192 -8.44529,-19.93897 6.84464,-9.29779 21.27976,-5.34736 22.73094,6.22072 0.96188,7.66766 -6.55654,14.88746 -14.28565,13.71825 z"
+         id="path6" /&gt;&lt;path
+         style="fill:#f4d93e"
+         d="m 66.333925,192.84321 c -9.728364,-1.85515 -13.432697,-14.21732 -6.375058,-21.27496 7.294022,-7.29402 19.659288,-3.24981 21.349117,6.98249 1.405953,8.51337 -6.368122,15.93359 -14.974059,14.29247 z m 93.133325,-25.39999 c -9.72836,-1.85516 -13.43269,-14.21733 -6.37505,-21.27497 6.10256,-6.10256 16.52893,-4.37699 20.20823,3.34447 4.50094,9.4458 -3.55677,19.89016 -13.83318,17.9305 z"
+         id="path5" /&gt;&lt;path
+         style="fill:#6397eb"
+         d="m 66.333925,137.80988 c -6.402183,-1.22086 -11.016684,-7.8477 -9.952354,-14.29247 1.689829,-10.2323 14.055095,-14.27651 21.349117,-6.98249 8.777199,8.7772 0.832975,23.60712 -11.396763,21.27496 z"
+         id="path4" /&gt;&lt;path
+         style="fill:#815ef2"
+         d="m 112.90059,120.87655 c -6.42814,-1.22582 -11.12919,-8.04377 -9.95279,-14.43456 1.87149,-10.166826 14.10387,-14.086084 21.34955,-6.840403 8.7772,8.777203 0.83298,23.607123 -11.39676,21.274963 z"
+         id="path3" /&gt;&lt;path
+         style="fill:#d85159"
+         d="m 112.59307,161.0285 c -9.68213,-2.34853 -13.071746,-14.20105 -6.06504,-21.20775 7.31716,-7.31717 19.60221,-3.29819 21.36642,6.98988 1.46588,8.54836 -6.84359,16.26943 -15.30138,14.21787 z"
+         id="path2" /&gt;&lt;path
+         style="fill:#191919"
+         d="m 113.16248,218.30288 c -9.43768,-1.51724 -16.159476,-10.6991 -14.344627,-19.59451 l 0.189347,-0.92808 -8.003607,-3.98058 -8.003608,-3.98059 -2.248958,2.27825 c -10.625307,10.76368 -28.652038,3.43823 -28.652038,-11.64321 0,-11.81824 12.304051,-20.15415 23.009079,-15.5885 l 1.103915,0.47082 3.606024,-5.5764 c 2.320168,-3.58794 3.54854,-5.7262 3.444818,-5.99649 -0.08866,-0.23106 -1.834868,-3.23607 -3.880455,-6.6778 l -3.71925,-6.2577 -1.418271,0.49848 C 60.125956,146.28896 47.054248,131.00033 53.9721,117.61562 c 5.779771,-11.18274 22.283737,-11.96651 28.927989,-1.37378 0.473936,0.75558 0.892935,1.41767 0.931108,1.47131 0.03817,0.0537 3.466075,-1.13698 7.617559,-2.64583 l 7.548152,-2.74337 -0.184201,-0.92604 c -1.965806,-9.88277 6.287393,-19.656202 16.598733,-19.656202 13.39323,0 21.43263,15.114892 13.91991,26.170852 l -0.69365,1.02081 11.43425,11.43652 11.43425,11.43652 0.80418,-0.54051 c 11.32909,-7.61452 26.41351,0.25978 26.41351,13.78826 0,13.26297 -15.4233,21.55861 -26.0343,14.00291 -0.68339,-0.48662 -0.86294,-0.52002 -1.14234,-0.21253 -0.76557,0.84254 -18.39945,19.32036 -20.21541,21.18289 l -1.98182,2.03264 0.94567,1.80382 c 6.2244,11.87269 -4.05888,26.54088 -17.13321,24.43899 z m 5.547,-4.38764 c 8.59361,-2.23835 12.24667,-12.78323 6.89488,-19.90268 -7.04536,-9.37241 -22.14042,-4.94667 -22.82782,6.69292 -0.52306,8.85686 7.40603,15.43074 15.93294,13.20976 z m -17.60822,-21.0895 c 0.35133,-0.61495 1.21398,-1.72628 1.917,-2.46962 l 1.27822,-1.35153 -9.109302,-15.32157 c -5.010119,-8.42686 -9.228868,-15.32157 -9.374999,-15.32157 -0.14613,0 -1.59561,2.05472 -3.221066,4.56605 l -2.955374,4.56605 1.552803,1.65995 c 3.775208,4.03571 5.405614,10.37483 3.951585,15.36399 -0.248417,0.85239 -0.414855,1.5833 -0.369863,1.62425 0.139631,0.12709 15.419766,7.77685 15.559926,7.78984 0.0728,0.007 0.41974,-0.49089 0.77107,-1.10584 z m -28.953266,-0.0785 c 9.370238,-2.44064 12.561564,-14.39476 5.680017,-21.2763 -7.740183,-7.74019 -20.955645,-2.73267 -21.613058,8.18948 -0.526242,8.74289 7.451931,15.29587 15.933041,13.08682 z m 65.707166,-15.40192 11.08937,-11.57552 -0.72366,-1.05834 c -1.73608,-2.53896 -2.49395,-4.56108 -2.91665,-7.78212 -0.14156,-1.07871 -0.30002,-2.00393 -0.35213,-2.05605 -0.11626,-0.11626 -13.20817,-1.95773 -13.27905,-1.86779 -0.0279,0.0354 -0.24665,0.66456 -0.48617,1.39822 -1.61428,4.94453 -6.48838,9.30048 -11.87282,10.61067 l -1.78594,0.43457 v 9.70946 9.70946 l 1.52135,0.33526 c 1.86314,0.41057 4.85969,1.77946 6.28386,2.8706 0.58208,0.44597 1.14251,0.81901 1.2454,0.82898 0.10288,0.01 5.17728,-5.19087 11.27644,-11.5574 z m -28.57189,8.65716 c 0.77685,-0.29527 1.99724,-0.66226 2.71198,-0.81554 l 1.29953,-0.2787 v -9.7489 -9.7489 l -1.52136,-0.30524 c -8.86389,-1.77839 -15.144176,-11.93232 -12.657373,-20.46436 0.248442,-0.85239 0.414901,-1.58221 0.369908,-1.62182 -0.148209,-0.13049 -2.839813,-1.4586 -2.956057,-1.4586 -0.33817,0 -8.136737,12.50274 -8.007933,12.83839 0.296175,0.77183 19.016285,32.14077 19.180635,32.14064 0.0925,-7e-5 0.80382,-0.24171 1.58067,-0.53697 z m 55.99288,-18.65389 c 7.94963,-2.07062 11.86226,-11.43731 7.76727,-18.59459 -5.60018,-9.7881 -20.528,-7.86962 -23.35973,3.00213 -2.46378,9.45908 6.13338,18.05624 15.59246,15.59246 z m -45.58696,-6.66842 c 8.05569,-2.92005 10.98871,-12.77981 5.83378,-19.6111 -7.07281,-9.37286 -22.00937,-4.85429 -22.74895,6.88196 -0.56747,9.00493 8.45609,15.79541 16.91517,12.72914 z m 26.14933,-10.27355 c 0,-0.49459 1.58715,-3.88321 2.35133,-5.02017 l 0.5405,-0.80418 -11.43652,-11.43426 -11.43652,-11.43425 -1.0208,0.69366 c -4.50432,3.06076 -10.84349,3.73491 -15.6887,1.66844 l -1.10425,-0.47096 -4.29905,6.66266 c -2.36448,3.66446 -4.466322,6.92361 -4.670768,7.24256 -0.352709,0.55025 -0.308189,0.61219 0.870464,1.2112 l 1.242184,0.6313 2.28388,-2.28523 c 10.33918,-10.34526 27.03658,-4.31395 28.73657,10.38001 0.0968,0.83675 0.25674,1.52674 0.35541,1.53331 0.0987,0.007 2.91784,0.40968 6.26482,0.89579 7.3433,1.06654 7.01145,1.04145 7.01145,0.53012 z m -56.488535,-5.3272 c 1.74625,-2.71152 3.207762,-5.05903 3.247806,-5.2167 0.04004,-0.15767 -2.103082,-1.37081 -4.7625,-2.69587 l -4.835306,-2.40919 -1.902622,2.03402 -1.902621,2.03401 3.3179,5.6007 c 3.955651,6.67724 3.015503,6.58744 6.837343,0.65303 z M 72.147994,137.7139 c 9.370238,-2.44064 12.561564,-14.39476 5.680017,-21.2763 -5.918454,-5.91846 -15.895108,-4.57641 -20.057141,2.69807 -5.550142,9.70064 3.510345,21.40866 14.377124,18.57823 z m 27.913916,-9.19234 4.56668,-7.08572 -1.43288,-1.51323 c -0.78809,-0.83228 -1.71637,-1.98949 -2.06285,-2.57157 -0.34649,-0.58209 -0.6622,-1.10131 -0.70159,-1.15384 -0.0394,-0.0525 -3.468938,1.13809 -7.62123,2.64583 l -7.54962,2.74134 0.183032,0.92604 c 0.317191,1.60481 0.146279,5.42328 -0.313538,7.005 -0.2428,0.8352 -0.404642,1.55192 -0.35965,1.5927 0.785545,0.7121 10.197904,5.04968 10.430472,4.80677 0.161975,-0.16917 2.349504,-3.49617 4.861174,-7.39332 z m 18.65275,-7.74099 c 9.37024,-2.44064 12.56156,-14.39476 5.68002,-21.276307 -6.88155,-6.881546 -18.83567,-3.690221 -21.27631,5.680017 -2.46586,9.46709 6.1292,18.06215 15.59629,15.59629 z"
+         id="path1" /&gt;&lt;/g&gt;&lt;/g&gt;&lt;/svg&gt;
+</y:Resource>
+      <y:Resource id="6" xml:space="preserve">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
+&lt;svg width="800px" height="800px" viewBox="0 0 1024 1024" class="icon"  version="1.1" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path d="M149.333333 661.333333h213.333334v213.333334H149.333333zM753.066667 411.733333l-119.466667-119.466666c-8.533333-8.533333-8.533333-21.333333 0-29.866667l119.466667-119.466667c8.533333-8.533333 21.333333-8.533333 29.866666 0l119.466667 119.466667c8.533333 8.533333 8.533333 21.333333 0 29.866667l-119.466667 119.466666c-8.533333 8.533333-21.333333 8.533333-29.866666 0z" fill="#00BCD4" /&gt;&lt;path d="M256 277.333333m-128 0a128 128 0 1 0 256 0 128 128 0 1 0-256 0Z" fill="#3F51B5" /&gt;&lt;path d="M768 768m-128 0a128 128 0 1 0 256 0 128 128 0 1 0-256 0Z" fill="#448AFF" /&gt;&lt;path d="M234.666667 512h42.666666v106.666667h-42.666666z" fill="#90A4AE" /&gt;&lt;path d="M256 448l-64 85.333333h128z" fill="#90A4AE" /&gt;&lt;path d="M426.666667 256h106.666666v42.666667h-106.666666z" fill="#90A4AE" /&gt;&lt;path d="M597.333333 277.333333l-85.333333-64v128z" fill="#90A4AE" /&gt;&lt;path d="M746.666667 448h42.666666v106.666667h-42.666666z" fill="#90A4AE" /&gt;&lt;path d="M768 618.666667l64-85.333334h-128z" fill="#90A4AE" /&gt;&lt;/svg&gt;</y:Resource>
+    </y:Resources>
+  </data>
+</graphml>

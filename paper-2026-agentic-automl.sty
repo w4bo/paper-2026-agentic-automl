@@ -15,6 +15,7 @@
 \RequirePackage{color}
 \RequirePackage{myacronyms}
 \RequirePackage{mytodonotes}
+\RequirePackage{booktabs}
 \RequirePackage{cleveref} % import this as the last one!
 \RequirePackage{./code-listings}
 
@@ -26,7 +27,7 @@
 \journal{Future Generation Computer Systems}
 
 % Custom environments
-\newenvironment{inlinelist}{\begin{enumerate*}[label=\roman*.]}{\end{enumerate*}}
+\newenvironment{inlinelist}{\begin{enumerate*}[label=\emph{(\roman*)}]}{\end{enumerate*}}
 
 %%%%%%% FIX CLEVEREF/ACRONYM https://tex.stackexchange.com/questions/735500/problem-with-amsmath-cleveref-acronym
 \makeatletter

@@ -1053,7 +1053,8 @@ a binary relation $<\ \subset\ \rightarrow\ \subseteq \mathcal{S} \times \mathca
 with strictly fewer pairs than $\rightarrow$.
 
 Finally,
-some steps in the pipeline specification language may be marked as \emph{terminal},\malasidenote{attualmente ho tolto \emph{terminal} e \emph{initial}, si gestiscono con ordering}
+some steps in the pipeline specification language may be marked as \emph{terminal},\malasidenote{ \emph{terminal} e \emph{initial} non ci sono più, si gestiscono con ordering}
+\malasidenote{va introdotto invece il \emph{mandatory} step}
 meaning that at least one of them must be present in each admissible pipeline.
 %
 For instance,
@@ -1112,10 +1113,10 @@ the system will decide not only the ordering of the steps but also which candida
 Finally,
 our specification language allows for the expression of
 the hyper-parameters associated with each candidate,
-as well as their admissible domains.
+as well as their admissible values.
 %
 Most notably,
-hyper-parameters are expressed as domains (a.k.a. ranges) rather than fixed values.\malasidenote{questo è falsissimo a dire il vero (attualmente)}
+hyper-parameters are expressed as domains (a.k.a. ranges)\malasidenote{è dominio ma non ranges, credo basti togliere la parentesi} rather than fixed values.
 %
 This design choice decouples the definition of the search space from the optimisation strategy adopted during execution.
 %
@@ -1124,8 +1125,8 @@ the specification language remains agnostic with respect to the actual optimisat
 while still providing precise control over admissible configurations.
 
 Formally speaking,
-we model hyper-parameters specifications as name--domain pairs of the form $p: r$,
-where $p \in \mathcal{P}$ is a symbolic name for the parameter,
+we model hyper-parameters specifications as name--domain pairs of the form $h: r$,
+where $h \in \mathcal{H}$ is a symbolic name for the parameter,
 and $r \in \mathcal{R}$ is \emph{finite} set of admissible values for that parameter.
 %
 For instance,
@@ -1133,8 +1134,8 @@ for the \texttt{knn} candidate,
 the parameter \texttt{k} could be associated with the domain \texttt{\{3, \ldots, 20\}}.\malasidenote{e di conseguenza anche questo}
 %
 We then model the association between candidates and their parameters through a relation of the form
-$\dashv\ \subseteq \mathcal{C} \times (\mathcal{P} \times \mathcal{R})$,
-such that $c \dashv p: r$ is read as ``candidate $c$ has parameter $p$ with admissible values in $r$''.
+$\dashv\ \subseteq \mathcal{C} \times (\mathcal{H} \times \mathcal{R})$,
+such that $c \dashv h: r$ is read as ``candidate $c$ has parameter $h$ with admissible values in $r$''.
 
 Wrapping up,
 specifications should hence define the search space of admissible pipelines in terms of
@@ -1357,14 +1358,14 @@ i.e., items from the set $\mathcal{C}$ of admissible candidates.
 Finally,
 each candidate item has an associated \texttt{params} field,
 which contains third-level keys corresponding to that candidate's hyper-parameters' name--domain pairs,
-i.e., items from the set $\mathcal{P} \times \mathcal{R}$ of admissible parameters and their domains.
+i.e., items from the set $\mathcal{H} \times \mathcal{R}$ of admissible parameters and their domains.
 %
 With this hierarchical structure,
 the specification language graphically and structurally reflects
 the association among steps, candidates, hyper-parameters, and domains.
 
 First-level keys (steps) may also be marked as \texttt{terminal} by setting the corresponding field to \texttt{true}
-(which would default to \texttt{false} if unspecified).\malasidenote{da rimuovere se togliamo terminal}
+(which would default to \texttt{false} if unspecified).\malasidenote{rimuovere terminal e rimpiazzare con mandatory}
 %
 This implicitly defines the set $\mathcal{T}$ of terminal steps.
 
@@ -1373,7 +1374,7 @@ for instance,
 \cref{lst:spec-steps} is describing a pipeline where
 the \texttt{normalization} step may be instantiated using either \texttt{standard} scaling
 or \texttt{min-max} scaling algorithms,
-while the \texttt{classification} step is terminal and admits multiple classification algorithms
+while the \texttt{classification} step is terminal\malasidenote{anche qui} and admits multiple classification algorithms
 .
 %
 Hyper-parameters are expressed as lists of admissible values,
@@ -1513,6 +1514,7 @@ In particular, the language currently supports the selection of features matchin
   %
   \item[data distribution,] expressed as \texttt{\{data\_distribution: $d$\}}, where $d$ is an arbitrary string describing the distribution of feature values (e.g. \texttt{evenly distributed}, \texttt{highly imbalanced}, etc.).
 \end{description}
+\malasidenote{ho preso l'iniziativa di aggiornare questa parte sui constraints senza chiedere (siccome l'ho modificata anche nel codice)}
 
 These conditions are evaluated at execution time via language model, against the actual dataset,
 hence enabling the specification to constraint the generation of the pipelines based on the properties of the data at hand.
@@ -1540,11 +1542,24 @@ the constraints in \cref{lst:spec-constraints} state that
   would make the \texttt{normalization} step mandatory,
   while inhibiting the \texttt{discretization} step;
   %
-  \item the presence of a feature in the dataset at hand,
-  named similarly to either ``class'' or ``target''
-  and containing categorical values
-  would make \texttt{classification} step mandatory.
+  \item the presence of a feature in the dataset at hand
+  \begin{inlinelist}
+    \item named similarly to either ``class'' or ``target'',
+    \item being actually the target feature, and
+    \item containing categorical or integer values
+  \end{inlinelist}
+  would make \texttt{classification} step mandatory;
+  %
+  \item the presence of a feature in the dataset at hand
+  \begin{inlinelist}
+    \item named similarly to either ``class'' or ``target'',
+    \item being actually the target feature
+    \item containing float or integer values, and
+    \item having a high cardinality
+  \end{inlinelist}
+  would make \texttt{regression} step mandatory.
 \end{enumerate}
+\malasidenote{modificati gli ultimi due item perchè ho aggiornato il listing}
 
 \subsubsection{Budgets}
 \label{sec:specification-language-syntax:budgets}
@@ -1568,7 +1583,7 @@ we currently supports budget limitations related to:
   \item[the maximum amount of pipelines] to be explored in process,
   \item[the number of workers] to be used for parallel pipelines execution,
   \item[the maximum number of code generation attempts] to be made by the underlying \ac{LLM} for each pipeline,
-  \item[the total time] consumed by the whole, end-to-end \ac{AutoML} process since the outset,
+  \item[the total time] consumed by the whole, end-to-end \ac{AutoML} process since the outset.
 %   \item[the total amount of tokens] being consumed or generated in the process.
 \end{description}
 Meeting any of these budget limitations in the execution phase implies the termination of the phase itself,
@@ -1586,15 +1601,18 @@ Each specification can be parsed into a structured internal representation,
 validated against structural, ordering, and constraint-based requirements, and ultimately executed.
 %
 Validation encompasses multiple aspects, including:
+\malasidenote{non abbiamo più initial e terminal}
 \begin{inlinelist}
   \item admissibility of pipeline steps and candidate values,
   \item satisfaction of mandatory, initial, and terminal step constraints,
   \item connectivity and consistency of the induced pipeline graph, and
   \item satisfaction of all declarative constraints.
 \end{inlinelist}
+\malasidenote{le lettere degli items della lista non vanno in corsivo?}
 %
 When violations occur,
 the system can provide structured feedback explaining which assumptions or best practices have been breached.
+\malasidenote{actually non è cosi}
 
 This tight coupling between a human-readable syntax and an executable semantics is a key enabler of the proposed agentic architecture.
 %
@@ -1634,11 +1652,14 @@ where pipeline behaviour is not only optimised, but also understandable, control
 
 \begin{figure}
   \centering
-  \includegraphics[width=\textwidth]{figures/software-modules-io.pdf}
+  \includegraphics[width=\textwidth]{figures/agents-io.png}
   \caption{
     Layered view of the proposed agentic architecture for specification-driven \ac{AutoML}.
-    Yellow boxes represent software modules, while the inputs and outputs of each module are represented by icons.
-    Arrows represent information flow.
+    Androids represent agents 
+    (different colours denote different types of agents), 
+    while the inputs and outputs of each module are represented by icons.
+    Arrows represent data flow,
+    while dashed arrows represent interaction of agents with LLMs.
   }
   \label{fig:layered-architecture}
 \end{figure}
@@ -1666,38 +1687,54 @@ each one leading to different trained models with different performance and prop
 As part of the process,
 the system may
 \begin{inlinelist}
-  \item exploit agents -- in turns backed by \acp{LLM} -- for the sake of code generation,
+  \item exploit agents 
+  -- in turns backed by \acp{LLM} -- 
+  for the sake of pipeline planning and code generation,
   and, most importantly,
-  \item collect executions traces and explanations about the decisions being taken along the way,
-  which are logged and made available to the end user via an ad-hoc \ac{UI};
-  for the sake of addressing problem \ref{prob:explanation}.
+  \item collect logs about the decisions being taken along the way,
+  as well as 
+  \item human-intelligible explanations about the pipelines being generated;
 \end{inlinelist}
+which are logged and made available to the end user via an ad-hoc logging-backend;
+for the sake of addressing problem \ref{prob:explanation}.
 
 To make this possible,
-the architecture accounts for four interrelated software modules,
+the architecture accounts for four interrelated software modules
+-- three of which are agents --,
 each one responsible for a specific aspect of the overall process:
 %
 \begin{description}
   % https://github.com/Mala1180/automl-llm/blob/main/automlllm/planning/solver/__init__.py
-  \item[the pipeline planner] is the module responsible for parsing the specification file,
+  \item[the pipeline planner] is the agent responsible for parsing the specification file,
   and producing execution plans for admissible pipelines,
-  possibly exploiting \ac{LLM}-based agents under the hood to interpret the constraint conditions in the specification
+  possibly interacting with \acp{LLM} under the hood
+  to interpret the constraint conditions in the specification
   against the dataset at hand;
   %
-  \item[the code generator] is the module responsible for generating executable code
+  \item[the pipeline executor] is the agent responsible for 
+  generating and running executable code
   for any given admissible pipeline's execution plan,
-  possibly exploiting \ac{LLM}-based agents under the hood for the sake of code generation;
+  possibly interacting with \acp{LLM} under the hood 
+  for the sake of code generation and explanation;
   %
-  \item[the executor] is the module responsible for executing the generated code,
-  essentially implementing a \ac{HPO} process by deciding which pipelines to execute,
-  under which hyper-parameter configurations, and for how long;
+  \item[the logging backend] is a passive software module 
+  responsible for collecting execution traces
+  (including intermediate models, their hyper-parameters, performance metrics, etc.),
+  pipelines scripts and explanations
+  as produced by the other agents along the way;
   %
-  \item[the logging backend] is the module responsible for collecting execution traces
-  (there including intermediate models, their hyper-parameters, performance metrics, etc.)
-  and explanations
-  (there including relevant insights gathered by inspecting the dataset or by training models)
-  as produced by the other module along the way.
+  \item[the evaluator] is the agent in charge of assessing the performance of 
+  the many models produced by the executor
+  -- and stored on the logging backend --
+  on the test set,
+  hence selecting the best model, pipeline, and explanation.
 \end{description}
+%
+Most notably,
+while the pipeline planner and the evaluator are singletons,
+the pipeline executor is designed to be instantiated multiple times in parallel,
+so to execute multiple pipelines are explored in parallel%
+---essentially implementing a \ac{HPO} process. %for the problem at hand.
 
 In the following subsections,
 we delve into the details of each module,
@@ -1705,19 +1742,20 @@ in order to give a clear picture of how the overall architecture is supposed to 
 
 \subsection{Pipeline Planning}
 
-Pipeline planning is the process of generating execution plans for admissible pipelines for a given dataset,
+Pipeline planning is the process of generating admissible pipelines for a given dataset,
 in compliance with a specification file matching the language defined in \cref{sec:specification-language}.
 %
-The pipeline planner is the software module responsible for this process.
+The pipeline planner is the agent responsible for this process.
 %
 It works by parsing the specification file,
 computing the set of all admissible pipelines,
-and sampling it randomply in compliance with the budget constraints defined in the specification itself.
+and sampling it randomly in compliance with the budget constraints defined in the specification itself.
 %
 Following the notation from \cref{sec:specification-language-design},
 we model such problem as
 ``sampling the set of pipelines $\mathbf{p} \in (\mathcal{S} \times \mathcal{C})^*$
 such that $\mathbf{p}$:
+\malasidenote{aggiustare con mandatory anche qui}
 \begin{inlinelist}
   \item contains at least one terminal step from $\mathcal{T}$,
   and
@@ -1864,7 +1902,7 @@ the constraints above guarantee that
 each satisfying assignment determines a well-formed partial ordering of the selected steps.
 
 \subparagraph{Terminal steps}
-
+\malasidenote{rimuovere terminal e rimpiazzare con mandatory}
 The default admissibility condition requiring at least one terminal step to occur in every pipeline is encoded as:
 \begin{equation*}%\label{csp:constraint:terminality}
   \sum_{s \in \mathcal{T}} i_s \geq 1
@@ -1987,32 +2025,43 @@ ready to be passed to the subsequent code-generation phase.
 Code generation is the process of translating an admissible pipeline
 produced by the planner into an executable and parametric Python script.
 %
-Its purpose is to bridge the gap between the symbolic representation of a pipeline
+Executor agents are responsible for this process.
+
+
+Code generation aims to bridge the gap between the symbolic representation of a pipeline
 and a concrete training procedure that can be executed on actual data.
 %
 Given an admissible pipeline
 $
   \mathbf{p} \equiv (s_1 : c_1, \ldots, s_L : c_L)
 $,
-the code generator emits a Python program implementing exactly the candidates
+the executor agent produces a Python program implementing exactly the candidates
 $c_1, \ldots, c_L$ in the prescribed order,
-without having to re-check admissibility,
-which is already guaranteed by the pipeline-planning phase.
+without having to re-check admissibility,\malasidenote{in realtà c'è comunque lo step di validate\_code\_compliance}
+which is already guaranteed by the pipeline planner.
 
 The generated script is parametric with respect to the hyper-parameters
 associated with the candidates appearing in the target pipeline in the user-provided specification.
 %
 In particular,
-let $\mathcal{P}_c$ be the set of hyper-parameters associated with candidate $c$ in the specification
--- formally: $\mathcal{P}_c \triangleq \{ p \in \mathcal{P} \mid c \dashv p : \ldots \}$ --,
-and let $\mathcal{P}_\mathbf{p} \triangleq \bigcup_{\ell=1}^L \mathcal{P}_{c_\ell}$ be the set of all hyper-parameters the pipeline $\mathbf{p}$.
+let $\mathcal{H}_c$ be the set of hyper-parameters associated with candidate $c$ in the specification
+-- formally: $\mathcal{H}_c \equiv \{ h \in \mathcal{H} \mid c \dashv h : \ldots \}$ --,
+and let $\mathcal{H}_\mathbf{p} \equiv \bigcup_{\ell=1}^L \mathcal{H}_{c_\ell}$ be the set of all hyper-parameters the pipeline $\mathbf{p}$.
 %
 Then,
-the generated code exposes one parameter for each hyper-parameter in $\mathcal{P}_\mathbf{p}$,
+the generated code exposes one parameter for each hyper-parameter in $\mathcal{H}_\mathbf{p}$,
 so that pipeline can be re-executed multiple times with different hyper-parameter assignments during the subsequent execution phase.
 
+\lstinputlisting[
+  float,
+  language=python,
+  caption={Example of generated code implementing an admissible pipeline as a parametric Python function.},
+  label={lst:generated-pipeline}
+]{listings/generated-pipeline.py}
+
 Operationally,
-the target artifact is a Python function of the form
+the target artifact is a Python script,\malasidenote{decidiamo per consistenza se usare artefact o artifact}
+containing a function of the form
 \lstinline[
   language=Python,
   basicstyle=\normalsize\ttfamily
@@ -2024,92 +2073,123 @@ constructs the corresponding \ac{ML} workflow,
 fits all intermediate components requiring training,
 and returns the trained model object,
 there including the fitted preprocessing and feature-engineering stages whenever present.
+%
+An example of generated script is reported in \cref{lst:generated-pipeline},
+which shows a Python function implementing one admissible pipeline via SciKit-Learn.
+%
+In particular,
+the function implements a pipeline with four steps:
+\texttt{normalization},
+\texttt{features},
+\texttt{rebalancing},
+and
+\texttt{classification};
+corresponding to as many candidates, respectively:
+\texttt{MinMaxScaler},
+\texttt{SelectKBest},
+\texttt{NearMiss},
+and
+\texttt{MLPClassifier}.
 
 \begin{figure}
   \centering
-  \includegraphics[width=\textwidth]{figures/generation-state-machine.png}
+  \includegraphics[width=\textwidth]{figures/executor-state-machine.png}
   \caption{
-    State machine governing code generation out of an admissible pipeline and dataset.
-    Starting from contextual such information,
+    State machine governing the behavior of executor agents.
+    Starting from an admissible pipeline for the dataset at hand
     the agent iteratively generates Python code,
-    validates its compliance w.r.t. the intended pipeline,
-    executes it to check effective executability,
-    and finally produces a textual explanation of the resulting artifact.
+    validates its compliance w.r.t. the pipeline,
+    executes it on the training set
+    -- multiple times, exploring different hyper-parameter assignments --,
+    and finally produces a textual explanation of outcome.
     % Dashed edges denote retry paths triggered by failed validation or failed execution.
   }
-  \label{fig:generation-state-machine}
+  \label{fig:executor-state-machine}
 \end{figure}
 
-\gcsidenote{@Mattia cosa rappresetano le linee tratteggiate?}
-%
-\Cref{fig:generation-state-machine} depicts the state machine governing the code generation process.
+\Cref{fig:executor-state-machine} depicts the state machine governing behaviour of executor agents.
 %
 The figure highlights that code generation is not treated as a single-shot translation problem,
 but rather as an iterative synthesis procedure in which generation,
 semantic validation,
 runtime validation,
 and explanation are tightly coupled.
-%
-An example of the resulting artifact is reported in \cref{lst:generated-pipeline},
-which shows a generated Python script implementing one admissible pipeline as a Scikit-learn-compatible training function.
-
-\lstinputlisting[
-  float,
-  language=python,
-  caption={Example of generated Python code implementing an admissible pipeline as a parametric training function.},
-  label={lst:generated-pipeline}
-]{listings/generated-pipeline.py}
 
 The generation process starts by collecting the information needed to condition the synthesis task.
 %
 This includes:
 \begin{inlinelist}
-  \item the dataset location and a compact description of its structure,
-  \item the parsed specification (which includes budget constraints, 
-  e.g. on the amount of retries allowed in the generation process, as well as token or time limitations),
+  \item a compact description of the dataset's structure,
+  \item the parsed specification 
+  (which includes budget constraints, 
+  e.g. on the amount of retries allowed in the generation process, 
+  as well as token or time limitations),
   \item the admissible pipeline selected by the planner,
   \item the target feature,
   and
   \item the validation metric to be optimised.
 \end{inlinelist}
 %
-Such information is used to build the prompt context for the underlying \ac{LLM}-driven agent,
-so that code synthesis is constrained both by the symbolic pipeline produced upstream
-and by the properties of the dataset being considered.
-
-The core generator agent then asks the LLM to produce only Python code,
-with a fixed interface and a fixed responsibility.
+Such information is used by executor agents to build the prompt context for some underlying \ac{LLM},
+which is then asked to produce Python code,
+with a fixed interface and responsibility.
 %
 The interface is the aforementioned \texttt{train\_model} function,
 whose parameters include the training data and all hyper-parameters belonging to the selected candidates.
 %
 The responsibility is to implement all and only the steps occurring in the admissible pipeline,
-preserving their order and compatibility.
-%
+preserving their order.
+
 This design choice has two advantages.
 %
 First,
-it yields artifacts that are directly callable by the execution backend.
+it yields artifacts that are directly callable by executor agents.
 %
 Second,
 it decouples structural synthesis from hyper-parameter search:
-the code generator produces one parametric script per admissible pipeline,
-whereas the executor later instantiates that script multiple times with different hyper-parameter assignments.
+the code generation step produces one parametric script per admissible pipeline,
+whereas the executor later runs that script multiple times with different hyper-parameter assignments.
 
 After code is generated,
-the process performs a first validation stage aimed at checking semantic compliance.
+executor agents perform an automatic validation step aimed at checking semantic compliance.
 %
-Rather than relying solely on syntactic well-formedness,
+Rather than relying on syntactical correctness alone,
 the generated program is inspected against the intended pipeline specification
-to verify that it contains exactly the expected steps and no unintended ones.
+to verify that it contains \emph{exactly} the expected steps and \emph{no unintended} ones.
 %
-This validation can be formulated as a judgement problem in which an \ac{LLM} is asked to compare
-the admissible pipeline and the generated code,
-and determine whether the latter faithfully implements the former.
+This validation can be formulated as a combination of
+\begin{inlinelist}
+  \item a judgment problem in which a \ac{LLM} is asked to compare
+  the admissible pipeline and the generated code,
+  and determine whether the latter faithfully implements the former\footnotemark;
+  and
+  \item a matching problem in which the generated code matched against a number of regular expressions,
+  to ensure that it matches the desired syntax,
+  and that all necessary hyper-parameters are mentioned.
+\end{inlinelist}
 %
-When the compliance check fails,
+\footnotetext{
+  In particular,
+  the \ac{LLM}-as-a-judge approach is employed,
+  to check that all necessary candidates appear in the code,
+  and that no extraneous candidate is present.
+}
+%
+Whenever any of these checks fail,
 the feedback is injected back into the conversational context,
-and a new generation attempt is performed.
+and a new generation attempt is performed,
+up to reaching the retry budget limit.
+
+Successfully validated code is then executed by the executor agent
+(see next subsection)
+and,
+if execution fails at runtime,
+another generation round is attempted,
+in compliance with the retry budget.
+
+\subsection{Pipeline Execution}
+
+\gcnote{@Self Riparti da qui}
 
 A second validation stage concerns executability.
 %
@@ -2157,9 +2237,6 @@ but includes a pair of complementary artifacts:
 the parametric training script to be used by the execution backend,
 and an explanatory document that supports inspection, reproducibility, and communication with end users.
 
-
-
-\subsection{Pipeline Execution}
 
 % \begin{itemize}
 %   \item Macro steps: 1. generate execution plan as a DAG, 2. verify the plan, 3. generate the code, 4. execute the code
@@ -2366,32 +2443,89 @@ General experiment, to be repeated only one on a single dataset of choice (maybe
 \end{itemize}
 
 \section{Related Works}
-% \begin{itemize}
-  % \item non-LLM-related AutoML systems (e.g., AutoSklearn, FLAML, etc.)
-  % \begin{itemize}
-  %   \item TODO: for each one, motivate why they are not end-to-end, or not Data-Centric, or not explainable, etc.
-  % \end{itemize}
-%   \item agentic or LLM-related AutoML systems
-%   \begin{itemize}
-%     \item TODO: for each one, motivate why we're different
-%   \end{itemize}
-% \end{itemize}
 
-\subsubsection{Non-LLM-related AutoML systems}
-% \item non-LLM-related AutoML systems (e.g., AutoSklearn, FLAML, etc.)
-% \item TODO: for each one, motivate why they are not end-to-end, or not Data-Centric, or not explainable, etc.
+\begin{table}[t]
+  \centering
+  \begin{tabular}{lll}
+  \hline
+  Feature                     & Non LLM-based & LLM-based \\
+  \hline
+  Core Approach               & Algorithmic search  & Generative     \\
+  Search Space                & Structured / constrained & Potentially unbounded \\
+  Reproducibility             & High      & Potentially low \\
+  End-to-end Pipeline         & No        & Yes           \\   
+  Error Handling              & Robust    & Fragile \\
+  Optimization explainability & Low       & Low           \\
+  Generative overhead         & None      & High          \\
+  Compute Efficiency          & High      & Potentially low \\
+  \hline
+  \end{tabular}
+  \caption{Comparison of AutoML non-LLM and LLM-based approaches.}
+  \label{tbl:automl}
+\end{table}
 
-Many AutoML approaches have been proposed, but most of them only focus on some parts of the AutoML pipeline~\cite{he2021automl}.
+\begin{table}[t]
+\centering
+\scriptsize
+\begin{tabular}{lcccccc}
+\hline
+& \multicolumn{2}{c}{Non-LLM-based} 
+& \multicolumn{3}{c}{LLM-based} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-7}
+Feature
+& HAMLET \cite{DBLP:journals/fgcs/FranciaGP23}
+& FLAML~\cite{DBLP:conf/kdd/0001W0Q22}
+& DS-Agent \cite{DBLP:conf/icml/GuoD0C0024}
+& AutoML-Agent \cite{DBLP:conf/icml/TriratJH25}
+& MLZero \cite{DBLP:journals/corr/abs-2505-13941}
+& Our approach ?? \\
+\hline
+End-to-end pipeline    & Yes  & No  & Yes & Yes & Yes & Yes \\
+Knowledge injection    & Yes  & No  & Yes & Yes & Yes & Yes \\
+Constrained generation & Yes  & Yes & ??  & ??  & ??  & Yes \\
+Pipeline validation    & Yes  & No  & ??  & ??  & ??  & Yes \\
+Explainable pipeline   & No   & No  & Yes & Yes & Yes & Yes \\
+Hot start              & Yes  & Yes & ??  & ??  & ??  & Yes \\
+Hyperparameter opt.    & Yes  & Yes & ??  & ??  & ??  & Yes \\\hline
+\end{tabular}
+\caption{Detailed comparison of recent AutoML non-LLM and LLM-based approaches.}
+\end{table}
+
+This paper focuses on advancing automation in data-centric AI, which is usually achieved by AutoML systems either or LLM- or non-LLM-based. 
+Existing non-LLM-based AutoML systems have advanced the automation of machine learning.
+However, they still require substantial manual configuration and expert input.
+With the advent of agentic AI, recent research has explored the broader potential of the LLM agent system for comprehensive AutoML solutions.
+Recent contributions leverage Large Language Models (LLMs) also to automate different stages of the AutoML pipeline.
+A high-level comparison between non-LLM-based and LLM-based AutoML approaches is reported in \Cref{tbl:automl}.
+Non-LLM approaches rely on algorithmic search techniques, typically operating over structured and constrained search spaces. 
+This design choice contributes to their high reproducibility, robust error handling, and strong computational efficiency. 
+In contrast, LLM-based approaches leverage generative models to construct complete machine learning pipelines, enabling end-to-end automation and the exploration of more flexible, potentially unbounded solution spaces. 
+This increased flexibility comes at the cost of lower reproducibility, due to the stochastic nature of large language models, as well as reduced reliability in error handling. 
+Additionally, LLM-based methods introduce significant generative overhead (in terms of money per used tokens and time necessary for the generation of pipelines) and may incur higher computational costs (e.g., AutoML frameworks leverage mathematical optimization techniques to drive the search; FLAML \cite{DBLP:conf/kdd/0001W0Q22} also has early stop strategies to stop the computation of poorly performing pipelines).
+Finally, both paradigms exhibit limited optimization explainability, albeit for different reasons: traditional AutoML methods rely on complex search heuristics, while LLM-based approaches are inherently constrained by the black-box nature of generative models.
+
+\paragraph{Non-LLM-based frameworks}
+Several non-LLM AutoML frameworks have been proposed, but many only focus on the modeling step of the ML pipeline~\cite{he2021automl}.
 TPOT~\cite{olson2016tpot}, Auto-WEKA~\cite{DBLP:conf/kdd/ThorntonHHL13}, and Auto-Sklearn~\cite{DBLP:journals/jmlr/FeurerEFLH22} are built on top of the Combined Algorithm Selection and Hyperparameter optimization (CASH) problem, which extends both the Algorithm selection problem and the Hyperparameter optimization problem, by searching for the best algorithm and also its hyperparameters for a given dataset.
 Other frameworks (e.g., Auto-Keras~\cite{DBLP:conf/kdd/JinSH19}) focused more on searching for deep learning models and support multi-modal and multi-task.
 More recently, FLAML~\cite{DBLP:conf/kdd/0001W0Q22} has outperformed the above-mentioned approaches.
 
-%Vega~\cite{wang2020vega} is an AutoML approach that attempts to complete a machine learning pipeline, including some data preprocessing.
-More recently,~\cite{DBLP:journals/fgcs/FranciaGP23} and~\cite{DBLP:conf/pakdd/FranciaGG24} formalized and introduced AutoML for end-to-end pipelines, including data preprocessing.
+Newer AutoML frameworks also focus on end-to-end automation, such as~\cite{DBLP:journals/fgcs/FranciaGP23} and~\cite{DBLP:conf/pakdd/FranciaGG24} which formalized and introduced AutoML for end-to-end pipelines, including data preprocessing.
+
+\paragraph{LLM-based frameworks}
+
+DS-Agent~\cite{DBLP:conf/icml/GuoD0C0024} builds an automatic iteration pipeline on top of the case-based reasoning (CBR)~\cite{kolodner1992introduction} framework.
+CBR operates by retrieving similar past problems, reusing their solutions for the current problem, evaluating the effectiveness, revising the solution, and retaining successful solutions. 
+DS-Agent aims to retrieve and reuse relevant human insights from Kaggle to develop the experiment plan, and then iteratively adjust the retrieved cases and revise the plan based on the execution feedback.
+
+MLZero~\cite{DBLP:journals/corr/abs-2505-13941} is a multi-agent framework enables end-to-end ML automation that transfors raw multimodal inputs into perceptual context that effectively guides the subsequent workflow.
+To address key limitations of LLMs, such as hallucinated code generation and outdated API knowledge, we enhance the iterative code generation process with semantic and episodic memory. MLZero demonstrates superior performance on MLE-Bench Lite
+
+AutoML-Agent \cite{DBLP:conf/icml/TriratJH25} ???
+
 However, the missing explainability of the optimization procedure as well as the injection of data and domain semantics are missing, leaving the floor to a new approach for Data-Centric AutoML solutions.
 
-\subsection{Agentic or LLM-related AutoML systems}
-
+\paragraph{Distinguishing features of our approach ???}
 
 \begin{itemize}
 \item TODO: for each one, motivate why we're different
