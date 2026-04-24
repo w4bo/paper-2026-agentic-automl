@@ -396,97 +396,98 @@ for the adoption of \ac{AutoML} inside \ac{MLOps} pipelines.
 \subsection{Agentic AI for controlled automation}
 \label{subsec:agentic-ai-for-controlled-automation}
 
-\gcnote{Check-list of TODOs for this sub-section:
-  \\
-  --- $\sim$ Prompt engineering overview (structured prompts, few-shot, chain-of-thought)
-  \\
-  --- $\times$ mention technicalities (token limits, cost, latency, model size, etc.), take inspiration from~\cite{CiattoAMO25}
-  \\
-}
-
-The emergent field of \ac{AI} which sees as protagonists \acp{LLM} as core components of intelligent agents---referred to as \emph{Agentic \ac{AI}}~\cite{DBLP:conf/uist/ParkOCMLB23}---offers a promising avenue to address automation challenges in various domains and research areas.
+``Agentic'' \ac{AI} refers to \ac{AI} systems in which \acp{LLM} act as the reasoning core of goal-directed agents 
+that can plan, decide, and call software tools to accomplish complex tasks~\cite{DBLP:conf/uist/ParkOCMLB23}.
 %
-In this contribution, we exploit Agentic \ac{AI} technologies to automate and control the process of an end-to-end \ac{ML} pipeline generation and execution.
+In our setting, 
+this perspective supports the controlled automation of end-to-end \ac{ML} pipeline generation and execution.
 %
-Accordingly, this section introduces the main building blocks---\acp{LLM}, prompt engineering, and agentic orchestration patterns---mentioning both their capabilities and limitations.
+Accordingly, 
+the next subsubsections introduce \acp{LLM}, prompt engineering, and agentic orchestration patterns, 
+highlighting both their capabilities and limitations.
 
+\subsubsection{\Acf{LLM}}
 
-\subsubsection{\Aclp{LLM}}
-
-\Acp{LLM} are a class of deep learning models that have been trained on vast amounts of text data to understand and generate natural language.
+\Acp{LLM} are a class of deep learning models that have been trained on vast amounts of text data 
+to understand and generate natural language.
 %
-They are based on the ``Transformer'' architecture~\cite{DBLP:conf/nips/VaswaniSPUJGKP17},
-which consists of two core components: a \ac{NN}, and a self-attention mechanism that allows the model to give different importance to the words in the input text.
+They are based on the well-established ``Transformer'' architecture~\cite{DBLP:conf/nips/VaswaniSPUJGKP17},
+which essentially makes them (very powerful) next-token predictors,
+capable of generating coherent, contextually, relevant, and arbitrarly-long text based on a given input prompt.
 %
-Put simply, \Acp{LLM} are essentially next token predictors, and the nature of the process -- which involves a \ac{NN} -- makes it inherently stochastic and non-deterministic,
-although the randomness can be slightly controlled.
 
-The ambition in creating these models was to achieve general-purpose language understanding, which represents a paradigm shift from the traditional approach of training specialized models for specific tasks.
-%
-Indeed, \acp{LLM} are \emph{pre-trained} on large corpora of text,
-allowing them to scale to many domains and tasks, hence achieving \emph{general-purpose} capabilities~\cite{pre-training-survey}.
+The nature of the generation process is inherently stochastic and non-deterministic,
+although the ``degree of randomness'' 
+-- \emph{temperature} -- 
+can be controlled.
 
-\paragraph{LLM-as-a-Service}
-Since both training and inference phases require significant computational resources and expensive hardware,
-they are often accessed \emph{as a service} through the Cloud,
-where providers offer limited access through various pricing plans;
-users typically can interact with them through conversational interfaces or programmatically through \acp{API}.
+\paragraph{Service-oriented access model}
 
+\acp{LLM} are \emph{pre-trained} on large corpora of text,
+allowing them to scale to many domains and tasks, 
+hence achieving \emph{general-purpose} capabilities~\cite{pre-training-survey}.
+%
+This is, 
+in a sense,
+a paradigm shift~\cite{CiattoAMO25}:
+\acp{LLM} are not trained on a per-use-case basis,
+but once and for all use cases,
+possibly relying on fine-tuning~\cite{DBLP:fine-tuning-survey} when specialization is needed.
 
-\malanote{due versioni dello stesso paragrafo}
-\paragraph{\acp{LLM} for Code Generation}
-\acp{LLM} have been used to ease software developers in code generation since their early versions.
+The downside is that they commonly consist of very big neural networks,
+whose training and usage require significant computational resources and expensive hardware.
 %
-Initially, they were mostly used for code completion, but now state-of-the-art models are able to generate entire pieces of code giving appropriate prompts and context, and performing well on various benchmarks such as SWE-bench~\cite{swe-bench}.
-%
-Early successes were most visible in widely used languages (e.g., Python, JavaScript, Java), where abundant training data and established tooling make common patterns easy to reproduce.
-%
-Nevertheless, these models now are achieving strong results across various programming languages, as shown by multilingual benchmarks such as SWE-bench Multilingual~\cite{swe-bench-multilingual}.
-%
-As a result, \acp{LLM} are becoming an increasingly practical component of modern development workflows, supporting code generation and modification in a broader range of languages and environments, acting as a code assistant for developers.
+This is why they are typically accessed \emph{as-a-Service} through the Cloud,
+where providers offer rate-limited access through various pricing plans;
+and users typically can interact with them through conversational interfaces or programmatically through \acp{API}.
 
+The as-a-Service model,
+allows for users accessing state-of-art \acp{LLM} in a pay-per-use way,
+balancing financial cost, latency, and model effectiveness according to their needs.
+%
+Among the various capabilities that come with reasonable costs,
+the one of generating code from natural language descriptions is particularly relevant for our purposes.
 
 \paragraph{Code Generation}
+
+State-of-the-art \acp{LLM} have demonstrated strong proficiency in code generation 
+and related software engineering tasks~\cite{DBLP:journals/corr/abs-2107-03374}.
 %
-In addition to their natural language capabilities,
-state-of-the-art \acp{LLM} have also demonstrated remarkable proficiency in code generation and related software engineering tasks~\cite{DBLP:journals/corr/abs-2107-03374}.
-%
-Recent models can synthesize executable code from textual descriptions,
-perform code completion,
+After early success in code completion,
+they can now synthesize executable code from textual descriptions,
 generate unit tests,
-and even assist in debugging or code refactoring.
-%
-This has led to rapid adoption of \acp{LLM} in both research and industry for tasks ranging from automated programming to intelligent tutoring in computer science.
-%
-Nonetheless,
-the reliability, correctness, and security of generated code remain open challenges,
-especially when models are not fine-tuned for specific programming languages or application domains.
-%
-Ongoing research focuses on improving \acp{LLM}' performance for code generation via domain-specific fine-tuning,
-advanced prompt engineering,
-and integration of external knowledge or verification tools.
+and assist in debugging or refactoring%
+as demonstrated by their success in coding benchmarks 
+such as SWE-bench and SWE-bench Multilingual~\cite{swe-bench,swe-bench-multilingual}.
 
+This makes \acp{LLM} increasingly practical as code assistants across programming languages and development environments,
+although the reliability,
+correctness,
+and security of generated code remain open challenges,
+especially outside well-represented languages or specialized domains.
+%
+This is not a concern for our purposes,
+as the \ac{ML} community has widely adopted Python as the de-facto language for \ac{ML} development,
+and the \acp{LLM} are currently very proficient in Python code generation.
 
-\paragraph{Fine-tuning}
-Successfully,
-\acp{LLM} have demonstrated impressive skills in a wide range of \ac{NLP} tasks,
-including text generation, summarization, translation, question answering, and more~\cite{brown-few-shot}.
-%
-However,
-as every data-driven model,
-% they can learn only from the data they are trained on,
-they are only as good and general as the data they are trained on,
-meaning that they cannot perform precise predictions on every existing domain.
-%
-With respect to this limitation,
-\emph{fine-tuning} -- the process of further training a pre-trained model on a smaller, task-specific dataset -- can be used to improve performance on specific tasks or domains~\cite{DBLP:fine-tuning-survey}.
-%
-Fine-tuning proved to be very effective in enhancing pre-trained models' performance in specific domains, still, it requires significant computational resources and expertise, which makes it inaccessible for many practitioners.
-%
-In these situations,
-for state-of-the-art models, a reliable and common way to get better predictions is to apply best practices of \emph{prompt engineering}, i.e., designing and optimizing prompts to elicit specific responses from \acp{LLM}.
-
-
+% \paragraph{Fine-tuning}
+% Successfully,
+% \acp{LLM} have demonstrated impressive skills in a wide range of \ac{NLP} tasks,
+% including text generation, summarization, translation, question answering, and more~\cite{brown-few-shot}.
+% %
+% However,
+% as every data-driven model,
+% % they can learn only from the data they are trained on,
+% they are only as good and general as the data they are trained on,
+% meaning that they cannot perform precise predictions on every existing domain.
+% %
+% With respect to this limitation,
+% \emph{fine-tuning} -- the process of further training a pre-trained model on a smaller, task-specific dataset -- can be used to improve performance on specific tasks or domains~\cite{DBLP:fine-tuning-survey}.
+% %
+% Fine-tuning proved to be very effective in enhancing pre-trained models' performance in specific domains, still, it requires significant computational resources and expertise, which makes it inaccessible for many practitioners.
+% %
+% In these situations,
+% for state-of-the-art models, a reliable and common way to get better predictions is to apply best practices of \emph{prompt engineering}, i.e., designing and optimizing prompts to elicit specific responses from \acp{LLM}.
 
 \subsubsection{Prompt Engineering}
 %
@@ -498,132 +499,112 @@ Prompt engineering is the process of designing and optimizing prompts to obtain 
 %
 General principles for effective prompting include clarity, specificity, contextualization, and minimizing ambiguity~\cite{DBLP:journals/csur/LiuYFJHN23}.
 
-\paragraph{Elements of a Prompt}
-% explain main elements briefly (dont use list) in prose:
-% Instruction - a specific task or instruction you want the model to perform
-% Context - external information or additional context that can steer the model to better responses
-% Input Data - the input or question that we are interested to find a response for
-% Output Indicator - the type or format of the output.
-A well-formed prompt can be understood as a small specification composed of four complementary parts.
+Prompt engineering matters because \acp{LLM} are highly sensitive to how tasks are framed: 
+the prompt determines which objective is prioritized, 
+which context is considered relevant, 
+and 
+which output form is produced. 
 %
-In practice, it is helpful to make these components explicit~\footnote{\url{https://www.promptingguide.ai/}}:
-\malanote{preso da qui \url{https://www.promptingguide.ai/introduction/elements}, ma non trovo un riferimento scientifico adatto}
-\begin{inlinelist}
-    \item the \emph{instruction}, which states the task the model should accomplish (e.g., summarize, classify, write code, propose a plan) and sets the priority of what ``success'' means;
-
-    \item the \emph{context}, which provides background information that constrains interpretation and improves relevance, such as domain assumptions, definitions, constraints, or snippets from surrounding documents and codebases;
-
-    \item the \emph{input data}, i.e., the concrete instance to operate on---the question to answer, the text to rewrite, the bug report to fix, or the dataset fragment to analyze---which should be clearly separated from general guidance to reduce ambiguity; and
-
-    \item the \emph{output indicator}, which specifies the desired form of the response, including structure, length, style, or a target schema (e.g., JSON fields, a LaTeX paragraph, or a patch).
-\end{inlinelist}
-This structure is not needed for all scenarios, especially when the task is simple. Yet, for complex tasks is strongly recommended making these elements explicit, as it helps to get better results and to reduce unexpected outputs.
-
-
-\paragraph{Designing Prompts}
-% explain the main principles of good prompting
-% 1. Start simple, then improve iterating
-% 2. the instruction,
-% 3. specificity,
-% 4. avoid impreciseness,
-% 5. to do or not to do.
-\malanote{principalmente generata.. non avevo molte idee}
-A practical prompt design process usually starts from a simple formulation of the task and then improves it iteratively by inspecting the model output and refining the missing constraints.
+For this reason, 
+effective prompts usually make explicit at least the instruction, 
+the contextual information, 
+the concrete input, 
+and 
+the expected output format, 
+and 
+they are refined iteratively when the first responses reveal missing constraints or ambiguities~\cite{DBLP:journals/csur/LiuYFJHN23}.
 %
-The instruction should be explicit and front-loaded, so that the model can immediately identify the main objective and the priority among possibly competing goals.
+This is particularly relevant in our study, 
+where agents must reliably transform specifications and datasets into code, validation judgments, and explanations. 
 %
-Specificity is equally important: prompts should clearly state the scope of the task, the relevant context, the expected level of detail, and the target output format.
+Accordingly, 
+our architecture relies primarily on \emph{structured prompting}~\cite{structured-prompting} 
+and iterative feedback-driven refinement, 
+while drawing on established prompting patterns such as 
+few-shot prompting~\cite{brown-few-shot}, 
+chain-of-thought~\cite{chain-of-thought}, 
+self-consistency~\cite{self-consistency},  
+and 
+Reflexion~\cite{reflexion} whenever useful for reasoning, tool use, or recovery from failures.
 %
-Vague expressions such as ``be precise'' or ``write something good'' are typically less effective than operational requirements that can be directly followed.
-%
-For the same reason, good prompts often make explicit both what the model \emph{should do} and what it \emph{should avoid doing}, for instance by forbidding unsupported assumptions, irrelevant explanations, or deviations from the requested structure.
-%
-Overall, effective prompting is less about clever wording and more about reducing ambiguity through clear constraints and iterative refinement.
-
-\paragraph{Prompting Techniques}
-%
-There are several techniques for prompt engineering that can be used to improve and guide the output of \acp{LLM}, some of the most common ones are:
-%
-\begin{itemize}
-    \item \emph{Structured Prompts}: prompts are designed to follow a specific format or structure, such as a question-answer format or a fill-in-the-blank format~\cite{structured-prompting}.
-
-    \item \emph{Few-shot Prompting}: consists of providing the model with a one -- one-shot prompting -- or more examples of the task to be performed~\cite{brown-few-shot}.
-
-    \item \emph{Zero-shot Prompting}: consists of providing the model with a prompt that describes the task without any examples.
-
-    \item \emph{Chain-of-thoughts}: breaks down complex tasks into smaller steps, guiding the model to reason through the problem step by step~\cite{chain-of-thought}.
-
-    \item \emph{Self-Consistency}: usually used with few-shot prompting, it generates multiple reasoning paths allowing the model to explore different approaches to the same problem~\cite{self-consistency}.
-
-    \item \emph{ReAct}: interleaves reasoning traces with tool-using actions, enabling the model to iteratively plan, act, and update its reasoning based on observations~\cite{react}.
-
-    \item \emph{Reflexion}: leverages self-reflection on past trajectories (e.g., failures and feedback) to produce improved strategies and behaviors over subsequent attempts~\cite{reflexion}.
-\end{itemize}
-%
-Automation can leverage prompt templates and implement complex prompting strategies using algorithms that adapt,
-combine, or refine prompts based on feedback or task requirements.
-%
-In this way,
-prompt engineering becomes a fundamental building block not only for human-in-the-loop applications but also for fully autonomous agentic \ac{AI} systems.
-
+In this sense, 
+prompt engineering is not an auxiliary detail, 
+but one of the main control mechanisms through our method is made controllable and reliable.
 
 \subsubsection{From \acp{LLM} to Agentic AI}
+\label{subsubsec:from-llms-to-agentic-ai}
 
-\gcnote{TODO:
-Qui devo ripassarci io... contenutisticamente va anche bene, ma forse un po' troppo general purpose.
-Deve emergere semplicemente che l'agente è il software di controllo che automatizza i prompt per seguire un obiettivo specifico.
-Bisogna anche dire che comunemente detti agenti vengono implementati con una macchina a stati
-}
+Despite their potential,
+\acp{LLM} remain black-box text-generation machines:
+given a prompt,
+they produce plausible outputs,
+but they come with no means for controlling how such outputs are obtained%
+---aside the prompt.
+%
+This becomes problematic when generation must be constrained,
+e.g., because the expected output must satisfy a precise structure,
+respect domain constraints,
+or be validated before use.
+%
+In these cases,
+the relevant abstraction is not the isolated \ac{LLM} call,
+but the \emph{agent} that controls when, how, and why such calls are performed.
 
-% 1. introduce agents as autonomous (at a certain level) software entities that can make decisions, and take actions to achieve specific goals.
+Classically,
+an agent is a computer system situated in an environment 
+and capable of autonomous action in that environment 
+to meet its design objectives~\cite{wooldridge1995intelligent}.
+%
+Several agents may coexist and interact,
+communicate,
+compete,
+or collaborate to pursue individual or shared goals;
+such systems are commonly referred to as \acp{MAS}~\cite{wooldridge2009introduction,shoham2009multiagent}.
 
-% 2. introduce agentic AI and tools
+Operationally,
+an agent can be seen as software governed by a control loop~\cite{Baiardi2026}:
+it perceives its environment,
+deliberates about the next action with respect to its goals,
+and acts upon the environment,
+e.g., by producing information,
+calling tools,
+executing code,
+or communicating with other agents.
 
-% 3. reasoning and generation capabilities of \acp{LLM} have led to their use as core components in agentic systems, where they serve as "brain".
+Modern \ac{LLM}-based agents instantiate this model by using \acp{LLM} mainly for deliberation and generation~\cite{wang2024survey}.
+%
+This is useful when the task involves unstructured information,
+natural language specifications,
+code synthesis,
+commonsense assumptions,
+or other behaviours that are hard to encode for human programmers.
+%
+For instance,
+agentic methods such as ReAct~\cite{yao2023react} interleave reasoning and tool use,
+turning language generation into an iterative process of reasoning,
+acting,
+and observing.
 
-\acp{LLM} remain fundamentally reactive entities: generation is initiated only in response to an input and eventually terminates; they do not undertake any actions on their own initiative in the absence of external input.
-%
-Nevertheless, they can serve as the decision-making and reasoning core of intelligent agents, which combined with some degree of autonomy can perform actions to achieve specific goals.
+In this work,
+we consider agents as software processes whose objective is embedded in their behavioural specification
+-- commonly modelled via a state machine, 
+and implemented via ordinary programming --,
+and whose capabilities include receiving structured inputs,
+performing reasoning via either invoking software tools or interacting with \acp{LLM},
+and producing either structured or natural-language outputs.
 
-In the taxonomy of classical \ac{AI}\missingref,
-\emph{agents} are software entities capable of perceiving the environment, making decisions, and executing actions to achieve specific goals~\cite{russell2010artificial}.
+As discussed next,
+our approach relies on agents that combine symbolic and intuitive reasoning.
 %
-Agents operate with varying degrees of autonomy and exhibit an intelligent behavior that is not solely reactive but also proactive and goal-directed.
-
-Recently,
-\missingref{in che paper recente?}
-the powerful reasoning capabilities of \acp{LLM} have been integrated as core components in agents and \acp{MAS},
-where they serve as the ``brain'' responsible for decision-making and planning.
+Symbolic reasoning provides precision and exhaustivity in handling specifications,
+constraints,
+and admissible pipeline structures;
+\ac{LLM}-based reasoning provides flexibility in interpreting user specifications,
+generating code,
+and producing explanations.
 %
-From a modern perspective, such systems are referred to as \emph{agentic \ac{AI}}.
-%
-They do not just perform reasoning or text generation,
-but also interact with external tools to achieve complex tasks.
-%
-These tools might include code execution environments, database queries, calls to local or remote APIs, etc.
-%
-There,
-the autonomy degree of the agent is gradually increasing,
-as it can decide which tool to use,
-when to use it,
-and how to interpret the results---also possibly without human intervention.
-
-Rather than executing a single inference pass,
-agentic systems operate in iterative loops.
-%
-A typical loop consists of:
-\begin{inlinelist}
-    \item observing the current state of the environment,
-    \item prompting the \ac{LLM} with the goal and context,
-    \item parsing the \ac{LLM} response to decide on an action,
-    \item executing the action or invoking a tool,
-    \item updating the state with the result of the action, and
-    \item repeating the process until a terminal condition is reached (e.g., the goal is achieved, a maximum number of iterations is exceeded, etc.).
-\end{inlinelist}
-%
-This loop structure enables the agent to reason iteratively, correct mistakes, and adapt its strategy based on intermediate outcomes.
-%
-It is also possible to insert a human feedback within the loop, allowing for a more controlled interaction that can further guide the agent's behavior.
+The goal is to constrain and direct the generative capabilities of \acp{LLM} 
+towards the automated construction of end-to-end \ac{ML} pipelines from user-provided specifications.
 
 \subsubsection{Validation in \ac{LLM}-based systems}
 
