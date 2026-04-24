@@ -2081,9 +2081,9 @@ corresponding to as many candidates, respectively:
 and
 \texttt{MLPClassifier}.
 
-\begin{figure*}
+\begin{figure}
   \centering
-  \includegraphics[width=\textwidth]{figures/executor-state-machine.png}
+  \includegraphics[width=\linewidth]{figures/executor-state-machine.png}
   \caption{
     State machine governing the behavior of executor agents.
     Starting from an admissible pipeline for the dataset at hand
@@ -2095,7 +2095,7 @@ and
     % Dashed edges denote retry paths triggered by failed validation or failed execution.
   }
   \label{fig:executor-state-machine}
-\end{figure*}
+\end{figure}
 
 \Cref{fig:executor-state-machine} depicts the state machine governing behaviour of executor agents.
 %
@@ -2316,7 +2316,7 @@ Provide some major technical details, such as:
 \subsection{Experimental design}
 \label{subsec:experimental-design}
 
-\todo{Add general intro about the experimental evaluation, its goals, and its structure.}
+\mmnote{Add general intro about the experimental evaluation, its goals, and its structure.}
 
 \subsubsection{Datasets}
 
@@ -2489,28 +2489,7 @@ A detailed comparison of older contributions can be found in \cite{DBLP:conf/icm
 
 \paragraph{Distinguishing features of our approach ??}
 
-\begin{table}[t]
-\centering
-\scriptsize
-\begin{tabular}{lcccccc}
-\hline
-& \multicolumn{2}{c}{Non-LLM-based} 
-& \multicolumn{3}{c}{LLM-based} \\
-\cmidrule(lr){2-3} \cmidrule(lr){4-7}
-Feature
-                        & HAMLET \cite{FranciaGP23} & FLAML~\cite{DBLP:conf/kdd/0001W0Q22} & DS-Agent \cite{DBLP:conf/icml/GuoD0C0024} & AutoML-Agent \cite{DBLP:conf/icml/TriratJH25} & MLZero \cite{DBLP:journals/corr/abs-2505-13941} & Our approach ?? \\
-\hline
-End-to-end pipeline     & Yes                                           & No                                  & Yes                                       & Yes                                           & Yes                         & Yes \\
-Human-centered design   & Yes                                           & No                                  & No                                        & No                                            & No                          & Yes \\
-Constrained generation  & Yes                                           & Yes                                 & No                                        & No                                            & No                          & Yes \\
-Pipeline validation     & Yes                                           & No                                  & Yes                                       & Yes                                           & Yes                         & Yes \\
-Interpretable pipeline  & No                                            & No                                  & Yes                                       & Yes                                           & Yes                         & Yes \\
-Zero-data cold start    & Yes                                           & Yes                                 & No                                        & No                                            & No                          & Yes \\
-\hline
-\end{tabular}
-\caption{Detailed comparison of recent AutoML non-LLM and LLM-based approaches by analyzing key features such as end-to-end pipeline construction, human-centered design, constrained generation of the pipelines, pipeline validation and error checks, interpretability, and cold-start capabilities (i.e., the possibility to work without mandatoryapriori knowledge or external information).}
-\label{tbl:automl_papers}
-\end{table}
+\input{tables/feature_comparison.tex}
 
 \Cref{tbl:automl_papers} highlights the distinguishing characteristics of recent AutoML approaches, positioning our method with respect to both non-LLM and LLM-based frameworks. 
 Non-LLM approaches such as HAMLET and FLAML provide constrained generation and hot-start capabilities, but only HAMLET supports end-to-end automation although the optimization process is a black-box and not interpretable. 
