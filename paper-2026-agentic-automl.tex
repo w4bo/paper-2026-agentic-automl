@@ -252,51 +252,62 @@ The remainder of the paper is organized as follows \teonote{paper structure here
 %   \item Pipeline design as a Data-Centric activity
 % \end{itemize}
 
-Data-Centric \ac{AI} is an approach to \ac{AI} that emphasizes improving the quality and representativeness of data rather than primarily focusing on \ac{ML} models~\cite{zha2025data}.
+Data-centric \ac{AI} prioritizes improving data quality and representativeness over focusing primarily on \ac{ML} models~\cite{zha2025data}.
 %
-Data-Centric \ac{AI} shifts the primary optimization target from model design to data quality,
-recognizing that high-quality data is a powerful lever for improving system performance.
+It shifts the main optimization target from model design to data quality,
+treating high-quality data as a powerful lever for improving system performance.
 %
-The idea is that many real-world systems are limited by issues in the data rather than by insufficient model complexity.
+The core idea is that many real-world systems are constrained more by data issues
+(e.g., mislabeled examples, noisy samples, class imbalance, poor representativeness)
+than by insufficient model complexity.
 %
-Examples of issues are mislabeled examples and inconsistent annotation, noisy samples, class imbalance, and insufficient representativeness.
-%
-While in ``traditional'' Model-Centric workflows data scientists attempt to increase performance by trying different models and tuning hyperparameters,
-Data-Centric \ac{AI} assumes that the model can even remain fixed while systematic improvements to the input datasets can sensibly increase performance.
+\emph{Data}-centric is opposed to \emph{model}-centric,
+the former focussing on improving the data 
+(e.g. via preprocessing),
+rather than merely focussing on hyperparameter tuning and model selection.
 
-For instance,
-let us consider a classification task in which we want to predict whether a loan application should be approved.
+For example,
+consider a classification task predicting loan approval/denial.
 %
-Suppose we train a simple \ac{DT} classifier on a dataset of past applications.
+Suppose \ac{DT} classifiers are trained on past application data.
 %
-In a model-centric approach,
-if the decision tree achieves unsatisfactory accuracy,
+In a \emph{model}-centric approach,
+if the \ac{DT} yields unsatisfactory accuracy,
 we might increase its depth,
 try \acp{RF},
 switch to gradient boosting,
-or tune hyperparameters such as the splitting criterion and minimum samples per leaf.
+or tune hyperparameters,
+so to incrase accuracy.
 %
-In a Data-Centric approach,
-we keep the decision tree fixed and instead investigate the dataset.
+In a \emph{data}-centric approach,
+we keep the \ac{DT} fixed and inspect the dataset instead.
 %
-During inspection,
-we could discover that several applicants with excellent credit scores were incorrectly labeled as ``rejected'' due to entry errors.
+There we may spot data quality issues,
+e.g. mislabeled examples,
+or distributional biases.
+% This inspection might reveal that several applicants with excellent credit scores were mislabeled as ``rejected'' because of data-entry errors.
+% %
+% It might also show that low-income applicants are overrepresented relative to middle-income applicants.
 %
-We could also observe that low-income applicants are overrepresented in the dataset with respect to middle-income applicants.
-%
-After correcting these issue and retraining the same decision tree,
-the performance could improve because the training data now better reflects the true decision patterns.
+After correcting these issues via ad-hoc data cleaning, %and retraining the same decision tree,
+%performance could improve because the training data would better reflect the true decision patterns.
+re-training the same \ac{DT} (i.e. same hyper-parameters) may yield better performance,
 
-Of course, Data-Centric \ac{AI} should not be understood as a replacement for model-centric development,
-but rather as a complementary perspective since the final performance depends \emph{jointly} on both model capacity and data quality.
+% Data-centric \ac{AI} is not a replacement for model-centric development,
+% but a complementary perspective, 
+In this paper,
+we see data-centric and model-centric approaches as complementary perspectives,
+since final performance depends \emph{jointly} on model capacity and data quality.
 %
-An iterative workflow often emerges in real-world systems.
+In practice, 
+this implies \ac{ML} workflows should be iterative,
+and include both data and model refinement steps.
 %
-First,
-a baseline model is trained,
-then its performance are analysed and drive targeted data improvements.
-%
-Once the data is refined, further model refinements may extract additional gains.
+% First,
+% a baseline model is trained;
+% its performance is then analyzed to guide targeted data improvements.
+% %
+% Once the data is refined, further model refinements may yield additional gains.
 
 \subsection{\acs{AutoML} and its \acs{MLOps} limitations}
 % \begin{itemize}
