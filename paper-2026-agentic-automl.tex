@@ -608,63 +608,58 @@ towards the automated construction of end-to-end \ac{ML} pipelines from user-pro
 
 \subsubsection{Validation in \ac{LLM}-based systems}
 
-Unlike traditional software algorithms with deterministic behavior,
-\acp{LLM} are inherently stochastic
-\gcsidenote{non si dice da nessuna parte questa cosa, ma è vero, e va detto prima di questo punto}
-and hard to interpret:
-the same prompt may yield different outputs across invocations,
-and their behavior is difficult to predict or explain for arbitrary inputs.
+Validation is critical in software systems involving \acp{LLM},
+because their outputs are partly stochastic and often expressed in natural language.
 %
-While techniques such as temperature scaling\missingref{} and top-k sampling\missingref{} provide some degree of control over output randomness,
-they do not eliminate non-determinism.
+Decoding parameters such as temperature,
+top-$k$ sampling,
+and nucleus sampling can affect diversity and randomness~\cite{DBLP:conf/iclr/HoltzmanBDFC20},
+but they do not provide semantic guarantees on the generated output.
 %
-This non-deterministic nature poses a particular challenge in the validation phase of a software system,
-where reproducibility and consistency are typical requirements.
+This is especially problematic in agentic systems,
+where an incorrect intermediate answer may propagate to subsequent actions.
 
-Furthermore,
-\ac{LLM} outputs are unstructured natural language text, which complicates formal validation and parsing of structured information.
+A common strategy is ``\ac{LLM}-as-a-Judge'',
+where a \emph{judge} \ac{LLM} is prompted to evaluate another \ac{LLM}'s output 
+against explicit criteria~\cite{DBLP:conf/nips/ZhengC00WZL0LXZ23}.
 %
-Output text is subject to interpretation,
-and verifying the semantic correctness of a response is non-trivial.
-\gcsidenote{questa frase rischia di triggherare esperti vari di Computational logic, linguistics, etc.}
+Typically,
+the judge receives the original task,
+the generated output,
+and a rubric specifying the expected properties;
+it then returns either a score,
+a ranking,
+or a binary verdict.
 %
-For example,
-how can we check if a performed reasoning step is correct?
-%
-The output of a step of this kind is unstructured text representing semantic information, hence, there is no formal way to check its correctness.
+This verdict can be used as a validation information:
+accepted outputs are retained,
+whereas rejected outputs trigger human intervention,
+corrective feedback,
+or another generation attempt.
 
-One of the most common approach to address this challenge is \emph{\ac{LLM}-as-a-Judge}~\cite{wang2024llm-as-a-judge},
-which consists in prompting an \ac{LLM} to evaluate the output of another \ac{LLM}.
+This approach is scalable,
+but not definitive.
 %
-It consists in using an \ac{LLM} to evaluate the output of another \ac{LLM} by providing it with the original prompt, the generated response, and a set of criteria for evaluation. Then, usually, the judge is prompted to provide a binary judgment (e.g., valid/invalid) depending on a numeric score threshold or a set of rules.
+The judge is itself a \ac{LLM},
+and may therefore exhibit biases,
+miss subtle errors,
+or fail on domain-specific constraints~\cite{wang2024llm-as-a-judge}.
 %
-In this case,
-though,
-the validation process itself is also subject to the same limitations%
----resulting in a black box being validated by another black box.
+For this reason,
+\ac{LLM}-based validation is best understood as a heuristic layer rather than as a proof of correctness.
 %
-After the judge's response is parsed,
-if violations are detected the step is repeated with corrective feedback.
+It can be complemented with deterministic checks whenever possible,
+e.g., schema validation,
+unit tests,
+type checks,
+or executable constraints.
 %
-However,
-\ac{LLM}-as-a-Judge is itself not fully reliable:
-judges can make errors or overlook subtle semantic inconsistencies just as models subject to validation.
-%
-
-The iterative
-\gcsidenote{volevi dire `interactive'?}
-\malasidenote{no, ma forse meglio `interactive' come dici tu}
-nature of agentic systems can be leveraged to mitigate some of these validation issues.
-%
-In fact,
-within the loop,
-a human feedback can be inserted to provide corrective guidance and security checks.
-%
-This approach,
-named \emph{Human-in-the-loop},
-allows for a more controlled decision-making process,
-on the other hand,
-it also limits the autonomy of the agent and increases the overall latency of the system.
+When such checks are insufficient,
+human feedback can be inserted into the loop:
+the user or domain expert reviews uncertain,
+high-impact,
+or repeatedly rejected outputs,
+and provides corrective guidance.
 
 \subsubsection{Risks and Limitations}
 
