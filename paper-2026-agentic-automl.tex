@@ -663,60 +663,54 @@ and provides corrective guidance.
 
 \subsubsection{Risks and Limitations}
 
-% talking about autonomy (and also of security concerns)
-Increased autonomy of agentic \ac{AI} systems raises important concerns regarding unintended consequences and ethical implications.
+% Agentic \ac{AI} systems increase autonomy,
+% and therefore amplify the impact of incorrect,
+% unsafe,
+% or poorly specified behaviour.
+% %
+% This is especially critical in regulated domains such as healthcare,
+% finance,
+% or justice,
+% where fully autonomous decision-making may be unacceptable.
+% %
+% At the model level,
+\acp{LLM} may produce inaccurate or fabricated outputs,
+commonly referred to as hallucinations~\cite{hallucination-survey},
+and may be vulnerable to adversarial prompts,
+data leakage,
+or unsafe tool use~\cite{Weidinger2022}.
 %
-As agents make more independent decisions, the potential for harmful outcomes increases.
-%
-In domains such as healthcare,
-finance,
-or justice,
-fully autonomous systems may be inappropriate or unacceptable due to strict regulatory requirements.
+Such risks can be mitigated,
+but not eliminated,
+through constrained tool interfaces,
+sandboxed execution,
+access control,
+logging,
+deterministic validation checks,
+\ac{LLM}-based judging,
+and human oversight for uncertain or high-impact decisions.
 
-From a model-behaviour perspective,
-outputs from \acp{LLM} can be non-deterministic and inaccurate (e.g., hallucinations~\cite{hallucination-survey}),
-which increments the risk of generating harmful or misleading content.
+Agentic systems also introduce practical constraints.
 %
-Additional threats include inadvertent disclosure of sensitive data,
-execution of malicious code,
-or manipulation of the system by adversarial inputs.
+\ac{LLM} inference is limited by context-window size,
+latency,
+cost,
+and provider availability.
 %
-\gcsidenote{serve una frase rassicurante che spieghi come si possono mitiagare questi rischi}
-
-% talking about technicalities (token limits, cost, latency, model size, etc.), take inspiration from~\cite{CiattoAMO25}
-While \acp{LLM} offer powerful inference capabilities,
-their deployment in production systems introduces practical constraints.
+Larger models usually provide stronger reasoning capabilities,
+but are more expensive and often accessible only through external services,
+raising concerns about privacy,
+reproducibility,
+and vendor lock-in.
 %
-\ac{LLM} inference is subject to token limits,
-which restrict the maximum length of prompts and responses.
+Smaller or self-hosted models may reduce such dependencies,
+but typically require additional engineering effort and may provide weaker performance.
 %
-Additionally,
-inference latency can be substantial,
-ranging from seconds to minutes
-depending on model size and service availability~\cite{llm-inference-survey}.
-%
-Model performance also varies significantly with model choice:
-smaller models exhibit limited reasoning capabilities~\cite{slm-struggle},
-often necessitating reliance on larger,
-more capable \acp{LLM} that are typically available only through cloud-based services.
-
-Cost considerations arise when \ac{LLM} inference is mediated by service providers,
-which is often the only viable option for accessing state-of-the-art models,
-as deploying sufficiently capable \acp{LLM} on-premises is prohibitively expensive for most organizations~\cite{llm-inference-survey}.
-%
-This creates a risk of vendor lock-in:
-dependence on proprietary \ac{LLM} services or specific model providers can constrain flexibility and introduce long-term operational dependencies.
-%
-Open-source or self-hosted alternatives can mitigate vendor lock-in but may introduce additional deployment and maintenance overhead.
-
-These practical factors influence the design of agentic systems:
-agents must be designed to respect token budgets, minimize redundant calls, and balance automation benefits against operational costs.
-%
-In the context of \ac{AutoML},
-such constraints affect how extensively \acp{LLM} can be employed for code generation,
-validation,
-and explanation tasks,
-necessitating careful trade-offs between capability and practical feasibility.
+Consequently,
+agentic \ac{AutoML} systems must be designed to minimise redundant \ac{LLM} calls,
+respect token budgets,
+cache intermediate results,
+and delegate to deterministic tools whenever possible.
 
 \subsubsection{LangGraph Approach to Agentic System Design}
 
