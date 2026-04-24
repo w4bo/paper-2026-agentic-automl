@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllllllllllll}
+\hline
+Dataset & Best Pipeline & Validation Metric & Best Test-set Score & Baseline & Actual Time & Equivalent Time & LLM Inference Time & ML Training Time & Actual Pipelines & Input Tokens & Output Tokens & Total Tokens & Putative Cost (\$) \\
+\hline
+wilt & Pipeline 17 & balanced\_accuracy & 0.983 & hamlet & 0:03:24 & 0:24:34 & 0:14:40 & 0:09:54 & 30 & 615707 & 33780 & 649487 & 0.614 \\
+texture & Pipeline 0 & balanced\_accuracy & 0.992 & hamlet & 0:03:13 & 0:28:06 & 0:16:58 & 0:11:08 & 30 & 2017288 & 35480 & 2052768 & 1.208 \\
+madelon & Pipeline 27 & balanced\_accuracy & 0.863 & hamlet & 0:18:50 & 2:13:02 & 1:09:09 & 1:03:52 & 30 & 14266818 & 32835 & 14299653 & 2.207 \\
+har & Pipeline 4 & balanced\_accuracy & 0.987 & hamlet & 0:44:12 & 4:49:08 & 2:15:14 & 2:33:54 & 30 & 22220902 & 33979 & 22254881 & 4.180 \\
+adult & Pipeline 16 & balanced\_accuracy & 0.822 & hamlet & 0:32:53 & 3:10:26 & 1:21:45 & 1:48:41 & 30 & 2674441 & 81671 & 2756112 & 1.876 \\
+mnist\_784 & Pipeline 21 & balanced\_accuracy & 0.971 & hamlet & 2:00:28 & 7:03:17 & 2:54:24 & 4:08:52 & 25 & 17785846 & 27616 & 17813462 & 5.615 \\
+\hline
+california\_housing & Pipeline 25 & rmse & 67675.641 & to fill & 0:04:28 & 0:37:17 & 0:20:53 & 0:16:24 & 30 & 955318 & 41872 & 997190 & 0.868 \\
+ames\_housing & Pipeline 11 & rmse & 30189.152 & to fill & 0:03:49 & 0:29:23 & 0:20:22 & 0:09:01 & 29 & 4071760 & 65523 & 4137283 & 2.017 \\
+auto\_mpg & Pipeline 11 & rmse & 2.148 & to fill & 0:02:48 & 0:20:10 & 0:14:42 & 0:05:28 & 30 & 1490934 & 44644 & 1535578 & 1.253 \\
+\hline
+\end{tabular}
+}
+\caption{Results summary}
+\end{table*}
