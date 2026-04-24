@@ -661,7 +661,7 @@ high-impact,
 or repeatedly rejected outputs,
 and provides corrective guidance.
 
-\subsubsection{Risks and Limitations}
+\subsubsection{Risks and Limitations of \ac{LLM}-based systems}
 
 % Agentic \ac{AI} systems increase autonomy,
 % and therefore amplify the impact of incorrect,
@@ -714,40 +714,39 @@ and delegate to deterministic tools whenever possible.
 
 \subsubsection{LangGraph Approach to Agentic System Design}
 
-After the explosion of interest in agentic systems, several frameworks have been proposed to facilitate their design and implementation.
+Several frameworks support the implementation of agentic systems by orchestrating interactions among 
+\acp{LLM},
+tools,
+memory,
+and external resources.
 %
-Available frameworks essentially provide APIs to orchestrate the agent loop and manage interactions with \acp{LLM} and tools.
+\texttt{LangChain}\footnote{\url{https://www.langchain.com}} is one such framework,
+providing abstractions for building \ac{LLM}-based applications and agents~\cite{Mavroudis2024}.
+%
+Its higher-level agents usually follow a model--tool loop:
+given a goal,
+the model reasons about the next step,
+selects either a tool call or a final answer,
+and repeats until termination.
 
-One of the most relevant frameworks is \texttt{LangChain}\footnote{\url{https://www.langchain.com}}~\cite{mavroudis:hal-04817573},
-\gcsidenote{hai controllato che non ci sia un paper di riferimento?}
-\malasidenote{l'unico che ho trovato è questo}
-which offer a high-level interface for building agents.
+In this work,
+we rely on the lower-level graph-based abstraction provided by \texttt{LangGraph}\footnote{\url{https://www.langchain.com/langgraph}}.
 %
-Such agents' workflow consists of a simple loop of model-tool interactions,
-where the agent,
-after receiving the goal,
-performs an inference step and then decides whether to call a tool or return the final result.
+A LangGraph workflow represents an agent as a state machine:
+nodes encode computational steps,
+such as planning,
+code generation,
+validation,
+or explanation,
+while edges encode the possible transitions among them.
 %
-The loop continues until the agent's reasoning leads to no further tool calls, hence, they exhibit a high degree of autonomy.
-
-Behind the scenes,
-\texttt{LangChain} relies on a graph-based abstraction to represent the agent's workflow as a state machine,
-where nodes represent discrete computational steps and edges define transitions between them.
+Edges may be conditional,
+so that control flow depends on intermediate outcomes,
+e.g.,
+whether generated code passes validation.
 %
-This low-level API is provided by \texttt{LangGraph}\footnote{\url{https://www.langchain.com/langgraph}}.
-\gcsidenote{hai controllato che non ci sia un paper di riferimento?}
-%
-Nodes can represent distinct phases such as planning,
-code synthesis,
-and validation,
-while edges encode control flow and can be conditional,
-allowing agents to branch based on intermediate outcomes.
-%
-Each node can execute arbitrary logic, invoke \acp{LLM}, or call external tools.
-%
-The customization of graph structure makes the agent's behavior more predictable and controllable,
-while at the same time,
-allowing adaptation of the agent's degree of autonomy.
+This design makes the agent loop explicit and inspectable,
+reducing uncontrolled autonomy while preserving the flexibility of \ac{LLM}-based reasoning and tool use.
 
 \section{Problem Statement and Formalization}
 \label{sec:problem-statement-and-assumptions}
