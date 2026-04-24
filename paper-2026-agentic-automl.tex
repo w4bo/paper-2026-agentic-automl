@@ -310,41 +310,88 @@ and include both data and model refinement steps.
 % Once the data is refined, further model refinements may yield additional gains.
 
 \subsection{\acs{AutoML} and its \acs{MLOps} limitations}
-% \begin{itemize}
-%   \item Emphasis on \ac{HPO} and model search
-%   \item Limited support for explicit representation of data knowledge
-%   \item Reproducibility and explainability gaps
-% \end{itemize}
-\Ac{AutoML} reduces the manual effort required to fine-tune machine learning models.
-%
-While \ac{AutoML} has demonstrated strong empirical performance in many benchmark settings~\cite{he2021automl},
-its integration into \ac{MLOps} pipelines exposes several limitations.
 
-Most \ac{AutoML} approaches put strong emphasis on \ac{HPO} and model search.
+\Ac{AutoML} reduces the manual effort required to construct and tune \ac{ML}
+models by automating parts of the model-building process.
 %
-Performance improvements are primarily achieved by systematically exploring large hyperparameter spaces of models and training parameters.
-%
-The optimization objective is typically a scalar performance metric on a validation set,
-which might overlook data quality issues or domain-specific constraints.
-%
-Although this strategy can yield competitive predictive accuracy,
-it reinforces a predominantly model-centric paradigm.
+\Ac{MLOps}, instead, concerns the operational lifecycle of \ac{ML} systems,
+including reproducible training, versioning, deployment, monitoring, and
+controlled model updates~\cite{DBLP:conf/nips/SculleyHGDPECYC15,mlopsGoogle2024}.
 
-\Ac{AutoML} approaches generally treat datasets as static inputs and rarely incorporate structured domain knowledge about data and domain semantics.
+Although \ac{AutoML} performs well on many benchmarks~\cite{he2021automl},
+its integration into \ac{MLOps} pipelines exposes important limitations.
 %
-As a result,
-the system optimizes models under the assumption that the dataset is correct and complete.
-%
-The absence of mechanisms to encode and reason about the meaning and provenance of data provenance limits the ability of \ac{AutoML} to support data-centric refinement.
+The reason is that the two approaches automate different aspects of \ac{ML}:
+\ac{AutoML} typically automates search and \emph{optimization} over candidate models or
+pipelines,
+whereas \ac{MLOps} automates \emph{lifecycle} execution through workflows that should
+remain reproducible and inspectable.
 
-Explainability is also a challenge since \ac{AutoML} approaches often involve stochastic search procedures,
-parallel exploration strategies,
-and complex model ensembles,
-making the overall optimization process yet-another black box to the data scientist.
+Most \ac{AutoML} approaches emphasize \ac{HPO}, model selection, and pipeline
+search.
 %
-The final selected model may even be an ensemble that is discovered through opaque search processes.
+They mainly improve performance by exploring large spaces of model families,
+preprocessing choices, and training hyperparameters.
 %
-In environments where auditability and transparency are required, these characteristics are further issues to consider.
+Although this strategy can achieve strong predictive performance,
+it remains predominantly model-centric:
+% the automation is directed toward finding a high-performing model rather than
+making the broader \ac{ML} lifecycle reproducible, auditable, and controllable,
+is not a goal.
+
+% This creates a mismatch with \ac{MLOps} expectations.
+Conversely,
+%
+% In
+in \ac{MLOps}, 
+automation is not only a way to reduce human effort;
+it is also a mechanism for enforcing \emph{reproducibility} of the workflow.
+%
+Human operators remain able to inspect, modify, approve, and replay the \ac{ML} process.
+%
+By contrast, 
+\ac{AutoML} systems often expose only a limited view of 
+% the search space, 
+% the explored candidates, 
+% and 
+the rationale behind the selected solution.
+%
+As a result, 
+they may produce useful models while offering weak support for %the
+operational transparency. %required in production-oriented workflows.
+
+\Ac{AutoML} also tends to treat datasets as static inputs and rarely exploits
+knowledge about data and domain semantics.
+%
+Consequently, 
+it optimizes models as if the dataset were correct, complete, and representative of the problem.
+%
+Without mechanisms to encode and reason about data meaning, provenance, and
+quality, \ac{AutoML} struggles to support data-centric refinement.
+%
+% This limitation is especially relevant in \ac{MLOps} settings, where datasets
+% evolve over time and where changes in data distribution, collection processes,
+% or labeling assumptions must be tracked and acted upon.
+
+Inspectability and explainability are additional challenges.
+%
+\Ac{AutoML} often encapsulates 
+stochastic search, 
+parallel exploration,
+meta-learning, 
+and 
+complex ensembling strategies,
+thereby turning optimization
+itself into another black box for the data scientist.
+%
+The final model is %may be an ensemble 
+selected through an opaque search process,
+making it difficult to understand not only the model's predictions 
+but also \emph{why} that model was selected in the first place.
+%
+Where auditability, accountability, and transparency matter, 
+these characteristics become central limitations 
+for the adoption of \ac{AutoML} inside \ac{MLOps} pipelines.
 
 \subsection{Agentic AI for controlled automation}
 \label{subsec:agentic-ai-for-controlled-automation}
