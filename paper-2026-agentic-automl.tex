@@ -39,56 +39,44 @@
 
 \begin{frontmatter}
 
-\title{A Data-Centric, Specification-Driven Architecture for Agentic \acl{AutoML}}
+\title{A Data-Centric, Specification-Driven Architecture for Agentic \acs{AutoML}}
 \input{myauthors}
 
 %% Abstract
 \begin{abstract}
-Data-Centric \ac{AI} emphasizes the improvement of data quality and curation as the primary driver of the performance of machine learning models.
+Current \ac{AutoML} systems are largely model-centric: 
+they mainly automate algorithm selection and hyperparameter optimization, 
+while treating data-centric choices, workflow knowledge, and decision rationale as external to the automation process.
 %
-However, modern \ac{ML} systems are characterized by a fundamental duality between integrating human expertise and automation.
+This creates a gap between the practical needs of \ac{MLOps} and the principles of Data-Centric \ac{AI}, 
+where data quality, preprocessing, feature engineering, and domain constraints play a central role 
+in achieving robust and trustworthy \ac{ML} outcomes.
 %
-\ac{AutoML} has substantially reduced the cost of model selection and hyperparameter tuning,
-yet most existing systems remain predominantly model-centric and insufficiently aligned with \ac{MLOps} requirements
-such as controllability, traceability, and explainability.
+In this paper, 
+we propose a data-centric, specification-driven architecture for agentic \ac{AutoML} 
+that aims to automate the end-to-end generation and execution of \ac{ML} pipelines 
+while preserving human control and explainability.
 %
-In practice,
-automated decisions about data preprocessing, pipeline structure, and validation strategies
-are often implicit, opaque, and difficult to revise,
-despite their dominant impact on downstream model behaviour.
+Our approach is centered on an explicit specification language 
+through which practitioners can encode 
+their data science knowledge
+in a form that is both human- and machine-interpretable.
 %
-% This limits the adoption of Data-Centric \ac{AI} principles,
-% where explicit reasoning about data assumptions, transformations, and domain knowledge is central.
+On top of this representation, 
+we propose an agentic architecture in which software agents combine 
+symbolic reasoning 
+with \ac{LLM}-based code generation 
+to derive admissible pipelines, 
+synthesize executable -- and inspectable -- implementations, 
+run them systematically, 
+and 
+trace the decisions taken throughout the process.
 %
-In this paper,
-we propose a specification-driven, Data-Centric \textit{Agentic} \ac{AI} architecture. % for end-to-end \ac{AutoML}.
+The resulting perspective repositions automation from black-box optimization toward controlled, knowledge-guided workflow construction.
 %
-The approach relies on a human-readable specification language
-that allows data scientists to explicitly encode data-related assumptions, transformation constraints, evaluation criteria,
-and to design preferences across the entire machine learning pipeline.
-%
-\acp{LLM} are embedded within a controlled agent loop to reason over this specification,
-generate and validate executable execution plans,
-synthesize pipeline code,
-and
--- last but not least --
-produce structured explanations of the decisions taken.
-%
-Crucially,
-algorithmic components and optimization routines are kept separate from \ac{LLM}-based reasoning,
-ensuring reproducibility and controlled automation.
-%
-We present the overall architecture, a working prototype, and an empirical evaluation on heterogeneous datasets,
-to assess effectiveness, explainability, and Data-Centric controllability.
-%
-The results show that the proposed approach extends \ac{AutoML} beyond model-centric optimization
-by enabling iterative refinement of machine learning pipelines,
-improved transparency of design choices,
-and tighter integration with \ac{MLOps} practices such as experiment tracking and reproducibility.
-%
-We conclude by discussing limitations,
-risks associated with \ac{LLM}-based automation,
-and future directions toward trustworthy, specification-driven systems.% \ac{AutoML} systems.
+By treating the specification as the primary artefact, 
+the proposal supports reproducibility, observability, and iterative human refinement, 
+thus providing a foundation for explainable and data-centric \ac{AutoML}.
 \end{abstract}
 
 %%Graphical abstract
