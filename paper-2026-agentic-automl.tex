@@ -751,81 +751,78 @@ reducing uncontrolled autonomy while preserving the flexibility of \ac{LLM}-base
 \section{Problem Statement and Formalization}
 \label{sec:problem-statement-and-assumptions}
 
-\ac{ML} projects are commonly described as a pipeline that starts from data provisioning and ends with model training, validation, and deployment.
+\ac{ML} projects are often described as pipelines that run from data provisioning to model training, validation, and deployment.
 %
 In practice,
-however,
-this abstraction hides a more intricate reality.
+this view is too simple.
 %
 Between data acquisition and deployment,
-practitioners routinely perform data cleaning, transformation, augmentation, feature engineering, model selection, hyperparameter tuning, cross-validation, and, in some cases, ensembling.
+practitioners often perform data cleaning, transformation, augmentation, feature engineering, model selection, hyperparameter tuning, cross-validation, and sometimes ensembling.
 %
-Moreover,
-these activities are rarely executed once in a strictly linear order.
+These activities also rarely occur once in a fixed linear order.
 %
-They are typically iterative, interleaved, and mutually dependent.
+Instead,
+they are iterative, interleaved, and interdependent.
 %
-For instance,
-feature engineering choices depend on the class of models under consideration,
-while model selection is often influenced by the transformations that are feasible or advantageous for the available data.
+For example,
+feature engineering depends on the models under consideration,
+while model selection depends on which transformations are feasible or beneficial for the available data.
 
-Despite the centrality of these practices,
-much of the knowledge required to execute them effectively remains either implicit in textbooks or embedded in the experience of expert practitioners.
+Despite their centrality,
+much of the knowledge needed to carry out these practices effectively remains implicit in textbooks or in experts' experience.
 %
 This has four consequences.
 %
 First,
-mastering data-science workflows is difficult,
+data-science workflows are hard to master,
 especially for non-experts,
 because the relevant decisions involve many interacting assumptions and dependencies.
 %
 Second,
-automation is limited,
-because many choices are still made on the basis of tacit heuristics that are not encoded in machine-interpretable form.
+automation remains limited,
+because many choices still rely on tacit heuristics that are not encoded in machine-interpretable form.
 %
 Third,
 explanation is hindered,
-because the rationale behind a successful workflow is usually not recorded in a structured and retrievable way.
+because the rationale behind a successful workflow is usually not recorded in a structured, retrievable form.
 %
 Fourth,
-reproducibility is weakened,
+reproducibility suffers,
 because without an explicit trace of the decisions taken,
-it is difficult to reconstruct the exact process that produced a given model.
+reconstructing the exact process that produced a model is difficult.
 
-Existing research directions only partially address these issues.
+Existing research addresses these issues only in part.
 %
-The AutoML community has made substantial progress in automating algorithm selection and hyperparameter tuning,
-while the MLOps community has improved orchestration, traceability, and lifecycle management.
+The \ac{AutoML} community has made substantial progress in automating algorithm selection and hyperparameter tuning,
+while the \ac{MLOps} community has improved orchestration, traceability, and lifecycle management.
 %
 However,
-both perspectives tend to concentrate on restricted portions of the overall workflow,
+both perspectives focus on limited parts of the overall workflow,
 -- most notably the training stage --,
-and neither provides a general mechanism to encode data-science knowledge explicitly,
-exploit it operationally across the full workflow,
+and neither offers a general mechanism to encode data-science knowledge explicitly,
+use it across the full workflow,
 and
 explain the resulting decisions.
 %
-Accordingly,
-the broader end-to-end process remains difficult to automate, difficult to inspect, and difficult to revise.
+As a result,
+the broader end-to-end process remains hard to automate, inspect, and revise.
 
 In this paper,
 we address the following problems:
 %
 \begin{enumerate}[label=(\textbf{P\arabic*})]
     \item\label{prob:knowledge-encoding} provide data scientists with a way to express data-science knowledge in a machine-interpretable form;
-    \item\label{prob:workflow-automation} leverage such knowledge to automate the execution of the whole \ac{ML} workflow, not just isolated sub-tasks;\malasidenote{cosi P2 sembra legato a P1, invece farei in modo che siano problemi già esistenti, a sè stanti. lascio una mia proposta commentata qua sotto}
-    % \item\label{prob:workflow-automation} automate the execution of the whole \ac{ML} workflow starting from a knowledge base;
+    \item\label{prob:workflow-automation} leverage such knowledge to automate the execution of the whole \ac{ML} workflow, not just isolated sub-tasks;
     \item\label{prob:explanation} trace and explain the sequence of decisions that leads from a dataset and a predictive goal to a satisfactory model.
 \end{enumerate}
 
-Problem \ref{prob:knowledge-encoding} concerns the design of a language that is both human- and machine-interpretable,
-and
-that enables practitioners to encode and revise data-science practices.
+Problem \ref{prob:knowledge-encoding} concerns the design of a language that is both human- and machine-interpretable
+and that lets practitioners encode and revise data-science practices.
 %
-Such practices include, at least, the following aspects:
+These practices include at least the following aspects:
 \begin{enumerate}
     \item the admissible steps of the workflow and their possible ordering,
-    e.g., data preprocessing $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training $\rightarrow$ validation $\rightarrow$ deployment;\malasidenote{deployment direi che non lo gestiamo, soprattutto nella specifica}
+    e.g., data preprocessing $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training $\rightarrow$ validation;
     %
     \item the algorithms or procedures that may implement each step,
     e.g., missing-value imputation in preprocessing or one-hot encoding in feature engineering;
@@ -841,89 +838,84 @@ Such practices include, at least, the following aspects:
 
 Problem \ref{prob:workflow-automation} concerns the automatic execution of the workflow defined by such a specification.
 %
-Given a \ac{ML} problem instance,
+Given an \ac{ML} problem instance,
 the system should determine which steps to perform,
 which algorithms to instantiate at each step,
 and
 which hyperparameter values to select for each algorithm.
 %
 Operationally,
-the workflow can be regarded as a computational process that
-takes as input a dataset and a predictive goal,
-and
-produces as output a trained model together with the artefacts needed to evaluate and deploy it.
+the workflow is a computational process that
+takes a dataset and a predictive goal as input
+and produces a trained model together with the artefacts needed for evaluation and deployment.
 %
-In this work,
-for the sake of clarity,
+For clarity,
 we focus on supervised predictive tasks in which the goal is to predict a target variable already represented as a column in the dataset.
 %
 Under this assumption,
-the target task is inferred from the target type:
+the task is inferred from the target type:
 classification when the target is categorical, regression when it is numerical.
 
 Problem \ref{prob:explanation} concerns observability and intelligibility.
 %
-An automated workflow should not merely return a model;
+An automated workflow should not only return a model;
 it should also produce a structured account of the decisions made along the way.
 %
-This includes,
+This requires,
 on the one hand,
-a detailed trace of the execution process and,
+a detailed execution trace and,
 on the other hand,
-mechanisms to summarize and explain that trace in terms understandable to human practitioners.
+mechanisms to summarize and explain that trace in terms understandable to practitioners.
 %
 Concretely,
 this means recording decisions such as why a task was treated as classification rather than regression,
 why a preprocessing step was enabled or inhibited,
-why one family of models was explored before another,
+why one model family was explored before another,
 and
-how empirical evidence from the data or from intermediate evaluation results influenced subsequent choices.
+how evidence from the data or from intermediate evaluation results influenced later choices.
 %
-The purpose is not only transparency,
+The goal is not only transparency,
 but also persuasion:
 users should be able to assess the correctness, exhaustiveness, and practical adequacy of the generated solution.
 
 To address these problems,
-in the next subsection we present an overview of the research line pursued in this work.
+the next subsection outlines the research line pursued in this work.
 
 \subsection{Research Line Overview}
 \label{subsec:overview-of-the-research-line}
 
-\Cref{fig:research-line} summarises our research line aimed at addressing the problems outlined above,
-as well as,
-on the longer term,
+\Cref{fig:research-line} summarises the research line through which we address the problems above
+and,
+in the longer term,
 the broader vision of Data-Centric \ac{AutoML}.
 
-Our vision revolves around the existence of an explicit \emph{specification}
+Our vision centres on an explicit \emph{specification}
 that encodes how data science should be carried out,
-hence addressing problem \ref{prob:knowledge-encoding}.
+thus addressing problem \ref{prob:knowledge-encoding}.
 %
-Such specification
--- whose actual design is described in \Cref{sec:specification-language} --
-would encode methodological knowledge about how to perform \ac{ML} workflows,
-that would otherwise remain informal,
-and turns it into a representation that can be inspected, edited, executed, and revised by humans,
-as well as interpreted and operationalised by software agents.
+This specification
+-- whose design is described in \Cref{sec:specification-language} --
+would encode methodological knowledge about \ac{ML} workflows that would otherwise remain informal,
+turning it into a representation that humans can inspect, edit, execute, and revise,
+and that software agents can interpret and operationalise.
 %
 In this sense,
 the specification acts as a \emph{declarative} interface between human expertise and automated \ac{ML} execution:
-practitioners describe what they know about data-science practices in a structured form,
-and then autonomous software agents can take care of applying that knowledge to concrete datasets and predictive goals.
+practitioners describe data-science practices in a structured form,
+and autonomous software agents apply that knowledge to concrete datasets and predictive goals.
 %
-At the same time,
-human experts may extend or revise the specification to reflect new insights, best practices, or domain-specific requirements,
-of possibly to correct errors, omissions, or nuances that were not captured in the initial version
-and that were spotlighted by some prior execution of the system.
+Human experts may also extend or revise the specification to reflect new insights, best practices, or domain-specific requirements,
+or to correct errors, omissions, or nuances missed in the initial version
+and exposed by prior executions of the system.
 %
-In this way,
-data scientists can focus on devising criteria to process data effectively rather than on low-level coding details,
-hence supporting a Data-Centric perspective on \ac{AutoML}.
+This lets data scientists focus on defining effective data-processing criteria rather than on low-level coding,
+thereby supporting a Data-Centric perspective on \ac{AutoML}.
 
-We also envision that the aforementioned specification could be operationalised into some actual \ac{AutoML} workflow,
-by means of an agentic system
+We also envision operationalising the specification into an actual \ac{AutoML} workflow
+through an agentic system
 that combines \ac{LLM}s' and symbolic reasoning capabilities
-to generate the code of \ac{ML} pipelines%
----hence addressing problem \ref{prob:workflow-automation}.
+to generate \ac{ML} pipeline code%
+---thus addressing problem \ref{prob:workflow-automation}.
 %
 More precisely,
 a software agent would
@@ -938,25 +930,25 @@ a software agent would
 \end{inlinelist}
 
 Moreover,
-for the sake of efficiency and effectiveness,
-the code generation phase \ref{phase:code-gen} would produce state-of-the-art Python code,
-involving well-known \ac{ML} libraries such as \texttt{scikit-learn}, \texttt{pandas} and the alike,
-so to avoid to re-invent the wheel and to leverage the best practices already embedded in those libraries,
-while keeping generated code other than\malasidenote{typo?} readable and maintainable by human practitioners%
----other than reusable.
+for efficiency and effectiveness,
+the code generation phase \ref{phase:code-gen} would produce state-of-the-art Python code
+using well-known \ac{ML} libraries such as \texttt{scikit-learn}, \texttt{pandas}, and the like,
+thereby avoiding the reinvention of existing solutions,
+leveraging the best practices embedded in those libraries,
+and keeping the generated code readable, maintainable, and reusable for human practitioners.
 
 Traceability and explainability
 -- namely, problem \ref{prob:explanation} --
-would be achieved by letting both the agent and the generated scripts rely onto well-established \ac{MLOps} tools and practices
+would be achieved by having both the agent and the generated scripts rely on established \ac{MLOps} tools and practices
 such as version control, logging, and experiment tracking.
 
 Furthermore,
 because pipeline generation is automated yet explainable,
-the specification also enables an iterative human-in-the-loop process.
+the specification enables an iterative human-in-the-loop process.
 %
-A data scientist may inspect either the final generated workflow or the intermediate explanations produced during execution,
+A data scientist may inspect either the final workflow or the intermediate explanations produced during execution,
 identify inadequacies or omissions in the encoded knowledge,
-modify the specification accordingly,
+revise the specification accordingly,
 and relaunch the process.
 %
 The research line is therefore not limited to one-shot automation.
@@ -965,26 +957,25 @@ It supports a cycle of continuous refinement in which
 explicit knowledge,
 automated execution,
 and
-generated explanations mutually inform one another.
+generated explanations inform one another.
 %
 This iterative loop is one of the main reasons for treating the specification as the primary object of study.
 
-Our vision is also a key enable for intriguing future directions in which
+Our vision also opens future directions in which
 the specification is not only manually authored and revised by human practitioners,
 but also automatically extracted and updated from textual and semi-structured sources.
 %
-Indeed,
-once the specification is recognised as the pivotal artefact,
-it becomes natural to ask whether an initial version of it can be inferred,
+Once the specification is recognised as the pivotal artefact,
+it becomes natural to ask whether an initial version can be inferred,
 at least partially,
-from textual and semi-structured sources such as
+from sources such as
 technical documentation, code repositories, comments, books, best-practice guides, or regulatory documents.
 %
 This is a promising direction,
 and one in which agents and \ac{LLM} may again play a major role.
 %
 However,
-in this paper we treat that problem as a future work:
+in this paper we treat that problem as future work:
 we assume that relevant knowledge has already been distilled into a structured specification,
 and focus on how such a specification can drive end-to-end, explainable \ac{AutoML}.
 
