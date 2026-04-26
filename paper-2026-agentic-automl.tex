@@ -2133,76 +2133,6 @@ the parametric training script to be used by the execution backend,
 and an explanatory document that supports inspection, reproducibility, and communication with end users.
 
 
-% \begin{itemize}
-%   \item Macro steps: 1. generate execution plan as a DAG, 2. verify the plan, 3. generate the code, 4. execute the code
-%   %
-%   \begin{itemize}
-%     \item meanwhile, collect artefacts, models, metrics, and parameters via MLflow
-%     \item log explanations about decisions being taken along the way
-%   \end{itemize}
-
-%   \item About step 1 and 2 (generate execution plan as a DAG and verify the plan)
-%   \begin{itemize}
-%     \item define how the DAG is structured (meaning of nodes, and edges) motivate why DAG
-%     \item explain principles behind the conversion from specification to DAG
-%     \item Reason-Generate-Validate loop for agents to iteratively create the DAG via LLM calls
-%     %
-%     \begin{itemize}
-%       \item in the paper: present LangGraph state machine (without mentioning LangGraph explicitly)
-%     \end{itemize}
-%     \item The approach ensures the generated plan is valid, but need to explain what valid means in this context
-%     \begin{itemize}
-%       \item what validation checks are performed?
-%     \end{itemize}
-%   \end{itemize}
-
-%   \item About step 3 and 4 (generate the code and execute the code)
-%   \begin{itemize}
-%     \item Shape of the target code, pick the best among the following hypotheses:
-%     \begin{enumerate}
-%       \item a single monolithic Python script with all steps, optionally not executed depending on command line or env variables
-%       \item multiple Python scripts with redundancies (copy pasted code among scripts)
-%       \item multiple Python scripts with shared modules (e.g., utils.py) to avoid redundancies
-%       \item single Jupyter notebook with all steps in different cells, possibly leveraging shared modules
-%     \end{enumerate}
-%     \item Explain principles behind the conversion from DAG to code
-%     %
-%     \begin{itemize}
-%       \item this is where we say that DAG \textbf{paths} are enumerated and each path is converted to code
-%     \end{itemize}
-%     \item Reason-Generate-Validate loop for agents to iteratively create the code via LLM calls
-%     \item The approach ensures the generated code is valid, but need to explain what valid means in this context
-%     \begin{itemize}
-%       \item what validation checks are performed?
-%       \item mention unit-test generation approach
-%     \end{itemize}
-%   \end{itemize}
-
-%   \item About explanations
-%   \begin{itemize}
-%     \item What is being explained?
-%     \begin{itemize}
-%       \item the decision making behind how the ML pipeline is designed
-%     \end{itemize}
-%     \item Who is explaining and to whom?
-%     \begin{itemize}
-%       \item The overall AutoML system should be able to explain its choices...
-%       \item ... to the end user, the one who will eventually run the ML pipeline or exploit its outcomes
-%     \end{itemize}
-%     \item How? (What is an explanation in this context?)
-%     \begin{itemize}
-%       \item natural language text + charts or tables describing insights gathered about the data along the way, and how they influenced the design of the pipeline
-%       \item TODO: define actual format
-%     \end{itemize}
-%     \item When is the explanation being generated? Where is the user supposed to see it?
-%     \begin{enumerate}
-%       \item either in the final script (comments) or in the final notebook (text cells),
-%       \item or along the way in the form of logs (command line output, or MLflow logs),
-%       \item or both
-%     \end{enumerate}
-%   \end{itemize}
-% \end{itemize}
-
 \section{Prototype Implementation and Technical Details}
 
 Provide some major technical details, such as:
@@ -2221,9 +2151,28 @@ Provide some major technical details, such as:
 \subsection{Experimental design}
 \label{subsec:experimental-design}
 
-\mmnote{Add general intro about the experimental evaluation, its goals, and its structure.}
+The experimental evaluation is designed to assess the effectiveness of the proposed agentic specification-driven \ac{AutoML} framework along two complementary axes:
+(i) predictive performance of the automatically generated machine learning pipelines, and
+(ii) quality and utility of the explanations produced during the pipeline generation and execution process.
+
+To this end, we define a single unified experimental setup applied consistently across all datasets described in \Cref{subsubsec:datasets}.
+%
+All experiments follow the same execution protocol and computational budget,
+while the analysis of results is subsequently decomposed into two distinct perspectives:
+performance analysis and explainability analysis.
+%
+The system is evaluated under a fixed computational budget defined in the experimental configuration, including:
+a maximum of 30 pipelines to explore,
+up to 8 parallel workers,
+a maximum of 10 generation attempts per pipeline,
+and a total time budget of 2 hours per run.
+%
+All executions are fully tracked using an experiment logging backend (based on MLflow in the implementation),
+enabling reproducibility and post-hoc analysis of both predictive outcomes and explanation artifacts.
+
 
 \subsubsection{Datasets}
+\label{subsubsec:datasets}
 
 \input{tables/datasets}
 
