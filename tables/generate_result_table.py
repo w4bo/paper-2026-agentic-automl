@@ -1,37 +1,51 @@
 import pandas as pd
 import numbers
+from pathlib import Path
 
-model = "gemini-3_1"
-df = pd.read_csv(f"{model}-results.csv")
+INPUT_DIR = Path(__file__).parent
+OUTPUT_DIR = Path(__file__).parent
 
-columns_to_keep = [
-    "Dataset",
-    "Best Pipeline",
-    "Validation Metric",
-    "Best Test-set Score",
-    "Baseline",
-    "Actual Time",
-    "Equivalent Time",
-    "LLM Inference Time",
-    "ML Training Time",
-    "Actual Pipelines",
-    "Input Tokens",
-    "Output Tokens",
-    "Total Tokens",
-    "Putative Cost ($)",
-    "Problem"
-]
+DATASET_NAME_MAP = {
+    "wilt": "Wilt",
+    "texture": "Texture",
+    "madelon": "Madelon",
+    "har": "HAR",
+    "adult": "Adult",
+    "mnist_784": "MNIST_784",  # NO escape qui
+    "ames_housing": "Ames Housing",
+    "california_housing": "California Housing",
+    "auto_mpg": "Auto MPG",
+}
 
-df = df[columns_to_keep]
+def pretty_dataset_name(name: str) -> str:
+    return DATASET_NAME_MAP.get(str(name).lower(), str(name))
 
-df_class = df[df["Problem"] == "classification"].drop(columns=["Problem"])
-df_reg = df[df["Problem"] == "regression"].drop(columns=["Problem"])
+def pretty_model_name(name: str) -> str:
+    name = name.replace("-", " ")
+    parts = name.split()
 
+    pretty_parts = []
+    for p in parts:
+        if "_" in p and all(x.isdigit() for x in p.split("_")):
+            pretty_parts.append(p.replace("_", "."))
+        else:
+            pretty_parts.append(p.capitalize())
+
+    return " ".join(pretty_parts)
+
+# ------------------------
+# Formatting
+# ------------------------
 def format_value(v):
+    # Gestione NaN (CRUCIALE)
+    if pd.isna(v):
+        return ""
+
     if isinstance(v, numbers.Number):
         if isinstance(v, int):
-            return str(v)
-        return f"{v:.3f}"
+            return f"{v:,}"
+        return f"{v:,.3f}"
+
     return str(v)
 
 def latex_escape(s):
@@ -46,40 +60,128 @@ def latex_escape(s):
          .replace("}", "\\}")
     )
 
+# ------------------------
+# Column format
+# ------------------------
+def build_column_format(columns):
+    fmt = []
+    for col in columns:
+        if "Time" in col:
+            fmt.append("c")  # tempi centrati
+        elif col in [
+            "Best Test-set Score",
+            "Actual Pipelines",
+            "Input Tokens",
+            "Output Tokens",
+            "Total Tokens",
+            "Putative Cost ($)"
+        ]:
+            fmt.append("r")  # numeri a destra
+        else:
+            fmt.append("l")
+    return "".join(fmt)
+
+# ------------------------
+# Rows
+# ------------------------
 def df_to_latex_rows(df):
     rows = []
     for _, row in df.iterrows():
-        values = [latex_escape(format_value(v)) for v in row]
+        values = []
+        for v in row:
+            val = format_value(v)
+            val = latex_escape(val)
+            values.append(val)
         rows.append(" & ".join(values) + " \\\\")
     return rows
 
-latex = []
-latex.append("\\begin{table*}[t]")
-latex.append("\\centering")
-latex.append("\\small")
-latex.append("\\resizebox{\\textwidth}{!}{%")
+def process_file(csv_path):
+    raw_model_name = csv_path.stem.replace("-results", "")
+    model_name = pretty_model_name(raw_model_name)
 
-num_cols = len(df_class.columns)
-latex.append("\\begin{tabular}{" + "l" * num_cols + "}")
-latex.append("\\hline")
+    df = pd.read_csv(csv_path)
 
-header = " & ".join([latex_escape(c) for c in df_class.columns]) + " \\\\"
-latex.append(header)
+    # Pretty dataset names
+    df["Dataset"] = df["Dataset"].apply(pretty_dataset_name)
 
-latex.append("\\hline")
+    columns_to_keep = [
+        "Dataset",
+        "Best Test-set Score",
+        "Baseline",
+        "Actual Time",
+        "Equivalent Time",
+        "LLM Inference Time",
+        "ML Training Time",
+        "Actual Pipelines",
+        "Input Tokens",
+        "Output Tokens",
+        "Total Tokens",
+        "Putative Cost ($)",
+        "Problem"
+    ]
 
-latex.extend(df_to_latex_rows(df_class))
+    df = df[columns_to_keep]
 
-latex.append("\\hline")
+    df_class = df[df["Problem"] == "classification"].drop(columns=["Problem"])
+    df_reg = df[df["Problem"] == "regression"].drop(columns=["Problem"])
 
-latex.extend(df_to_latex_rows(df_reg))
+    columns = df_class.columns
+    col_format = build_column_format(columns)
 
-latex.append("\\hline")
-latex.append("\\end{tabular}")
-latex.append("}")
+    latex = []
+    latex.append("\\begin{table*}[t]")
+    latex.append("\\centering")
+    latex.append("\\small")
+    latex.append("\\resizebox{\\textwidth}{!}{%")
 
-latex.append("\\caption{Results summary}")
-latex.append("\\end{table*}")
+    latex.append(f"\\begin{{tabular}}{{{col_format}}}")
+    latex.append("\\hline")
 
-with open(f"{model}_result_table.tex", "w") as f:
-    f.write("\n".join(latex))
+    header = " & ".join([latex_escape(c) for c in columns]) + " \\\\"
+    latex.append(header)
+    latex.append("\\hline")
+
+    latex.extend(df_to_latex_rows(df_class))
+    latex.append("\\hline")
+    latex.extend(df_to_latex_rows(df_reg))
+
+    latex.append("\\hline")
+    latex.append("\\end{tabular}")
+    latex.append("}")
+
+    # Caption
+    class_datasets = ", ".join(df_class["Dataset"].tolist())
+    reg_datasets = ", ".join(df_reg["Dataset"].tolist())
+
+    caption = (
+        f"Results obtained with {model_name}. "
+        f"Balanced accuracy is used for classification tasks and RMSE for regression tasks. "
+        f"Classification datasets (first six): {class_datasets}. "
+        f"Regression datasets (last three): {reg_datasets}."
+    )
+
+    label = f"tab:{raw_model_name.replace('-', '_')}_results"
+
+    latex.append(f"\\caption{{{latex_escape(caption)}}}")
+    latex.append(f"\\label{{{label}}}")
+    latex.append("\\end{table*}")
+
+    output_path = OUTPUT_DIR / f"{raw_model_name}-table.tex"
+
+    with open(output_path, "w") as f:
+        f.write("\n".join(latex))
+
+    print(f"Generated: {output_path}")
+
+def main():
+    csv_files = list(INPUT_DIR.glob("*-results.csv"))
+
+    if not csv_files:
+        print("No CSV files found in tables/")
+        return
+
+    for csv_file in csv_files:
+        process_file(csv_file)
+
+if __name__ == "__main__":
+    main()
