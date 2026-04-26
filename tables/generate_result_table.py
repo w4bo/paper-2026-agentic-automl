@@ -11,7 +11,7 @@ DATASET_NAME_MAP = {
     "madelon": "Madelon",
     "har": "HAR",
     "adult": "Adult",
-    "mnist_784": "MNIST_784",  # NO escape qui
+    "mnist_784": "MNIST_784",
     "ames_housing": "Ames Housing",
     "california_housing": "California Housing",
     "auto_mpg": "Auto MPG",
@@ -33,11 +33,7 @@ def pretty_model_name(name: str) -> str:
 
     return " ".join(pretty_parts)
 
-# ------------------------
-# Formatting
-# ------------------------
 def format_value(v):
-    # Gestione NaN (CRUCIALE)
     if pd.isna(v):
         return ""
 
@@ -60,14 +56,11 @@ def latex_escape(s):
          .replace("}", "\\}")
     )
 
-# ------------------------
-# Column format
-# ------------------------
 def build_column_format(columns):
     fmt = []
     for col in columns:
         if "Time" in col:
-            fmt.append("c")  # tempi centrati
+            fmt.append("c")
         elif col in [
             "Best Test-set Score",
             "Actual Pipelines",
@@ -76,14 +69,11 @@ def build_column_format(columns):
             "Total Tokens",
             "Putative Cost ($)"
         ]:
-            fmt.append("r")  # numeri a destra
+            fmt.append("r")
         else:
             fmt.append("l")
     return "".join(fmt)
 
-# ------------------------
-# Rows
-# ------------------------
 def df_to_latex_rows(df):
     rows = []
     for _, row in df.iterrows():
@@ -101,7 +91,6 @@ def process_file(csv_path):
 
     df = pd.read_csv(csv_path)
 
-    # Pretty dataset names
     df["Dataset"] = df["Dataset"].apply(pretty_dataset_name)
 
     columns_to_keep = [
@@ -149,7 +138,6 @@ def process_file(csv_path):
     latex.append("\\end{tabular}")
     latex.append("}")
 
-    # Caption
     class_datasets = ", ".join(df_class["Dataset"].tolist())
     reg_datasets = ", ".join(df_reg["Dataset"].tolist())
 
