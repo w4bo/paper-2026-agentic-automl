@@ -143,9 +143,7 @@ def process_file(csv_path):
 
     caption = (
         f"Results obtained with {model_name}. "
-        f"Balanced accuracy is used for classification tasks and RMSE for regression tasks. "
-        f"Classification datasets (first six): {class_datasets}. "
-        f"Regression datasets (last three): {reg_datasets}."
+        f"Balanced accuracy is used for classification tasks (first six) and RMSE for regression tasks (last three). "
     )
 
     label = f"tab:{raw_model_name.replace('-', '_')}_results"

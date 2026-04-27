@@ -2266,7 +2266,7 @@ For each dataset, the system executes the full pipeline:
   \item parsing of the specification and generation of admissible pipelines via the pipeline planner,
   \item parallel execution of candidate pipelines,
   \item hyperparameter exploration within each pipeline,
-  \item evaluation on a held-out test set,
+  \item evaluation on a held-out test set (80-20 split),
   \item selection of the best-performing model.
 \end{enumerate}
 %
@@ -2290,8 +2290,6 @@ In particular, we assess whether the generated explanations:
 (iv) are informative enough to support human understanding and potential specification refinement.
 
 For ease of analysis, we show one example of generated explanation for a successful pipeline, and one example of generated explanation for a failed pipeline.
-\mmnote{Bisogna poi vedere se questa cosa la facciamo davvero}
-
 
 \subsection{Results}
 \label{subsec:results}
@@ -2299,10 +2297,18 @@ For ease of analysis, we show one example of generated explanation for a success
 \input{tables/gemini-3_1-flash-lite-table}
 \input{tables/gemini-2_5-flash-table}
 
-\begin{itemize}
-  \item Quantitative outcomes, charts tables, per experiment
-  \item References to code, datasets, and generated results
-\end{itemize}
+\Cref{tab:gemini_3_1_flash_lite_results,tab:gemini_2_5_flash_results} report the results obtained with \textit{Gemini 3.1 Flash Lite} and \textit{Gemini 2.5 Flash}, respectively, across the six classification and three regression datasets.
+
+Overall, both models generate pipelines that achieve competitive performance with respect to the baselines.
+\mmnote{Aggiungere più descrizione delle tabelle non appena si avranno i valori di baseline definitivi.}
+
+From an efficiency perspective, the two models exhibit different trade-offs.
+\textit{Gemini 3.1 Flash Lite} generally explores a larger portion of the search space, often successfully generating more pipelines (e.g., 25 vs 11 on \textit{MNIST\_784}), which contributes to improved performance but also results in higher token consumption.
+In contrast, \textit{Gemini 2.5 Flash} tends to be more conservative, leading to lower token usage but slightly reduced performance.
+
+Execution times are overall comparable, but the internal time distribution differs.
+\textit{Gemini 2.5 Flash} spends a larger fraction of time in \ac{LLM} inference, whereas \textit{Gemini 3.1 Flash Lite} shows a more balanced split between inference and ML training, suggesting a more effective interaction between the agentic loop and the underlying \ac{AutoML} components.
+
 
 \subsection{Discussion}
 
