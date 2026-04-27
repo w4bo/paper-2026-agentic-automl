@@ -1324,7 +1324,6 @@ produced by the planner into an executable and parametric Python script.
 %
 Executor agents are responsible for this process.
 
-
 Code generation aims to bridge the gap between the symbolic representation of a pipeline
 and a concrete training procedure that can be executed on actual data.
 %
@@ -1480,8 +1479,165 @@ another generation round is attempted,
 in compliance with the retry budget.
 
 \subsection{Pipeline Execution}
+\label{subsec:pipeline-execution}
 
-\gcnote{TODO: fill}
+Pipeline execution starts once an executor agent has successfully generated
+and validated a parametric script for some admissible pipeline.
+%
+At this point,
+the script is assumed to expose a fixed training interface,
+as discussed above,
+and to contain one parameter for each hyper-parameter associated with the candidates occurring in the pipeline.
+%
+The executor then attempts to run the script on the input dataset.
+%
+As shown in \cref{fig:executor-state-machine},
+execution is still part of the agentic control loop:
+runtime failures are not treated as terminal errors by default,
+but as feedback for the executor agent.
+%
+Whenever execution fails,
+the agent backtracks to the generation phase,
+unless the retry budget has already been exhausted.
+%
+Thus,
+generation and execution jointly implement a bounded retry loop,
+where the budget controls how many failed attempts may be tolerated before abandoning the pipeline.
+
+\paragraph{Test-set separation}
+Before any generated script is executed,
+the dataset is split into training and \emph{test} partitions.
+%
+This operation is performed once at the beginning of the execution phase,
+and the split ratio is provided as a configurable launch parameter.
+%
+All executions of all generated scripts are then trained on the same training partition.
+%
+The held-out test partition is not accessed by executor agents during training;
+it is instead reserved for the evaluator agent,
+which later compares the trained models under a common experimental protocol.
+%
+This design avoids incomparable evaluations across pipelines,
+because differences in the final scores can be attributed to the generated workflows
+and their hyper-parameter assignments,
+rather than to different train--test splits.
+
+\paragraph{Hyper-parameter exploration}
+For each admissible pipeline,
+execution consists of running the corresponding script under multiple hyper-parameter assignments.
+%
+Let
+$
+  \mathbf{p}
+  % =
+  % (s_1:c_1,\ldots,s_L:c_L)
+$
+be the pipeline implemented by the script,
+and let
+$
+  \mathcal{H}_{\mathbf{p}}
+  % =
+  % \bigcup_{\ell=1}^{L} \mathcal{H}_{c_\ell}
+$
+be the set of hyper-parameters exposed by the selected candidates.
+%
+For each hyper-parameter
+$h \in \mathcal{H}_{\mathbf{p}}$,
+the specification provides a finite domain $\Lambda_h$.
+%
+The executor therefore considers the Cartesian product
+%
+$
+  \Lambda_{\mathbf{p}}
+  =
+  \prod_{h \in \mathcal{H}_{\mathbf{p}}} \Lambda_h
+$
+%
+as the set of admissible hyper-parameter assignments for that pipeline.
+%
+Each element
+$\lambda_{\mathbf{p}} \in \Lambda_{\mathbf{p}}$
+corresponds to one concrete execution of the generated script.
+%
+In other words,
+the code-generation phase produces one parametric implementation per pipeline,
+whereas the execution phase materialises that implementation into several trained models,
+one for each explored assignment of the involved hyper-parameters.
+
+The execution process is parallelised at the pipeline level.
+%
+Given the set of admissible pipelines selected by the planner,
+the system spawns as many executor agents as the number of pipelines to be explored,
+within the limits imposed by the computational budget.
+%
+Consequently,
+code generation,
+validation,
+runtime repair,
+and execution may proceed concurrently for different pipelines.
+%
+This form of parallelism is deliberately coarse-grained:
+each executor agent is responsible for one admissible pipeline,
+including all its hyper-parameter assignments,
+while the global budget bounds the number of pipelines,
+generation retries,
+and executions that may be attempted.
+
+All execution artefacts are persisted in the logging backend,
+currently implemented with \texttt{MLflow}~\cite{zaharia2018accelerating}.
+%
+The logged structure mirrors the hierarchy of the exploration process.
+%
+At the first level,
+one experiment corresponds to the \ac{AutoML} problem instance,
+i.e.,
+the pair consisting of the input dataset and the user-provided specification.
+%
+At the second level,
+each admissible pipeline selected by the planner is represented as a distinct pipeline run,
+containing the generated script,
+the admissible step--candidate sequence,
+the validation outcome,
+and the explanation produced by the executor.
+%
+At the third level,
+each concrete hyper-parameter assignment for that pipeline is represented as a child run,
+containing the assigned hyper-parameter values,
+the execution trace,
+the trained model artefact,
+and any intermediate artefacts produced during fitting.
+%
+Thus,
+the logging hierarchy has three levels:
+one problem instance,
+many admissible pipelines,
+and multiple concrete executions for each pipeline.
+
+This hierarchical logging scheme serves two purposes.
+%
+First,
+it makes the exploration reproducible:
+for each trained model,
+one can recover the dataset split,
+the generating script,
+the pipeline structure,
+the hyper-parameter assignment,
+and the runtime trace that produced it.
+%
+Second,
+it provides the evaluator agent with a structured search history.
+%
+After execution terminates,
+the evaluator traverses the logged child runs,
+loads the corresponding trained models,
+evaluates them on the shared held-out test set,
+and selects the best model according to the metric specified at launch time.
+%
+The selected model can therefore be traced back not only to its numerical score,
+but also to the admissible pipeline,
+generated code,
+hyper-parameters,
+and execution evidence that led to it.
 
 \subsection{Explanation Generationte}
 
@@ -1723,22 +1879,22 @@ Non-LLM-based AutoML systems have advanced the automation of machine learning by
 This design choice contributes to their high reproducibility, robust error handling, and strong computational efficiency. 
 However, they still require substantial manual configuration and expert input, and lack of customizability.
 
-With the advent of agentic AI, recent research has explored the broader potential of the LLM agent system for comprehensive AutoML solutions.
-Recent contributions leverage Large Language Models (LLMs) also to automate different stages of the AutoML pipeline.
+With the advent of agentic AI, recent research has explored the broader potential of the LLM agent system for comprehensive \ac{AutoML} solutions.
+Recent contributions leverage Large Language Models (LLMs) also to automate different stages of the \ac{AutoML} pipeline.
 LLM-based approaches leverage generative models to construct complete machine learning pipelines, enabling end-to-end automation and the exploration of more flexible, potentially unbounded solution spaces. 
 This increased flexibility comes at the cost of lower reproducibility, due to the stochastic nature of large language models, as well as reduced reliability in error handling. 
-Additionally, LLM-based methods introduce significant generative overhead (in terms of money per used tokens and time necessary for the generation of pipelines) and may incur higher computational costs (e.g., AutoML frameworks leverage mathematical optimization techniques to drive the search of \textit{promising} solutions; FLAML \cite{DBLP:conf/kdd/0001W0Q22} also has early stop strategies to stop the computation of poorly performing pipelines).
+Additionally, LLM-based methods introduce significant generative overhead (in terms of money per used tokens and time necessary for the generation of pipelines) and may incur higher computational costs (e.g., \ac{AutoML} frameworks leverage mathematical optimization techniques to drive the search of \textit{promising} solutions; FLAML \cite{DBLP:conf/kdd/0001W0Q22} also has early stop strategies to stop the computation of poorly performing pipelines).
 
-Finally, both paradigms exhibit limited optimization explainability, albeit for different reasons: traditional AutoML methods rely on complex search heuristics, while LLM-based approaches are inherently constrained by the black-box nature of generative models.
-%A comparison between non-LLM-based and LLM-based AutoML approaches is reported in \Cref{tbl:automl}.
+Finally, both paradigms exhibit limited optimization explainability, albeit for different reasons: traditional \ac{AutoML} methods rely on complex search heuristics, while LLM-based approaches are inherently constrained by the black-box nature of generative models.
+%A comparison between non-LLM-based and LLM-based \ac{AutoML} approaches is reported in \Cref{tbl:automl}.
 
 \paragraph{Non-LLM-based frameworks}
-Several frameworks have been proposed, but many only focus on the modeling step of the ML pipeline~\cite{he2021automl}.
+Several frameworks have been proposed, but many only focus on the modeling step of the \ac{ML} pipeline~\cite{he2021automl}.
 TPOT~\cite{olson2016tpot}, Auto-WEKA~\cite{DBLP:conf/kdd/ThorntonHHL13}, and Auto-Sklearn~\cite{DBLP:journals/jmlr/FeurerEFLH22} are built on top of the Combined Algorithm Selection and Hyperparameter optimization (CASH) problem, which extends both the Algorithm selection problem and the Hyperparameter optimization problem, by searching for the best algorithm and also its hyperparameters for a given dataset.
 Other frameworks (e.g., Auto-Keras~\cite{DBLP:conf/kdd/JinSH19}) focused more on searching for deep learning models and support multi-modal and multi-task.
 More recently, FLAML~\cite{DBLP:conf/kdd/0001W0Q22} has outperformed the above-mentioned approaches.
 
-Newer AutoML frameworks also focus on end-to-end automation, such as~\cite{FranciaGP23} and~\cite{DBLP:conf/pakdd/FranciaGG24} which formalized and introduced AutoML for end-to-end pipelines, including data preprocessing.
+Newer \ac{AutoML} frameworks also focus on end-to-end automation, such as~\cite{FranciaGP23} and~\cite{DBLP:conf/pakdd/FranciaGG24} which formalized and introduced \ac{AutoML} for end-to-end pipelines, including data preprocessing.
 
 \paragraph{LLM-based frameworks}
 Several recent frameworks address end-to-end machine learning pipelines through LLM-driven and multi-agent approaches. 
@@ -1748,14 +1904,14 @@ MLZero \cite{DBLP:journals/corr/abs-2505-13941} extends this paradigm with a mul
 The semantic memory enhances the LLM's parametric knowledge with domain-specific information from external knowledge that is not constructed by humans but rather by the summarization agent (compresses relevant knowledge into concise paragraphs serving as queryable indices) and the condensation agent (transforms this knowledge into precise and streamlined guidance).
 Similarly, AutoML-Agent~\cite{DBLP:conf/icml/TriratJH25} adopts a coordinated multi-agent strategy to automate the full pipeline, from data processing and model selection to deployment, by decomposing the task into specialized roles. 
 
-Despite these advances, current approaches still exhibit key limitations, particularly in the lack of transparent optimization processes and insufficient integration of constraints and domain semantics from data scientists, motivating the need for more explainable and data-centric AutoML solutions.
+Despite these advances, current approaches still exhibit key limitations, particularly in the lack of transparent optimization processes and insufficient integration of constraints and domain semantics from data scientists, motivating the need for more explainable and data-centric \ac{AutoML} solutions.
 A detailed comparison of older contributions can be found in \cite{DBLP:conf/icml/TriratJH25}.
 
 \paragraph{Distinguishing features of our approach ??}
 
 \input{tables/feature_comparison.tex}
 
-\Cref{tbl:automl_papers} highlights the distinguishing characteristics of recent AutoML approaches, positioning our method with respect to both non-LLM and LLM-based frameworks. 
+\Cref{tbl:automl_papers} highlights the distinguishing characteristics of recent \ac{AutoML} approaches, positioning our method with respect to both non-LLM and LLM-based frameworks. 
 Non-LLM approaches such as HAMLET and FLAML provide constrained generation and hot-start capabilities, but only HAMLET supports end-to-end automation although the optimization process is a black-box and not interpretable. 
 Existing LLM-based systems enable flexible, end-to-end pipeline construction and often incorporate validation mechanisms, but they typically operate without explicit constraints, which can negatively impact reliability and reproducibility.
 Additionally, data scientists are only exploited to provide the first task specification, without further involvement in the optimization and refinement processes, and the resulting pipelines are not designed to be interpretable nor searchable (e.g., while the best pipeline could be the one using neural networks, the data scientist could still be interested in investing pipelines involving tree-based models to better understand the importance of the different features and their relationships).
@@ -1763,7 +1919,7 @@ Additionally, data scientists are only exploited to provide the first task speci
 In this context, our approach introduces a key advancement by combining the strengths of both paradigms. 
 Unlike prior LLM-based methods, it enforces \emph{constrained generation}, improving robustness and ensuring that produced pipelines adhere to well-defined rules. 
 At the same time, it maintains full end-to-end automation and integrates \emph{human-centered design}, allowing domain knowledge and user intent to guide the optimization process. 
-Furthermore, our method supports \emph{interpretable pipelines}, addressing a major limitation of traditional AutoML systems, it incorporates \emph{pipeline validation} to ensure correctness and reliability, and introduce \emph{searchability} through the data catalog. 
+Furthermore, our method supports \emph{interpretable pipelines}, addressing a major limitation of traditional \ac{AutoML} systems, it incorporates \emph{pipeline validation} to ensure correctness and reliability, and introduce \emph{searchability} through the data catalog. 
 Finally, \emph{zero-data cold start capabilities} means that our system enables efficient reuse of prior knowledge (if any), but can also be adopted without any knowledge from external sources (i.e., by adopting default specifications).
 
 \section{Conclusions and Future Work}
