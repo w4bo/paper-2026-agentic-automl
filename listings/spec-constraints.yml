@@ -1,23 +1,16 @@
-pipeline:
-  ...
-ordering:
-  ...
 constraints:
   - if: 
       step: classification
     forbid: [regression]
-
   - if:
       step:
         classification: knn
     require: [normalization, features]
-
   - if:
       step:
         regression: nn
     require: [normalization]
     forbid: [discretization]
-
   - if:
       dataset:
         has_feature:
@@ -25,7 +18,6 @@ constraints:
           is_target: true
           data_type: [categorical, integer]
     require: [classification]
-
   - if:
       dataset:
         feature:
