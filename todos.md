@@ -1,0 +1,5 @@
+- support more models and providers
+- optimize for token efficiency (redesigning prompts)
+- design and implement a more effective pipeline selection strategy
+- include cross-validation in the code generation (hence reworking prompts)
+- replace of plain gridsearch with more efficient HPO strategies (e.g., random search, Bayesian optimization, etc.)
