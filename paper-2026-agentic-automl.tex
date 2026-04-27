@@ -1480,7 +1480,7 @@ if execution fails at runtime,
 another generation round is attempted,
 in compliance with the retry budget.
 
-\subsection{Pipeline Execution}
+\subsection{Pipeline Execution and Explanation}
 \label{subsec:pipeline-execution}
 
 Pipeline execution starts once an executor agent has successfully generated
@@ -1559,12 +1559,14 @@ as the set of admissible hyper-parameter assignments for that pipeline.
 %
 Each element
 $\lambda_{\mathbf{p}} \in \Lambda_{\mathbf{p}}$
-corresponds to one concrete execution of the generated script.
+corresponds to one actual execution of the generated script.
 %
 In other words,
 the code-generation phase produces one parametric implementation per pipeline,
 whereas the execution phase materialises that implementation into several trained models,
 one for each explored assignment of the involved hyper-parameters.
+
+\paragraph{Parallelism}
 
 The execution process is parallelised at the pipeline level.
 %
@@ -1585,35 +1587,90 @@ while the global budget bounds the number of pipelines,
 generation retries,
 and executions that may be attempted.
 
-All execution artefacts are persisted in the logging backend,
-currently implemented with \texttt{MLflow}~\cite{zaharia2018accelerating}.
+\paragraph{Explanation generation}
+
+As the executor agent iteratively generates,
+validates,
+and
+executes code for a given pipeline,
+issues may arise at any stage of the process.
 %
-The logged structure mirrors the hierarchy of the exploration process.
+When this happens,
+if retry availables are still available,
+the executor agent may attempt to fix the issue by generating a new version of the code,
+possibly conditioned on the error message or the failed validation feedback.
+%
+Any successful execution of a pipeline is therefore the result of a sequence of generation attempts,
+some of which may have persuaded the agent to structure the code differently.
+
+For the sake of transparency and explainability,
+the executor finally produces a natural-language explanation
+of the whole generation--validation--execution process.
+%
+In doing so,
+the agent steers the \ac{LLM} to summarise whole conversational context,
+including the initial pipeline specification,
+the generated code,
+the validation feedback (in case of failed validation),
+the execution feedback (in case of failed execution),
+and the variations across generation attempts.
+
+The outcome is a textual file,
+explaining the final pipeline and its code.
+%
+The shape of these explanations is mildly constrained,
+but it is forced to include:
+\begin{inlinelist}
+  \item a user-friendly description of the steps and candidates included in the pipeline,
+  \item the purpose of each step and candidate in the pipeline,
+  \item a description of the pathway towards the final code,
+  including a motivation for the current code organization,
+  and a description of any problem that arose during generation and execution,
+  along with the corresponding solution.
+\end{inlinelist}
+
+The supplementary materials include examples of generated explanations.
+
+\subsection{Logging}
+\label{subsec:logging}
+
+\begin{figure}
+  \centering
+  \includegraphics[width=.7\linewidth]{figures/hierarchy.png}
+  \caption{
+    Hierarchical logging scheme for the execution artefacts produced during specification-driven \ac{AutoML}.
+    Dotted arrows denote metadata associations for entries at different levels of the hierarchy.
+  }
+  \label{fig:logging-hierarchy}
+\end{figure}
+
+All execution artefacts are persisted in the logging backend,
+currently implemented with \texttt{MLflow}~\cite{zaharia2018accelerating},
+in a hierarchical way.
+%
+The logged structure mirrors the 3-level hierarchy of the exploration process,
+as shown in \cref{fig:logging-hierarchy}.
 %
 At the first level,
 one experiment corresponds to the \ac{AutoML} problem instance,
-i.e.,
-the pair consisting of the input dataset and the user-provided specification.
+namely:
+user-provided specification plus input dataset;
+%
+possibly including metadata such as the date-time of execution.
 %
 At the second level,
-each admissible pipeline selected by the planner is represented as a distinct pipeline run,
-containing the generated script,
-the admissible step--candidate sequence,
-the validation outcome,
-and the explanation produced by the executor.
+there is one entry for each admissible pipeline selected by the planner.
+%
+Pipelines come with metadata involving their description
+(steps and candidates),
+as well as
+their generated code and explanation.
 %
 At the third level,
-each concrete hyper-parameter assignment for that pipeline is represented as a child run,
-containing the assigned hyper-parameter values,
-the execution trace,
-the trained model artefact,
-and any intermediate artefacts produced during fitting.
-%
-Thus,
-the logging hierarchy has three levels:
-one problem instance,
-many admissible pipelines,
-and multiple concrete executions for each pipeline.
+there is one entry for each run of each pipeline script,
+where metadata include hyper-parameter values,
+trained model artefacts,
+and their training statistics and performance.
 
 This hierarchical logging scheme serves two purposes.
 %
@@ -1627,36 +1684,13 @@ the hyper-parameter assignment,
 and the runtime trace that produced it.
 %
 Second,
-it provides the evaluator agent with a structured search history.
-%
-After execution terminates,
-the evaluator traverses the logged child runs,
-loads the corresponding trained models,
-evaluates them on the shared held-out test set,
-and selects the best model according to the metric specified at launch time.
-%
-The selected model can therefore be traced back not only to its numerical score,
-but also to the admissible pipeline,
-generated code,
-hyper-parameters,
-and execution evidence that led to it.
+it provides the evaluator agent with structured metadata organization,
+in order to simply the identification of the best model,
+as described in the next subsection.
 
 \subsection{Explanation Generationte}
 
 \gcnote{TODO: fill}
-
-% \subsection{Prototype Implementation and Technical Details}
-% TODO: this is for the appendix
-
-% Provide some major technical details, such as:
-% \begin{itemize}
-%   % \item examples of promots used for the different steps and examples of expected responses (DAG generation, code generation, validation, explanation)
-%   \item models being used, temperature, token limits, etc.
-%   \item technical details about the implementation of the agentic loop (e.g., LangGraph state machine, or custom implementation)
-%   \item examples of prompts for LLM-as-a-Judge approach for validation
-%   \item examples of automated tests being generated for code validation
-%   \item examples of generated code
-% \end{itemize}
 
 \section{Experimental Evaluation}
 \label{sec:experimental-evaluation}
