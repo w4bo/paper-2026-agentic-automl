@@ -1505,7 +1505,8 @@ $
 $,
 the executor agent produces a Python program implementing exactly the candidates
 $c_1, \ldots, c_L$ in the prescribed order,
-without having to re-check admissibility,\malasidenote{in realtà c'è comunque lo step di validate\_code\_compliance}
+without having to re-check admissibility,
+% \malasidenote{in realtà c'è comunque lo step di validate\_code\_compliance}
 which is already guaranteed by the pipeline planner.
 
 The generated script is parametric with respect to the hyper-parameters
@@ -1525,7 +1526,7 @@ so that pipeline can be re-executed multiple times with different hyper-paramete
 }
 
 Operationally,
-the target artifact is a Python script,\malasidenote{decidiamo per consistenza se usare artefact o artifact}
+the target artefact is a Python script,
 containing a function of the form
 \inlinePython{def train_model(X_train, y_train, ...)},
 where the additional arguments correspond to the selected hyper-parameters.
@@ -1605,7 +1606,7 @@ preserving their order.
 This design choice has two advantages.
 %
 First,
-it yields artifacts that are directly callable by executor agents.
+it yields artefacts that are directly callable by executor agents.
 %
 Second,
 it decouples structural synthesis from hyper-parameter search:
@@ -1677,7 +1678,7 @@ This execution-oriented validation is also the point where experiment tracking b
 In our prototype,
 each generated script is executed under \ac{MLflow} tracking,
 so that validation metrics,
-artifacts,
+artefacts,
 trained models,
 and failure traces can be recorded systematically.
 %
@@ -1687,7 +1688,7 @@ it provides an operational criterion for deciding whether the synthesized script
 but actually usable.
 
 Finally,
-once a satisfactory artifact has been produced,
+once a satisfactory artefact has been produced,
 the agent generates a human-readable explanation in Markdown.
 %
 Such explanation reports the steps composing the final pipeline,
@@ -1695,7 +1696,7 @@ the rationale behind their composition,
 and a concise summary of the issues encountered during the iterative generation process, if any.
 %
 The outcome of the overall module is therefore not limited to executable code,
-but includes a pair of complementary artifacts:
+but includes a pair of complementary artefacts:
 the parametric training script to be used by the execution backend,
 and an explanatory document that supports inspection, reproducibility, and communication with end users.
 
@@ -1735,7 +1736,7 @@ a maximum of 10 generation attempts per pipeline,
 and a total time budget of 2 hours per run.
 %
 All executions are fully tracked using an experiment logging backend (based on MLflow in the implementation),
-enabling reproducibility and post-hoc analysis of both predictive outcomes and explanation artifacts.
+enabling reproducibility and post-hoc analysis of both predictive outcomes and explanation artefacts.
 
 
 \subsubsection{Datasets}
