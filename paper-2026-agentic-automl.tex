@@ -1510,6 +1510,7 @@ generation and execution jointly implement a bounded retry loop,
 where the budget controls how many failed attempts may be tolerated before abandoning the pipeline.
 
 \paragraph{Test-set separation}
+\label{par:test-set-separation}
 Before any generated script is executed,
 the dataset is split into training and \emph{test} partitions.
 %
@@ -1691,9 +1692,76 @@ it provides the evaluator agent with structured metadata organization,
 in order to simply the identification of the best model,
 as described in the next subsection.
 
-\subsection{Explanation Generationte}
+\subsection{Evaluation and Model Selection}
+\label{sec:evaluation-model-selection}
 
-\gcnote{TODO: fill}
+\gcnote{Rimane da dire che le run sono testate sul validation set
+(splittato dal trainin set, che a sua volta era stato splittato dal dataset di partenza).
+Il validation set è lo stesso per tutte le run della stessa pipeline.}
+
+The evaluator agent is responsible for selecting the final model,
+and therefore the best pipeline,
+among those actually generated and executed by the executor agents.
+%
+This selection is empirical:
+the chosen solution is the one that performs best
+w.r.t. the runs completed for the current \ac{AutoML} problem instance%,
+% rather than with respect to the entire space of theoretically admissible pipelines.
+---in compliance with budget limitations.
+
+To this end,
+the evaluator traverses the hierarchy of logged artefacts shown in \cref{fig:logging-hierarchy}
+from the leaves to the root.
+%
+At the third level,
+each logged entry corresponds to one concrete run of a generated pipeline script,
+under a specific hyper-parameter assignment.
+%
+For each such run,
+the evaluator loads the corresponding trained model artefact
+and computes its predictive performance on the held-out test partition,
+which was separated by the executor agent before any training execution started
+(cf. \cref{par:test-set-separation}).
+%
+Since all candidate models are evaluated on the same test set,
+their scores are comparable under a common experimental protocol.
+%
+The particular performance metric to be optimised is specified as a launch parameter of the system.
+
+The evaluator then aggregates these results at the pipeline level.
+%
+For each second-level entry
+-- namely for each admissible pipeline explored by the system --,
+it identifies the best run among all the hyper-parameter assignments executed for that pipeline.
+%
+The corresponding pipeline entry is enriched with summary metadata,
+including the identifier of the selected run,
+the associated local-best model (and its hyper-parameters),
+and the achieved test-set performance.
+%
+Afterwards,
+the evaluator performs the same selection step at the experiment level:
+among the best models associated with each explored pipeline,
+it selects the overall best model for the current experiment.
+%
+The first-level experiment entry is then updated with metadata pointing to the selected pipeline,
+the selected run,
+and the resulting performance values.
+
+This bottom-up update of the logging hierarchy makes model selection explicit and inspectable.
+%
+The experiment-level entry records the final outcome of the \ac{AutoML} process,
+while pipeline-level entries preserve the best empirical configuration found for each explored workflow.
+%
+At the same time,
+all intermediate runs remain available in the logging backend.
+%
+The use of a backend equipped with a graphical interface
+-- such as \texttt{MLflow} in our implementation --,
+therefore allows users not only to retrieve the automatically selected model,
+but also to inspect any intermediate model,
+compare alternative pipelines or hyper-parameter assignments,
+and manually override the automatic selection when domain-specific considerations suggest doing so.
 
 \section{Experimental Evaluation}
 \label{sec:experimental-evaluation}
@@ -1721,7 +1789,6 @@ and a total time budget of 2 hours per run.
 %
 All executions are fully tracked using an experiment logging backend (based on MLflow in the implementation),
 enabling reproducibility and post-hoc analysis of both predictive outcomes and explanation artefacts.
-
 
 \subsubsection{Datasets}
 \label{subsubsec:datasets}
