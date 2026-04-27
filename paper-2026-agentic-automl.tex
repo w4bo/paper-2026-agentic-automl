@@ -897,6 +897,9 @@ parsable by software components,
 and 
 amenable to \ac{LLM}-based generation and revision.
 %
+This kind of specification is inspired by SKI-Lang~\cite{skilang}
+where YAML-like language is used to encode knowledge to be injected into a neural predictor.
+%
 The file comprehends four main sections:
 \texttt{pipeline},
 \texttt{ordering},
@@ -2030,7 +2033,7 @@ Summarizing, the main contributions of this work are the following:
 
 Future works will focus on some limitations of the current version of the system, including both technical and conceptual aspects.
 %
-On the technical side, a single provider (Google) and few models (Gemini 2.5 Flash and Gemini 3.1 Flash Lite) have been used.
+On the technical side, a single provider (Google) and few models (\emph{Gemini 2.5 Flash} and \emph{Gemini 3.1 Flash Lite}) have been used.
 %
 This is a minor limitation, since the integration of newer models and providers is straightforward,
 however it is still a point to be addressed because:
