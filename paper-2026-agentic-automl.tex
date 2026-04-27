@@ -1804,13 +1804,33 @@ In particular, we assess whether the generated explanations:
   \item are informative enough to support human understanding and potential specification refinement.
 \end{inlinelist}
 
-For ease of analysis, we show one example of generated explanation for a successful pipeline, and one example of generated explanation for a failed pipeline.
+For ease of analysis, we show one example of generated explanation for a successful pipeline.
 
 \subsection{Results}
 \label{subsec:results}
 
 \input{tables/gemini-3_1-flash-lite-table}
 \input{tables/gemini-2_5-flash-table}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figures/gemini-3_1-flash-lite/04_time_breakdown}
+    \caption{
+        Time breakdown for \textit{Gemini 3.1 Flash Lite} across datasets.
+        %The figure shows the total runtime (in hours) and the relative contribution of \ac{LLM} inference time and \ac{ML} training time.
+    }
+    \label{fig:gemini-3_1-flash-lite-time-breakdown}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figures/gemini-2_5-flash/04_time_breakdown}
+    \caption{
+        Time breakdown for \textit{Gemini 2.5 Flash} across datasets.
+        %The figure shows the total runtime (in hours) and the relative contribution of \ac{LLM} inference time and \ac{ML} training time.
+    }
+    \label{fig:gemini-2_5-flash-time-breakdown}
+\end{figure}
 
 \Cref{tab:gemini_3_1_flash_lite_results,tab:gemini_2_5_flash_results} report the results obtained with \textit{Gemini 3.1 Flash Lite} and \textit{Gemini 2.5 Flash}, respectively, across the six classification and three regression datasets.
 %
@@ -1822,35 +1842,96 @@ In particular, for Ames Housing we consider Gus Martins' results\footnote{\url{h
 for Auto MPG we use Ertu\u{g}rul Demir's work\footnote{\url{https://www.kaggle.com/code/datafan07/auto-mpg-eda-feature-engineering-and-regressions/notebook}},
 for California Housing we report Ahmed Mahmoud's notebook.\footnote{\url{https://www.kaggle.com/code/ahmedmahmoud16/california-housing-prices}}
 
+Both models generate pipelines that achieve competitive performance with respect to the baselines,
+often matching or surpassing them despite operating under a constrained computational budget and without task-specific tuning.
+%
+Across classification tasks,
+\textit{Gemini 3.1 Flash Lite} outperforms the baseline in 3 out of 6 datasets (\textit{Wilt}, \textit{HAR}, \textit{Adult}),
+matches or remains close in others,
+and shows only marginal degradation on more challenging benchmarks such as \textit{Madelon} and \textit{MNIST\_784}.
+%
+Similarly,
+\textit{Gemini 2.5 Flash} achieves improvements over the baseline in 2 out of 6 datasets,
+while remaining competitive in the remaining cases.
+%
+On regression tasks, both models demonstrate strong performance.
+\textit{Gemini 3.1 Flash Lite} improves over the baseline in 2 out of 3 datasets (\textit{California Housing} and \textit{Auto MPG}),
+while \textit{Gemini 2.5 Flash} also achieves improvements in 2 out of 3 datasets,
+although with slightly higher variance and a more noticeable degradation on \textit{Ames Housing}.
 
-Overall, both models generate pipelines that achieve competitive performance with respect to the baselines.
-\mmnote{Aggiungere più descrizione delle tabelle non appena si avranno i valori di baseline definitivi.}
+A key difference between the two models lies in their ability to explore the search space.
+%
+\textit{Gemini 3.1 Flash Lite} consistently executes the full pipeline budget (30 pipelines in almost all datasets),
+whereas \textit{Gemini 2.5 Flash} often fails to reach the maximum number of valid pipelines (e.g., 12 on \textit{HAR} and 11 on \textit{MNIST\_784}).
+%
+This reduced exploration directly might impact performance, particularly on more complex datasets.
 
-From an efficiency perspective, the two models exhibit different trade-offs.
-\textit{Gemini 3.1 Flash Lite} generally explores a larger portion of the search space, often successfully generating more pipelines (e.g., 25 vs 11 on \textit{MNIST\_784}), which contributes to improved performance but also results in higher token consumption.
-In contrast, \textit{Gemini 2.5 Flash} tends to be more conservative, leading to lower token usage but slightly reduced performance.
+From an efficiency perspective, the two models exhibit distinct computational profiles.
+%
+\textit{Gemini 3.1 Flash Lite} shows a more balanced distribution between \ac{LLM} inference and ML training time, while \textit{Gemini 2.5 Flash} tends to spend a significantly larger fraction of time in inference (e.g., more than 70\% of the total time on \textit{Adult} and \textit{California Housing}).
+%
+This suggests that the former achieves a more effective integration between the agentic loop and the underlying \ac{AutoML} components.
+%
+\Cref{fig:gemini-3_1-flash-lite-time-breakdown,fig:gemini-2_5-flash-time-breakdown} provide a detailed breakdown of the runtime for both models across datasets, highlighting the differences in their computational profiles.
 
-Execution times are overall comparable, but the internal time distribution differs.
-\textit{Gemini 2.5 Flash} spends a larger fraction of time in \ac{LLM} inference, whereas \textit{Gemini 3.1 Flash Lite} shows a more balanced split between inference and ML training, suggesting a more effective interaction between the agentic loop and the underlying \ac{AutoML} components.
+Token consumption further highlights this trade-off.
+While \textit{Gemini 3.1 Flash Lite} generally uses more input tokens due to broader exploration, \textit{Gemini 2.5 Flash} produces substantially more output tokens, indicating longer or less concise generations.
+This results in comparable or higher overall costs for \textit{Gemini 2.5 Flash} despite exploring fewer pipelines.
 
+A qualitative inspection of the generated pipelines confirms that the system constructs semantically coherent and non-trivial workflows.
+%
+For instance, on the \textit{Adult} dataset, the best-performing pipeline integrates imputation, normalization, feature selection, class rebalancing via SMOTE, and a neural classifier.
+%
+Importantly, such pipelines are not generated in a single step but emerge through iterative refinement, where issues such as categorical feature handling and label encoding inconsistencies are progressively resolved.
+%
+The full explanation is reported in supplementary materials.
+
+Overall, these results demonstrate that the proposed framework is capable of autonomously generating competitive machine learning pipelines, while effectively balancing exploration, computational efficiency, and correctness through the agentic loop.
 
 \subsection{Discussion}
 
-\begin{itemize}
-  \item Experiment A: proves that our approach works well
-    (w.r.t. automatising end-to-end AutoML, and providing explanations about the design choices being made)
-  \item Experiment B: proves that our approach allows for Data-Centric control over the design of the ML pipeline
-  \item Comment transversal aspects such as execution time, cost, and technical details
-  \item Add blabla
-\end{itemize}
+The results show that the proposed approach generalizes well across heterogeneous datasets,
+including low-dimensional tabular data,
+high-dimensional feature selection benchmarks,
+and moderately complex image-derived representations.
+%
+Performance gains are particularly evident in scenarios requiring coordinated preprocessing steps (e.g., \textit{Adult} and \textit{HAR}),
+where the agentic loop successfully composes multiple transformations.
+%
+In contrast,
+slightly weaker performance on datasets such as \textit{Madelon} and \textit{MNIST\_784} suggests that purely structural search may be insufficient when strong inductive biases or specialized model architectures are required.
+
+An important factor affecting performance is the number of successfully executed pipelines.
+%
+Datasets where fewer valid pipelines are generated (e.g., \textit{HAR} and \textit{MNIST\_784} with \textit{Gemini 2.5 Flash}) exhibit lower performance,
+indicating that pipeline validity and executability are critical bottlenecks in LLM-driven \ac{AutoML}.
+%
+This highlights the importance of the validation loop not only as a correctness mechanism, but also as a key enabler of effective search.
 
 \subsection{Limitations and risks}
 
-\begin{itemize}
-  \item Dependence on LLM behavior
-  \item Cognitive load of specification authoring
-  \item Out-of-scope: data collection and labeling
-\end{itemize}
+Despite the promising results, several limitations must be acknowledged.
+%
+The framework heavily relies on the correctness and consistency of \acp{LLM}.
+%
+Errors in code generation, hallucinated APIs, or inconsistent reasoning can negatively affect pipeline validity and performance.
+%
+While the validation loop mitigates some of these issues, it does not fully eliminate them, especially under strict time or budget constraints.
+%
+Choosing a capable model is crucial to ensure that the system can effectively explore the search space and generate valid pipelines.
+
+The agentic loop involves multiple interactions with \acp{LLM}, including generation, validation, and explanation.
+%
+This results in non-negligible computational and monetary costs, particularly when exploring large search spaces or using more capable models.
+%
+Based on the budget at disposal, one can trade-off the time and the number of pipelines with the choice of a more or less capable \ac{LLM}.
+
+Due to the stochastic nature of \acp{LLM},
+and the sampling of just a portion of all the possible pipelines,
+repeated executions may lead to different pipelines and results,
+even under the same configuration.
+%
+While experiment tracking mitigates this issue, it does not fully guarantee determinism.
 
 \section{Related Works}
 
