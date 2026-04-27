@@ -1095,398 +1095,227 @@ Reaching any budget bound terminates the corresponding execution phase and retur
 \section{Agentic Architecture for Specification-Driven AutoML}
 \label{sec:agentic-architecture-for-specification-driven-automl}
 
-% \subsection{Architecture overview}
-
-% What the overall systems does
-% \begin{itemize}
-%   \item End2end AutoML: dataset in, trained model out + predictions + evaluation
-%   \begin{itemize}
-%     \item trained model is selected by automatic model selection + automatic hyperparameter optimization
-%     %
-%     \begin{itemize}
-%       \item automatic model selection may rely on the hints given in the specification
-%       \item automatic hyperparameter optimization should explore the ranges given in the specification
-%       \item automatic HPO may leverage existing AutoML libraries (e.g., FLAML) or alternatively generate custom HPO code (e.g., using Optuna or at least Scikit Learn grid/search)
-%     \end{itemize}
-
-%     \item as a byproduct, explanations are outputted along the way
-%       about decisions being taken and insights about the data being discovered
-
-%     \item MLOps techniques are included by design (e.g., data versioning, test-set separation, validation, reproducibility)
-%   \end{itemize}
-
-%   \item TODO: define format for logging decisions as they are taken by the overall AutoML pipeline,
-%     so to make it possible to build explanations out of them
-% \end{itemize}
-
 \begin{figure*}
   \centering
   \includegraphics[width=0.8\linewidth]{figures/agents-io.png}
   \caption{
     Layered view of the proposed agentic architecture for specification-driven \ac{AutoML}.
-    Androids represent agents 
-    (different colours denote different types of agents), 
-    while the inputs and outputs of each module are represented by icons.
-    Arrows represent data flow,
-    while dashed arrows represent interaction of agents with LLMs.
+    Androids represent agents
+    (different colours denote different types of agents),
+    inputs and outputs are represented by icons,
+    arrows denote data flow,
+    and dashed arrows denote interactions with \acp{LLM}.
   }
   \label{fig:layered-architecture}
 \end{figure*}
 
-Here we describe our proposed agentic architecture for specification-driven \ac{AutoML}
-addressing problems \ref{prob:workflow-automation} and \ref{prob:explanation}.
+\Cref{fig:layered-architecture} shows the proposed architecture for specification-driven \ac{AutoML}.
 %
-\Cref{fig:layered-architecture} provides an overview of the software modules composing the architecture,
-as well as the intended information flow among them.
-
-The architecture describes a system consuming a specification
-(compliant to the syntax and semantics described in \cref{sec:specification-language})
-and a dataset as inputs,
-and selecting the best \ac{ML} model as output%
----in a fully automated way;
-so to address problem \ref{prob:workflow-automation}.
-%
-The \emph{best} model is selected
-in compliance with the data science knowledge encoded in the specification file,
-and w.r.t. the dataset at hand,
-upon which multiple admissible pipelines could be applied,
-each one leading to different trained models with different performance and properties%
----among which the best one in terms of test-set performance is selected as the final output of the system.
-%
-As part of the process,
-the system may
+The system consumes as input:
 \begin{inlinelist}
-  \item exploit agents 
-  -- in turns backed by \acp{LLM} -- 
-  for the sake of pipeline planning and code generation,
-  and, most importantly,
-  \item collect logs about the decisions being taken along the way,
-  as well as 
-  \item human-intelligible explanations about the pipelines being generated;
+  \item a dataset,
+  \item a specification compliant with \cref{sec:specification-language},
+  and
+  \item a computational budget
 \end{inlinelist}
-which are logged and made available to the end user via an ad-hoc logging-backend;
-for the sake of addressing problem \ref{prob:explanation}.
-
-To make this possible,
-the architecture accounts for four interrelated software modules
--- three of which are agents --,
-each one responsible for a specific aspect of the overall process:
+and returns the best model found among the admissible pipelines.
 %
-\begin{description}
-  % https://github.com/Mala1180/automl-llm/blob/main/automlllm/planning/solver/__init__.py
-  \item[the pipeline planner] is the agent responsible for parsing the specification file,
-  and producing execution plans for admissible pipelines,
-  possibly interacting with \acp{LLM} under the hood
-  to interpret the constraint conditions in the specification
-  against the dataset at hand;
-  %
-  \item[the pipeline executor] is the agent responsible for 
-  generating and running executable code
-  for any given admissible pipeline's execution plan,
-  possibly interacting with \acp{LLM} under the hood 
-  for the sake of code generation and explanation;
-  %
-  \item[the logging backend] is a passive software module 
-  responsible for collecting execution traces
-  (including intermediate models, their hyper-parameters, performance metrics, etc.),
-  pipelines scripts and explanations
-  as produced by the other agents along the way;
-  %
-  \item[the evaluator] is the agent in charge of assessing the performance of 
-  the many models produced by the executor
-  -- and stored on the logging backend --
-  on the test set,
-  hence selecting the best model, pipeline, and explanation.
-\end{description}
+Admissibility is determined by the data-science knowledge encoded in the specification,
+whereas optimality is assessed empirically on the dataset at hand.
 %
-Most notably,
-while the pipeline planner and the evaluator are singletons,
-the pipeline executor is designed to be instantiated multiple times in parallel,
-so to execute multiple pipelines are explored in parallel%
----essentially implementing a \ac{HPO} process. %for the problem at hand.
+Accordingly,
+the architecture addresses
+problem~\ref{prob:workflow-automation}
+by automating pipeline construction and execution,
+and problem~\ref{prob:explanation}
+by logging the decisions, scripts, metrics, and explanations produced during the process.
 
-In the following subsections,
-we delve into the details of each module,
-in order to give a clear picture of how the overall architecture is supposed to work in practice.
+The architecture consists of three agent types and one reactive component:
+%
+The \textbf{pipeline planner} agent parses the specification,
+resolves dataset-dependent conditions,
+and generates admissible pipeline plans.
+%
+The \textbf{pipeline executor} agent turns each plan into executable code,
+runs it,
+and stores the resulting artefacts.
+%
+The \textbf{logging backend} records execution traces,
+including generated scripts,
+hyper-parameters,
+intermediate artefacts,
+metrics,
+and natural-language explanations.
+%
+Finally,
+the \textbf{evaluator} agent compares the produced models on a held-out test set
+and selects the best model,
+together with its corresponding pipeline and explanation.
+%
+The planner and evaluator are singleton modules,
+whereas executors can be instantiated in parallel,
+thereby supporting budgeted exploration of multiple admissible pipelines.
 
 \subsection{Pipeline Planning}
+\label{subsec:pipeline-planning}
 
-Pipeline planning is the process of generating admissible pipelines for a given dataset,
-in compliance with a specification file matching the language defined in \cref{sec:specification-language}.
-%
-The pipeline planner is the agent responsible for this process.
-%
-It works by parsing the specification file,
-computing the set of all admissible pipelines,
-and sampling it randomly in compliance with the budget constraints defined in the specification itself.
-%
-Following the notation from \cref{sec:specification-language-design},
-we model such problem as
-``sampling the set of pipelines $\mathbf{p} \in (\mathcal{S} \times \mathcal{C})^*$
-such that $\mathbf{p}$:
-\begin{inlinelist}
-  \item contains all mandatory steps from $\mathcal{M}$,
-  and
-  \item satisfies all partial ordering constraints in $<$
-  as well as
-  \item all the constraints in $\mathcal{K}$
-\end{inlinelist}%
-''.
-
-\subsubsection{Pipeline admissibility}
-
-In particular,
-our model assumes that pipelines are $N$-uples of pairs of the form:
-%
-\begin{equation*}
-  \mathbf{p} \equiv (s_1 : c_1, s_2 : c_2, \ldots, s_N : c_N)
-\end{equation*}
-%
-Under this assumption, $\mathbf{p}$ is \emph{admissible} for some given dataset $\mathbf{D}$
-if and only if the following conditions hold simultaneously:
-%
-\begin{itemize}
-%   \item $\forall i \in \{1, \ldots, N\} : s_i \in \mathcal{S} \wedge c_i \in \mathcal{C}$
-  \item $\forall m \in \mathcal{M} : \exists i \in \{1, \ldots, N\} : s_i = m$ \malasidenote{aggiunta condizione per i mandatory steps}
-  \item $\forall i, j \in \{1, \ldots, N\} : s_i < s_j \implies i < j$
-  \item $(k_c, k_r, k_f) \in \mathcal{K} : k_c(\mathbf{D}, \mathbf{p}) \implies k_r(\mathbf{p}) \wedge \neg k_f(\mathbf{p})$
-\end{itemize}
-%
-where $k_r(\mathbf{p})$ is notational shorthand for $\exists i \in \{1, \ldots, N\} : s_i \in k_r \vee  c_i \in k_f$
-and
-$\neg k_f(\mathbf{p})$ is notational shorthand for $\forall i \in \{1, \ldots, N\} : s_i \not\in k_r \wedge c_i \not\in k_f$.
-
-\subsubsection{Enumerating admissible pipelines via constraint satisfaction}
-
-To compute the set of all admissible pipelines,
-the pipeline planner relies on a mapping from the problem definition above
-into a \ac{CSP} over finite domains, 
-defined as follows.
-
-\paragraph{\ac{CSP} Variables}
-
-Let
-$
-  \mathcal{C}_s \triangleq \{ c \in \mathcal{C} \mid s : c \}
-$
-be the set of admissible candidates for step $s \in \mathcal{S}$.
-%
-Then, for every step $s \in \mathcal{S}$, the \ac{CSP} introduces:
-\begin{itemize}
-  \item a Boolean variable $i_s \in \{0,1\}$,
-  stating whether step $s$ is included in the pipeline;
-  %
-  \item an integer variable $x_s \in \{0,1,\ldots,N\}$,
-  denoting the position of step $s$ in the pipeline;
-  %
-  \item for every candidate $c \in \mathcal{C}_s$,
-  a Boolean variable $y_{s,c} \in \{0,1\}$,
-  stating whether step $s$ is implemented through candidate $c$.
-\end{itemize}
+Pipeline planning is the phase in which the system turns a specification into a set of admissible candidate pipelines.
 %
 Intuitively,
-$i_s = 1$ means that step $s$ is selected,
-while $i_s = 0$ means that it is skipped.
+the planner agent reads the specification,
+checks which rules apply to the input dataset,
+and enumerates the pipelines that are compatible with the specification's constraints.
 %
-Similarly,
-$x_s = 0$ is reserved for skipped steps,
-whereas $x_s > 0$ denotes the relative position of step $s$ in the pipeline.
+Most notably,
+the planner agent samples the set of all admissible pipelines according to the budget constraints,
+so the output of this agent is a \emph{subset} of the pipelines that satisfy the specification,
+whose cardinality is determined by the \texttt{pipelines} budget.
 %
-Finally,
-$y_{s,c} = 1$ means that candidate $c$ is the actual implementation chosen for step $s$.
+Informally,
+we refer to this set as the `pipeline execution plan',
+because it contains the pipelines that will be executed in the next phases.
 
-\paragraph{\acs{CSP} Constraints}
-
-The relation between step inclusion and candidate selection is captured by the following \acs{CSP} constraints.
-
-\subparagraph{One candidate per step}
-
-Since all $y_{s,c}$ are Boolean,
-the \cref{csp:constraint:one-candidate-per-step} enforces that
-\begin{inlinelist}
-  \item at most one candidate is selected for each step,
-  \item no candidate can be selected if the corresponding step is skipped,
-  \item exactly one candidate must be selected whenever the step is included.
-\end{inlinelist}
+\paragraph{Pipeline admissibility}
 %
-\begin{equation}\label{csp:constraint:one-candidate-per-step}
-  \forall s \in \mathcal{S} :
-  \qquad
-  \sum_{c \in \mathcal{C}_s} y_{s,c} = i_s
-\end{equation}
+A pipeline is admissible when it is compatible with the data-science knowledge encoded in the specification:
+it contains all mandatory steps,
+respects the required ordering among steps,
+and satisfies the declarative constraints relating dataset properties,
+steps,
+and candidate algorithms.
 %
-Hence, a step is present in the pipeline if and only if some admissible candidate is chosen for it.
+% For instance,
+% a specification may require imputation whenever missing values are detected,
+% normalization before distance-based classifiers,
+% or the exclusion of a candidate algorithm when its assumptions are violated.
 %
-Moreover,
-any step that is required \emph{a priori}
-(e.g., because it is mandatory in the specification, or because it is implied by some already resolved condition)
-is simply forced by the additional constraint $i_s = 1$.
-
-\subparagraph{Pairing step inclusion and ordering}
-
-To avoid multiple satisfying assignments representing the same pipeline,
-skipped steps are canonicalised by forcing their position to $0$, 
-via the constraint in \cref{csp:constraint:step-inclusion-ordering}:
-%
-\begin{equation}\label{csp:constraint:step-inclusion-ordering}
-  \forall s \in \mathcal{S} :
-  \qquad
-  (i_s = 0) 
-  \;\Rightarrow\; 
-  (x_s = 0)
-\end{equation}
-
-\subparagraph{Positive indexes for included steps}
-
-For included steps, 
-positions are constrained to be strictly positive and bounded by the number of selected steps,
-via the constraint in \cref{csp:constraint:admissible-indexes}:
-\begin{equation}\label{csp:constraint:admissible-indexes}
-  \forall s \in \mathcal{S} :
-  \qquad
-  (i_s = 1) 
-  \;\Rightarrow\;
-  (1 \leq x_s \leq \sum_{t \in \mathcal{S}} i_t)
-\end{equation}
-%
-Notice that this does not force indices to be contiguous.
-%
-Rather,
-it only guarantees that selected steps receive admissible positive positions.
-
-\subparagraph{Avoid step index collisions}
-
-To ensure that two included steps cannot occupy the same position,
-the \ac{CSP} also enforces pairwise distinctness of non-zero indices:
-\begin{equation}\label{csp:constraint:avoid-index-collisions}
-  \forall s,t \in \mathcal{S},\ s \neq t :
-  \qquad
-  (i_s = 1 \wedge i_t = 1) 
-  \;\Rightarrow\; 
-  (x_s \neq x_t)
-\end{equation}
-
-Together,
-the constraints above guarantee that 
-each satisfying assignment determines a well-formed partial ordering of the selected steps.
-
-\subparagraph{Mandatory steps}
-Mandatory steps are enforced by the simple constraint:
-%
-\begin{equation}
-    \forall s \in \mathcal{M}, i_s = 1
-\end{equation}
-
-\subparagraph{Step ordering}
-
-Ordering constraints from the specification are encoded straightforwardly.
-%
-For every precedence relation $s < t$ appearing in the specification,
-the corresponding \ac{CSP} constraint is:
-%
-\begin{equation}
-  (i_s = 1 \wedge i_t = 1) 
-  \;\Rightarrow\; 
-  (x_s < x_t)
-\end{equation}
-%
-Hence,
-an ordering rule is active only when both involved steps are actually present in the pipeline.
-%
-This matches the intended semantics of the specification language,
-where precedence constraints are conditional on the presence of the corresponding steps.
-
-\subparagraph{Requirement and forbid constraints}
-
-Declarative constraints in $\mathcal{K}$ are compiled into implications of the form
-``if the condition holds, then the corresponding requirements and prohibitions must hold as well''.
-%
-In the current symbolic encoding,
-we support three kinds of conditions.
-%
-A condition that is always true is mapped to $\top$.
-%
-A condition stating that step $s$ is present is mapped to $i_s = 1$.
-%
-A condition stating that step $s$ is implemented through candidate $c$ is mapped to
-$i_s = 1 \;\wedge\; y_{s,c} = 1$.
-%
-Conversely,
-dataset-dependent and natural-language conditions are not compiled directly into the \ac{CSP}:
-they are resolved upstream by the planner and only their Boolean outcome is injected in the \ac{CSP} model.
+The planner resolves these requirements before execution,
+so that downstream only receive pipelines that are structurally valid with respect to the specification.
 
 Formally,
-for each declarativeconstraint $\mathbf{k} \equiv (k_c, k_r, k_f) \in \mathcal{K}$,
-let $\llbracket k_c \rrbracket$ denote the Boolean formula encoding its condition,
-and let
-\[
-  \llbracket k_r \rrbracket \triangleq \bigwedge_{s \in k_r} (i_s = 1),
-  \qquad
-  \llbracket k_f \rrbracket \triangleq \bigwedge_{s \in k_f} (i_s = 0)
-\]
-be the conjunctions encoding, respectively,
-the required and forbidden steps mentioned by $\mathbf{k}$.
+a pipeline can still be seen as a finite sequence of step--candidate pairs:
 %
-Each declarative constraint is then translated into the implication:
-\[
-  \llbracket k_c \rrbracket \;\Rightarrow\; \bigl(\llbracket k_r \rrbracket \wedge \llbracket k_f \rrbracket\bigr)
-\]
-
-For instance,
-a rule such as
-``if step \texttt{classification} is implemented with \texttt{knn},
-then \texttt{normalization} is required''
-becomes
-\[
-  (i_{\texttt{classification}} = 1 \wedge y_{\texttt{classification},\texttt{knn}} = 1)
-  \;\Rightarrow\;
-  (i_{\texttt{normalization}} = 1)
-\]
-
-\paragraph{\ac{CSP} solutions to admissible pipelines}
-
-Under the aforementioned \ac{CSP} encoding,
-pipeline planning implies enumerating the assignments of the \ac{CSP} variables 
-which satisfy all the constraints discussed above.
-%
-Each assignment corresponds to one admissible pipeline configuration.
-%
-Budget constraints
-(e.g., on the number of pipelines to inspect or on the total available time)
-are enforced procedurally by interrupting model enumeration when the corresponding resource limit is reached.
-
-Finally,
-any satisfying assignment can be turned back into an executable pipeline.
-%
-Let
 $
-  \{ s \in \mathcal{S} \mid i_s = 1 \} = \{ s_1, \ldots, s_L \}
+  \mathbf{p}
+  =
+  (s_1:c_1,\ s_2:c_2,\ \ldots,\ s_N:c_N),
 $
-be the set of selected steps,
-ordered so that
-$
-  x_{s_1} < x_{s_2} < \cdots < x_{s_L}
-$.
-For each selected step $s_\ell$,
-there exists exactly one candidate $c_\ell \in \mathcal{C}_{s_\ell}$
-such that $y_{s_\ell,c_\ell} = 1$.
 %
-The reconstructed pipeline is therefore:
-$
-  \mathbf{p} \equiv
-  (s_1 : c_1,\ s_2 : c_2,\ \ldots,\ s_L : c_L)
-$.
-That is,
-the solver output is post-processed by
+where each step $s_i$ denotes a phase of the workflow
+and each candidate $c_i$ denotes the concrete algorithm or operation selected for that phase.
+%
+However,
+the purpose of the planner is not to optimise hyper-parameters directly.
+%
+Rather,
+it defines the admissible region of the workflow space:
+which steps may appear,
+in which order,
+and with which candidate implementations.
+%
+Hyper-parameter optimisation is then delegated to pipeline executor agent.
+
+\paragraph{Find admissible pipeliens via \acs{CSP}}
+
+The planner models `admissibility' as a finite-domain \ac{CSP}
+tailored on the specification YAML file in input.
+%
+It then leverages a \ac{CSP} solver 
+-- currently, the Z3 theorem prover~\cite{DBLP:conf/tacas/MouraB08} --
+to compute admissible pipelines efficiently.
+
+The full \ac{CSP} model is reported in supplementary materials,
+here we provide only an informal sketch of its main components and constraints.
+%
+For each possible step,
+the \ac{CSP} records whether the step is selected,
+where it appears in the pipeline,
+and which candidate implements it.
+%
+The constraints ensure that:
+%
 \begin{inlinelist}
-  \item discarding all steps with $i_s = 0$,
-  \item sorting the remaining ones by increasing $x_s$,
-  \item pairing each selected step with its unique active candidate.
+  \item every selected step has exactly one selected candidate;
+  \item skipped steps have no candidate and no position in the pipeline;
+  \item selected steps occupy distinct positions while being totally ordered
+  \item mandatory steps are always selected;
+  \item precedence relations from the specification among steps are respected;
+  and
+  \item declarative constraints from the specification are enforced,
+  along with their require/forbid implications.
 \end{inlinelist}
 %
-In this way,
-every satisfying assignment induces one and only one admissible pipeline,
-ready to be passed to the subsequent code-generation phase.
+Thus,
+constraints such as
+``if the classifier is \texttt{knn}, then normalization is required''
+are compiled into logical constraints over the corresponding step and candidate variables.
+
+This modelling choice is useful for two reasons.
+%
+First,
+it makes the generation of pipelines \emph{sound} and \emph{complete}
+-- other than explicit and inspectable --:
+each solution of the \ac{CSP} corresponds to one admissible pipeline.
+%
+Second,
+it decouples validity from exploration.
+%
+The system can enumerate the whole admissible space when it is small enough,
+or sample from it when the number of solutions exceeds the available budget.
+%
+In the latter case,
+the computational budget determines how many admissible pipelines are selected for execution,
+while the \ac{CSP} guarantees that every sampled pipeline still satisfies the specification.
+%
+This is important because the budget constrains exploration,
+not correctness:
+budget limitations may prevent the system from trying all valid pipelines,
+but they should not cause invalid pipelines to be executed.
+
+Once a satisfying assignment is obtained,
+the planner reconstructs the corresponding pipeline by ordering the selected steps according to their assigned positions
+and attaching to each step its selected candidate.
+%
+The resulting sequence is then passed to the pipeline executor,
+which generates and runs the corresponding code.
+
+\paragraph{Dataset-related conditions, \acp{LLM}, and \acs{CSP}}
+
+Dataset-dependent constraints are especially relevant in our setting,
+because they are the point where the planner agent actively inspects the input data rather than merely compiling static rules.
+%
+When a constraint depends on the dataset,
+the planner agent queries an \ac{LLM} to decide whether the condition holds,
+possibly using dataset summaries,
+schema information,
+feature statistics,
+or small data samples as evidence.
+%
+For example,
+a specification may contain a rule such as (cf. \cref{lst:spec-constraints}):
+%
+\begin{quote}\itshape
+  if the input dataset has an \emph{output} feature named like `class' or `target' and that feature is categorical, 
+  then classification step is \emph{required}
+\end{quote}
+%
+Before generating pipelines,
+the planner agent tests the antecedent of the rule on the concrete dataset.
+%
+If such a feature is detected,
+the rule is activated and only pipelines containing an imputation step are considered admissible.
+%
+Otherwise,
+the rule is ignored for that dataset.
+%
+Similarly,
+a rule may state that if numerical features have largely different scales,
+then normalization should be required before distance-based classifiers such as \texttt{knn}.
+%
+In that case,
+the planner agent checks the dataset statistics,
+asks the \ac{LLM} to assess whether the scale mismatch is relevant,
+and then activates or deactivates the corresponding planning constraint.
 
 \subsection{Code Generation}
 
@@ -1652,66 +1481,24 @@ in compliance with the retry budget.
 
 \subsection{Pipeline Execution}
 
-\gcnote{@Self Riparti da qui}
+\gcnote{TODO: fill}
 
-A second validation stage concerns executability.
-%
-Even code that is semantically compliant may still fail at runtime because of,
-for instance,
-library-level incompatibilities,
-shape mismatches between consecutive transformations,
-or incorrect assumptions on the data.
-%
-For this reason,
-the generated script is imported dynamically and invoked on the current training set.
-%
-During this phase,
-the executor explores specific hyper-parameter assignments,
-obtained from the domains specified in the original YAML file,
-and evaluates the resulting trained model on a validation split.
-%
-Runtime failures are treated as additional evidence for regeneration,
-thus creating the second retry loop shown in \cref{fig:generation-state-machine}.
+\subsection{Explanation Generationte}
 
-This execution-oriented validation is also the point where experiment tracking becomes relevant.
-%
-In our prototype,
-each generated script is executed under \ac{MLflow} tracking,
-so that validation metrics,
-artefacts,
-trained models,
-and failure traces can be recorded systematically.
-%
-Although the details of pipeline execution are discussed in the next subsection,
-its role within code generation is already essential:
-it provides an operational criterion for deciding whether the synthesized script is not only plausible,
-but actually usable.
+\gcnote{TODO: fill}
 
-Finally,
-once a satisfactory artefact has been produced,
-the agent generates a human-readable explanation in Markdown.
-%
-Such explanation reports the steps composing the final pipeline,
-the rationale behind their composition,
-and a concise summary of the issues encountered during the iterative generation process, if any.
-%
-The outcome of the overall module is therefore not limited to executable code,
-but includes a pair of complementary artefacts:
-the parametric training script to be used by the execution backend,
-and an explanatory document that supports inspection, reproducibility, and communication with end users.
+% \subsection{Prototype Implementation and Technical Details}
+% TODO: this is for the appendix
 
-
-\section{Prototype Implementation and Technical Details}
-
-Provide some major technical details, such as:
-\begin{itemize}
-  \item examples of promots used for the different steps and examples of expected responses (DAG generation, code generation, validation, explanation)
-  \item models being used, temperature, token limits, etc.
-  \item technical details about the implementation of the agentic loop (e.g., LangGraph state machine, or custom implementation)
-  \item examples of prompts for LLM-as-a-Judge approach for validation
-  \item examples of automated tests being generated for code validation
-  \item examples of generated code
-\end{itemize}
+% Provide some major technical details, such as:
+% \begin{itemize}
+%   % \item examples of promots used for the different steps and examples of expected responses (DAG generation, code generation, validation, explanation)
+%   \item models being used, temperature, token limits, etc.
+%   \item technical details about the implementation of the agentic loop (e.g., LangGraph state machine, or custom implementation)
+%   \item examples of prompts for LLM-as-a-Judge approach for validation
+%   \item examples of automated tests being generated for code validation
+%   \item examples of generated code
+% \end{itemize}
 
 \section{Experimental Evaluation}
 \label{sec:experimental-evaluation}
