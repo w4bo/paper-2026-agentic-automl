@@ -17,6 +17,22 @@ DATASET_NAME_MAP = {
     "auto_mpg": "Auto MPG",
 }
 
+def is_better(row):
+    best = row["Best Score"]
+    base = row["Baseline"]
+    problem = row["Problem"]
+
+    if pd.isna(best) or pd.isna(base):
+        return False
+
+    if problem == "classification":
+        return best > base
+
+    if problem == "regression":
+        return best < base
+
+    return False
+
 def pretty_dataset_name(name: str) -> str:
     return DATASET_NAME_MAP.get(str(name).lower(), str(name))
 
@@ -62,8 +78,8 @@ def build_column_format(columns):
         if "Time" in col:
             fmt.append("c")
         elif col in [
-            "Best Test-set Score",
-            "Actual Pipelines",
+            "Best Score",
+            "Actual P.",
             "Input Tokens",
             "Output Tokens",
             "Total Tokens",
@@ -77,11 +93,22 @@ def build_column_format(columns):
 def df_to_latex_rows(df):
     rows = []
     for _, row in df.iterrows():
+
+        better = is_better(row)
+
         values = []
-        for v in row:
+        for col_name, v in row.items():
+            if col_name == "Problem":
+                continue
+
             val = format_value(v)
             val = latex_escape(val)
+
+            if col_name == "Best Score" and better:
+                val = f"\\textbf{{{val}}}"
+
             values.append(val)
+
         rows.append(" & ".join(values) + " \\\\")
     return rows
 
@@ -110,15 +137,18 @@ def process_file(csv_path):
     ]
 
     df = df[columns_to_keep]
+    # Rename Actual Pipelines into Actual P.
+    df = df.rename(columns={"Actual Pipelines": "Actual P."})
+    df = df.rename(columns={"Best Test-set Score": "Best Score"})
 
-    df_class = df[df["Problem"] == "classification"].drop(columns=["Problem"])
-    df_reg = df[df["Problem"] == "regression"].drop(columns=["Problem"])
+    df_class = df[df["Problem"] == "classification"]
+    df_reg = df[df["Problem"] == "regression"]
 
-    columns = df_class.columns
+    columns = df_class.columns[:-1]
     col_format = build_column_format(columns)
 
     latex = []
-    latex.append("\\begin{table*}[t]")
+    latex.append("\\begin{table*}[ht!]")
     latex.append("\\centering")
     latex.append("\\small")
     latex.append("\\resizebox{\\textwidth}{!}{%")
@@ -138,12 +168,11 @@ def process_file(csv_path):
     latex.append("\\end{tabular}")
     latex.append("}")
 
-    class_datasets = ", ".join(df_class["Dataset"].tolist())
-    reg_datasets = ", ".join(df_reg["Dataset"].tolist())
-
     caption = (
         f"Results obtained with {model_name}. "
         f"Balanced accuracy is used for classification tasks (first six) and RMSE for regression tasks (last three). "
+        f"Values in bold indicate better performance than the baseline. "
+        f"Actual P. stands for the actual number of pipelines correctly executed (out of the budget of 30). "
     )
 
     label = f"tab:{raw_model_name.replace('-', '_')}_results"

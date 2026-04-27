@@ -1657,6 +1657,15 @@ For ease of analysis, we show one example of generated explanation for a success
 \input{tables/gemini-2_5-flash-table}
 
 \Cref{tab:gemini_3_1_flash_lite_results,tab:gemini_2_5_flash_results} report the results obtained with \textit{Gemini 3.1 Flash Lite} and \textit{Gemini 2.5 Flash}, respectively, across the six classification and three regression datasets.
+%
+For the baseline, we report the performance of HAMLET~\cite{FranciaGP23} for classification
+-- except for \textit{MNIST\_784}, where we report the performance of Hyperopt-sklearn~\cite{DBLP:books/sp/19/FeurerKES0H19} --
+and notebooks from Kaggle for regression.
+%
+In particular, for Ames Housing we consider Gus Martins' results\footnote{\url{https://www.kaggle.com/code/gusthema/house-prices-prediction-using-tfdf}},
+for Auto MPG we use Ertu\u{g}rul Demir's work\footnote{\url{https://www.kaggle.com/code/datafan07/auto-mpg-eda-feature-engineering-and-regressions/notebook}},
+for California Housing we report Ahmed Mahmoud's notebook.\footnote{\url{https://www.kaggle.com/code/ahmedmahmoud16/california-housing-prices}}
+
 
 Overall, both models generate pipelines that achieve competitive performance with respect to the baselines.
 \mmnote{Aggiungere più descrizione delle tabelle non appena si avranno i valori di baseline definitivi.}
