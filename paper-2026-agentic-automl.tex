@@ -1324,7 +1324,6 @@ produced by the planner into an executable and parametric Python script.
 %
 Executor agents are responsible for this process.
 
-
 Code generation aims to bridge the gap between the symbolic representation of a pipeline
 and a concrete training procedure that can be executed on actual data.
 %
@@ -1480,8 +1479,165 @@ another generation round is attempted,
 in compliance with the retry budget.
 
 \subsection{Pipeline Execution}
+\label{subsec:pipeline-execution}
 
-\gcnote{TODO: fill}
+Pipeline execution starts once an executor agent has successfully generated
+and validated a parametric script for some admissible pipeline.
+%
+At this point,
+the script is assumed to expose a fixed training interface,
+as discussed above,
+and to contain one parameter for each hyper-parameter associated with the candidates occurring in the pipeline.
+%
+The executor then attempts to run the script on the input dataset.
+%
+As shown in \cref{fig:executor-state-machine},
+execution is still part of the agentic control loop:
+runtime failures are not treated as terminal errors by default,
+but as feedback for the executor agent.
+%
+Whenever execution fails,
+the agent backtracks to the generation phase,
+unless the retry budget has already been exhausted.
+%
+Thus,
+generation and execution jointly implement a bounded retry loop,
+where the budget controls how many failed attempts may be tolerated before abandoning the pipeline.
+
+\paragraph{Test-set separation}
+Before any generated script is executed,
+the dataset is split into training and \emph{test} partitions.
+%
+This operation is performed once at the beginning of the execution phase,
+and the split ratio is provided as a configurable launch parameter.
+%
+All executions of all generated scripts are then trained on the same training partition.
+%
+The held-out test partition is not accessed by executor agents during training;
+it is instead reserved for the evaluator agent,
+which later compares the trained models under a common experimental protocol.
+%
+This design avoids incomparable evaluations across pipelines,
+because differences in the final scores can be attributed to the generated workflows
+and their hyper-parameter assignments,
+rather than to different train--test splits.
+
+\paragraph{Hyper-parameter exploration}
+For each admissible pipeline,
+execution consists of running the corresponding script under multiple hyper-parameter assignments.
+%
+Let
+$
+  \mathbf{p}
+  % =
+  % (s_1:c_1,\ldots,s_L:c_L)
+$
+be the pipeline implemented by the script,
+and let
+$
+  \mathcal{H}_{\mathbf{p}}
+  % =
+  % \bigcup_{\ell=1}^{L} \mathcal{H}_{c_\ell}
+$
+be the set of hyper-parameters exposed by the selected candidates.
+%
+For each hyper-parameter
+$h \in \mathcal{H}_{\mathbf{p}}$,
+the specification provides a finite domain $\Lambda_h$.
+%
+The executor therefore considers the Cartesian product
+%
+$
+  \Lambda_{\mathbf{p}}
+  =
+  \prod_{h \in \mathcal{H}_{\mathbf{p}}} \Lambda_h
+$
+%
+as the set of admissible hyper-parameter assignments for that pipeline.
+%
+Each element
+$\lambda_{\mathbf{p}} \in \Lambda_{\mathbf{p}}$
+corresponds to one concrete execution of the generated script.
+%
+In other words,
+the code-generation phase produces one parametric implementation per pipeline,
+whereas the execution phase materialises that implementation into several trained models,
+one for each explored assignment of the involved hyper-parameters.
+
+The execution process is parallelised at the pipeline level.
+%
+Given the set of admissible pipelines selected by the planner,
+the system spawns as many executor agents as the number of pipelines to be explored,
+within the limits imposed by the computational budget.
+%
+Consequently,
+code generation,
+validation,
+runtime repair,
+and execution may proceed concurrently for different pipelines.
+%
+This form of parallelism is deliberately coarse-grained:
+each executor agent is responsible for one admissible pipeline,
+including all its hyper-parameter assignments,
+while the global budget bounds the number of pipelines,
+generation retries,
+and executions that may be attempted.
+
+All execution artefacts are persisted in the logging backend,
+currently implemented with \texttt{MLflow}~\cite{zaharia2018accelerating}.
+%
+The logged structure mirrors the hierarchy of the exploration process.
+%
+At the first level,
+one experiment corresponds to the \ac{AutoML} problem instance,
+i.e.,
+the pair consisting of the input dataset and the user-provided specification.
+%
+At the second level,
+each admissible pipeline selected by the planner is represented as a distinct pipeline run,
+containing the generated script,
+the admissible step--candidate sequence,
+the validation outcome,
+and the explanation produced by the executor.
+%
+At the third level,
+each concrete hyper-parameter assignment for that pipeline is represented as a child run,
+containing the assigned hyper-parameter values,
+the execution trace,
+the trained model artefact,
+and any intermediate artefacts produced during fitting.
+%
+Thus,
+the logging hierarchy has three levels:
+one problem instance,
+many admissible pipelines,
+and multiple concrete executions for each pipeline.
+
+This hierarchical logging scheme serves two purposes.
+%
+First,
+it makes the exploration reproducible:
+for each trained model,
+one can recover the dataset split,
+the generating script,
+the pipeline structure,
+the hyper-parameter assignment,
+and the runtime trace that produced it.
+%
+Second,
+it provides the evaluator agent with a structured search history.
+%
+After execution terminates,
+the evaluator traverses the logged child runs,
+loads the corresponding trained models,
+evaluates them on the shared held-out test set,
+and selects the best model according to the metric specified at launch time.
+%
+The selected model can therefore be traced back not only to its numerical score,
+but also to the admissible pipeline,
+generated code,
+hyper-parameters,
+and execution evidence that led to it.
 
 \subsection{Explanation Generationte}
 
