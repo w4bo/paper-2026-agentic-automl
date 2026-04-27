@@ -8,6 +8,19 @@
 \crefname{lstlisting}{listing}{listing}	
 \Crefname{lstlisting}{Listing}{Listing}
 
+\newcommand{\listingFromFile}[4]{
+\lstinputlisting[
+  float,
+  language=#1,
+  caption={#4},
+  label={#2}
+]{listings/#3}
+}
+\newcommand{\inlinePython}[1]{\lstinline[
+  language=Python,
+  basicstyle=\normalsize\ttfamily
+]{#1}}
+
 \lstset{
 	showstringspaces=false,
 	basicstyle=\scriptsize\ttfamily,

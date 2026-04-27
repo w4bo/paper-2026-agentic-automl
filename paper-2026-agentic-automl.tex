@@ -906,22 +906,16 @@ and
 each one described in the following subsubsections.
 % \Cref{lst:spec-stub} shows the overall structure.
 
-% \lstinputlisting[
-%   float,
-%   language=yaml,
-%   caption={Overall structure of the specification language, highlighting the main sections of a specification file.},
-%   label={lst:spec-stub}
-% ]{listings/spec-stub.yml}
+% \listingFromFile{yaml}{lst:spec-stub}{spec-stub.yml}{
+%   Overall structure of the specification language, highlighting the main sections of a specification file.
+% }
 
 \subsection{Steps, Candidates, and Hyper-parameters}
 \label{sec:specification-language-syntax:pipeline}
 
-\lstinputlisting[
-  float,
-  language=yaml,
-  caption={Excerpt of a specification defining pipeline steps, candidates, and hyper-parameters.},
-  label={lst:spec-steps}
-]{listings/spec-steps.yml}
+\listingFromFile{yaml}{lst:spec-steps}{spec-steps.yml}{
+  Excerpt of a specification defining pipeline steps, candidates, and hyper-parameters.
+}
 
 Let $\mathcal{S} = \{s_1,\ldots,s_N\}$ be the finite set of admissible pipeline steps.
 %
@@ -964,12 +958,9 @@ the specification defines a structured search space without prescribing how that
 \subsection{Partial Ordering}
 \label{sec:specification-language-syntax:ordering}
 
-\lstinputlisting[
-  float,
-  language=yaml,
-  caption={Excerpt of a specification defining partial ordering constraints between pipeline steps.},
-  label={lst:spec-ordering}
-]{listings/spec-ordering.yml}
+\listingFromFile{yaml}{lst:spec-ordering}{spec-ordering.yml}{
+  Excerpt of a specification defining partial ordering constraints between pipeline steps.
+}
 
 Pipeline steps are not required to be totally ordered in the specification.
 %
@@ -1003,12 +994,9 @@ but also requires enough ordering constraints to avoid an unnecessarily large ge
 \subsection{Declarative Constraints}
 \label{sec:specification-language-syntax:constraints}
 
-\lstinputlisting[
-  float,
-  language=yaml,
-  caption={Excerpt of a specification defining declarative constraints encoding Data-Centric best practices.},
-  label={lst:spec-constraints}
-]{listings/spec-constraints.yml}
+\listingFromFile{yaml}{lst:spec-constraints}{spec-constraints.yml}{
+  Excerpt of a specification defining declarative constraints encoding Data-Centric best practices.
+}
 
 Declarative constraints encode data-centric assumptions and modelling best practices.
 %
@@ -1081,12 +1069,9 @@ constraints provide the main interface for injecting domain knowledge into the g
 \subsection{Budgets}
 \label{sec:specification-language-syntax:budgets}
 
-\lstinputlisting[
-  float,
-  language=yaml,
-  caption={Excerpt of a specification defining budget constraints aimed at limiting the resources consumed while searching for the best pipeline.},
-  label={lst:spec-budgets}
-]{listings/spec-budgets.yml}
+\listingFromFile{yaml}{lst:spec-budgets}{spec-budgets.yml}{
+  Excerpt of a specification defining budget constraints aimed at limiting the resources consumed while searching for the best pipeline.
+}
 
 The \texttt{budgets} section bounds the resources consumed during specification-driven \ac{AutoML}.
 %
@@ -1535,20 +1520,14 @@ Then,
 the generated code exposes one parameter for each hyper-parameter in $\mathcal{H}_\mathbf{p}$,
 so that pipeline can be re-executed multiple times with different hyper-parameter assignments during the subsequent execution phase.
 
-\lstinputlisting[
-  float,
-  language=python,
-  caption={Example of generated code implementing an admissible pipeline as a parametric Python function.},
-  label={lst:generated-pipeline}
-]{listings/generated-pipeline.py}
+\listingFromFile{python}{lst:generated-pipeline}{generated-pipeline.py}{
+  Example of generated code implementing an admissible pipeline as a parametric Python function.
+}
 
 Operationally,
 the target artifact is a Python script,\malasidenote{decidiamo per consistenza se usare artefact o artifact}
 containing a function of the form
-\lstinline[
-  language=Python,
-  basicstyle=\normalsize\ttfamily
-]{def train_model(X_train, y_train, ...)},
+\inlinePython{def train_model(X_train, y_train, ...)},
 where the additional arguments correspond to the selected hyper-parameters.
 %
 The function accepts a training set in input,

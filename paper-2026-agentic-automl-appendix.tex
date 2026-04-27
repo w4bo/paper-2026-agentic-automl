@@ -351,14 +351,10 @@ we introduce the syntax through representative examples,
 rather than presenting a full formal grammar.
 % %
 % These examples illustrate how pipeline phases, alternative techniques, ordering constraints, and conditional rules can be combined to define a rich yet controlled space of admissible \ac{ML} pipelines.
-
-\lstinputlisting[
-  float,
-  language=yaml,
-  caption={Overall structure of the specification language, highlighting the main section of a specification file},
-  label={lst:spec-stub}
-]{listings/spec-stub.yml}
-%
+\renewcommand{\thelstlisting}{A.\arabic{lstlisting}}
+\listingFromFile{yaml}{lst:spec-stub}{spec-stub.yml}{
+  Overall structure of the specification language, highlighting the main sections of a specification file.
+}
 
 %
 % Each construct can be automatically parsed, validated, and translated into executable artefacts.
@@ -380,13 +376,6 @@ we describe the purpose and the specific syntax of each section.
 
 \subsubsection{Steps, Candidates, and Hyper-parameters}
 \label{sec:specification-language-syntax:pipeline}
-%
-\lstinputlisting[
-  float,
-  language=yaml,
-  caption={Excerpt of a specification defining pipeline steps, candidates, and hyper-parameters.},
-  label={lst:spec-steps}
-]{listings/spec-steps.yml}
 
 Here we focus on the \texttt{pipeline} section of the specification,
 which defines the admissible steps of the \ac{ML} workflow,
@@ -394,7 +383,7 @@ the candidate algorithms that can be used to implement each step,
 and the hyper-parameters associated with each candidate,
 as prescribed in \cref{sec:specification-language-design:pipeline,sec:specification-language-design:hyperparameters}.
 
-\Cref{lst:spec-steps} shows an excerpt of the specification exemplifying the admissible content of the \texttt{pipeline} section.
+\Cref{main-paper:lst:spec-steps} shows an excerpt of the specification exemplifying the admissible content of the \texttt{pipeline} section.
 %
 Each first-level key in the section corresponds to potential step of \ac{ML} pipeline,
 i.e., an item from the set $\mathcal{S}$ of admissible steps.
@@ -420,7 +409,7 @@ This implicitly defines the set $\mathcal{M}$ of mandatory steps.
 
 So,
 for instance,
-\cref{lst:spec-steps} is describing a pipeline where
+\cref{main-paper:lst:spec-steps} is describing a pipeline where
 the \texttt{normalization} step \emph{may} be instantiated using either \texttt{standard} scaling
 or \texttt{min-max} scaling algorithms,
 while the \texttt{classification} step is \emph{mandatory} and admits multiple classification algorithms.
@@ -435,18 +424,11 @@ defining a structured search space without committing to a specific optimisation
 \subsubsection{Partial Ordering and Pipeline Structure}
 \label{sec:specification-language-syntax:ordering}
 
-\lstinputlisting[
-  float,
-  language=yaml,
-  caption={Excerpt of a specification defining partial ordering constraints between pipeline steps.},
-  label={lst:spec-ordering}
-]{listings/spec-ordering.yml}
-
 Here we focus on the \texttt{ordering} section of the specification,
 which defines the partial ordering constraints between pipeline steps,
 as prescribed in \cref{sec:specification-language-design:pipeline}.
 
-\Cref{lst:spec-ordering} shows an excerpt of the specification exemplifying the admissible content of the \texttt{ordering} section.
+\Cref{main-paper:lst:spec-ordering} shows an excerpt of the specification exemplifying the admissible content of the \texttt{ordering} section.
 %
 Partial ordering rules
 -- which define precedence relations between steps without enforcing a total order
@@ -461,7 +443,8 @@ whereas the latter syntax is interpreted as a single precedence relation between
 ---formally, $s < s'$.
 
 In the general case,
-ordering constraints should describe a \ac{DAG} over pipeline steps,\malasidenote{in realtà non abbiamo più bisogno di un DAG, semplicemente se non si mettono vincoli di ordine la generazione esplode}
+ordering constraints should describe a \ac{DAG} over pipeline steps,
+\malasidenote{in realtà non abbiamo più bisogno di un DAG, semplicemente se non si mettono vincoli di ordine la generazione esplode}
 where nodes represent steps and edges represent precedence relations,
 hence enabling the automatic construction of execution plans as described in \cref{main-paper:sec:agentic-architecture-for-specification-driven-automl}.
 \malanote{forse infine è bene far notare che senza mettere vincoli la generazione esplode e questa è di fatto una limitation}
@@ -498,13 +481,6 @@ or add further \texttt{before}--\texttt{after} blocks to explicitly specify that
 \subsubsection{Declarative Constraints and Data-Centric Best Practices}
 \label{sec:specification-language-syntax:constraints}
 
-\lstinputlisting[
-  float,
-  language=yaml,
-  caption={Excerpt of a specification defining declarative constraints encoding Data-Centric best practices.},
-  label={lst:spec-constraints}
-]{listings/spec-constraints.yml}
-
 Here we focus on the \texttt{constraints} section of the specification,
 which defines declarative constraints encoding Data-Centric best practices,
 as prescribed in \cref{sec:specification-language-design:constraints}.
@@ -515,7 +491,7 @@ rather than being implicitly embedded in procedural code.
 
 Constraints encode Data-Centric best practices and modelling assumptions using
 YAML blocks of the form \texttt{\{if: $k_c$, require: $k_r$, forbid: $k_f$\}},
-as exemplified in \cref{lst:spec-constraints}.
+as exemplified in \cref{main-paper:lst:spec-constraints}.
 %
 We explain the syntax of each constraint component in a dedicated paragraph.
 
@@ -612,20 +588,13 @@ the constraints in \cref{lst:spec-constraints} state that
 \subsubsection{Budgets}
 \label{sec:specification-language-syntax:budgets}
 
-\lstinputlisting[
-  float,
-  language=yaml,
-  caption={Excerpt of a specification defining budget constraints aimed at limiting the resources being consumed while automatically searching for the best pipeline.},
-  label={lst:spec-budgets}
-]{listings/spec-budgets.yml}
-
 Here we focus on the \texttt{budgets} section of the specification,
 which defines budget constraints aimed at limiting the resources being consumed while automatically searching for the best pipeline via the current specification.
 %
 Budgets simply consist of key--value pairs,
 where keys are named after the resources they are limiting.
 %
-As esemplified in \cref{lst:spec-budgets},
+As esemplified in \cref{main-paper:lst:spec-budgets},
 we currently supports budget limitations related to:
 \begin{description}
   \item[the maximum amount of pipelines] to be explored in process,
