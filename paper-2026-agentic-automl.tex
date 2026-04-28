@@ -152,14 +152,11 @@ there exists a conceptual and practical gap between the optimization-centric vie
 In this paper we propose \ourapproach, an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with Data-Centric \ac{AI} principles.
 %
 Thanks to \ac{LLM}-based intelligent agents,
-\ourapproach could fill the gap since it
+\ourapproach could fill the gap\malasidenote{quale gap?}
+since it
 \begin{inlinelist}
     \item enables structured integration of expert knowledge into automated processes
     (e.g., via natural language),
-    %
-    \item improves with iterative refinement
-    (an agentic architecture can react and adapt to human feedback,
-    supporting continuous improvement and necessary for \ac{MLOps} practices),
     %
     \item it reduces operational load for data scientists
     (by automating generation and execution of low-level coding and tuning tasks),
@@ -175,7 +172,7 @@ Thanks to \ac{LLM}-based intelligent agents,
   \centering
   \includegraphics[width=\linewidth]{figures/agentic-automl-research-line.png}
   \caption{
-  \teonote{è l'overview di \ourapproach o una Research line overview più ampia? Se fosse la seconda, dove si colloca AgeML?}  
+  \teonote{è l'overview di \ourapproach o una Research line overview più ampia? Se fosse la seconda, dove si colloca AgeML?}
   Research line overview.
     %
     Data scientists encode their \ac{ML} knowledge in a structured specification, to feed the agentic system.
@@ -210,7 +207,6 @@ via and \emph{ad-hoc} specification language.
 %
 Domain experts can constrain search spaces,
 define preferred preprocessing strategies,
-specify validation protocols,
 or
 embed domain rules directly into their specification file.
 %
@@ -223,7 +219,7 @@ The remainder of the paper is organized as follows.
 \Cref{sec:problem-statement-and-assumptions} defines the problem and the research line overview.
 \Cref{sec:specification-language} describes the specification language and constraints.
 \Cref{sec:agentic-architecture-for-specification-driven-automl} introduces the architecture of \ourapproach and \Cref{sec:experimental-evaluation} evaluates it also against state-of-the-art approaches.
-\Cref{sec:related} discusses related work and \Cref{sec:conclusion} concludes the paper also with a discussion of future work.
+\Cref{sec:related} discusses related work and \Cref{sec:conclusion} concludes the paper also with a discussion on future works.
 
 \section{Background and Motivation}
 \label{sec:background-and-motivation}
@@ -406,33 +402,6 @@ although the ``degree of randomness''
 -- \emph{temperature} --
 can be controlled.
 
-\paragraph{Service-oriented access model}
-
-\acp{LLM} are \emph{pre-trained} on large corpora of text,
-allowing them to scale to many domains and tasks,
-hence achieving \emph{general-purpose} capabilities~\cite{pre-training-survey}.
-%
-This is,
-in a sense,
-a paradigm shift~\cite{CiattoAMO25}:
-\acp{LLM} are not trained on a per-use-case basis,
-but once and for all use cases,
-possibly relying on fine-tuning~\cite{DBLP:fine-tuning-survey} when specialization is needed.
-
-The downside is that they commonly consist of very big neural networks,
-whose training and usage require significant computational resources and expensive hardware.
-%
-This is why they are typically accessed \emph{as-a-Service} through the Cloud,
-where providers offer rate-limited access through various pricing plans;
-and users typically can interact with them through conversational interfaces or programmatically through \acp{API}.
-
-The as-a-Service model,
-allows for users accessing state-of-art \acp{LLM} in a pay-per-use way,
-balancing financial cost, latency, and model effectiveness according to their needs.
-%
-Among the various capabilities that come with reasonable costs,
-the one of generating code from natural language descriptions is particularly relevant for our purposes.
-
 \paragraph{Code Generation}
 
 State-of-the-art \acp{LLM} have demonstrated strong proficiency in code generation
@@ -441,7 +410,7 @@ and related software engineering tasks~\cite{DBLP:journals/corr/abs-2107-03374}.
 After early success in code completion,
 they can now synthesize executable code from textual descriptions,
 generate unit tests,
-and assist in debugging or refactoring%
+and assist in debugging or refactoring
 as demonstrated by their success in coding benchmarks
 such as SWE-bench and SWE-bench Multilingual~\cite{swe-bench,swe-bench-multilingual}.
 
@@ -511,6 +480,7 @@ chain-of-thought~\cite{chain-of-thought},
 self-consistency~\cite{self-consistency},
 and
 Reflexion~\cite{reflexion} whenever useful for reasoning, tool use, or recovery from failures.
+\malasidenote{forse si può togliere Reflexion per guadagnare in bibliografia}
 %
 In this sense,
 prompt engineering is not an auxiliary detail,
@@ -565,13 +535,13 @@ commonsense assumptions,
 or other behaviours that are hard to encode for human programmers.
 %
 For instance,
-agentic methods such as ReAct~\cite{yao2023react} interleave reasoning and tool use,
+agentic methods such as ReAct~\cite{react} interleave reasoning and tool use,
 turning language generation into an iterative process of reasoning,
 acting,
 and observing.
 
 In this work,
-we consider agents as software processes whose objective is embedded in their behavioural specification
+we consider agents as software processes whose objective is embedded in their behavioral specification
 -- commonly modelled via a state machine,
 and implemented via ordinary programming --,
 and whose capabilities include receiving structured inputs,
@@ -697,42 +667,6 @@ respect token budgets,
 cache intermediate results,
 and delegate to deterministic tools whenever possible.
 
-\subsubsection{LangGraph Approach to Agentic System Design}
-
-Several frameworks support the implementation of agentic systems by orchestrating interactions among
-\acp{LLM},
-tools,
-memory,
-and external resources.
-%
-\texttt{LangChain}\footnote{\url{https://www.langchain.com}} is one such framework,
-providing abstractions for building \ac{LLM}-based applications and agents~\cite{Mavroudis2024}.
-%
-Its higher-level agents usually follow a model--tool loop:
-given a goal,
-the model reasons about the next step,
-selects either a tool call or a final answer,
-and repeats until termination.
-
-In this work,
-we rely on the lower-level graph-based abstraction provided by \texttt{LangGraph}\footnote{\url{https://www.langchain.com/langgraph}}.
-%
-A \texttt{LangGraph} workflow represents an agent as a state machine:
-nodes encode computational steps,
-such as planning,
-code generation,
-validation,
-or explanation,
-while edges encode the possible transitions among them.
-%
-Edges may be conditional,
-so that control flow depends on intermediate outcomes,
-e.g.,
-whether generated code passes validation.
-%
-This design makes the agent loop explicit and inspectable,
-reducing uncontrolled autonomy while preserving the flexibility of \ac{LLM}-based reasoning and tool use.
-
 \section{Problem Statement and Formalization}
 \label{sec:problem-statement-and-assumptions}
 
@@ -789,7 +723,7 @@ Such a language should let practitioners specify and revise:
 %
 \begin{inlinelist}
     \item the admissible workflow steps and their ordering,
-    e.g., preprocessing $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training $\rightarrow$ validation;
+    e.g., preprocessing $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training;
     %
     \item the algorithms or procedures implementing each step,
     e.g., missing-value imputation, one-hot encoding, or model families;
@@ -856,7 +790,7 @@ Problem \ref{prob:workflow-automation} is addressed by operationalizing the spec
 %
 The agent parses the specification,
 adapts it to the current \ac{ML} task,
-uses symbolic reasoning to select admissible or promising steps, algorithms, and hyperparameters,
+uses symbolic reasoning to select admissible steps, algorithms, and hyperparameters,
 and relies on \ac{LLM}-based reasoning to generate executable \ac{ML} pipeline code.
 %
 The generated code is then executed to train, evaluate, and select models.
@@ -871,14 +805,18 @@ problem \ref{prob:explanation} is addressed through traceability mechanisms embe
 Version control, logging, and experiment tracking can record the relevant decisions and outcomes,
 while natural-language explanations can summarize them for practitioners.
 %
-The result is an iterative human-in-the-loop cycle:
-the data scientist inspects the generated workflow and its explanations,
-revises the specification when needed,
-and relaunches the process.
+In fact, during the process, all explored pipelines, their runs and metadata are recorded and made available to the user.
 %
-Thus,
-the research line is not limited to one-shot automation,
-but supports continuous refinement among explicit knowledge, automated execution, and generated explanations.
+This allows the inspection of not just the final output -- hence, the best model -- but also of the intermediate results consisting of different pipelines, along with their performance and artefacts.
+
+% The result is an iterative human-in-the-loop cycle:
+% the data scientist inspects the generated workflow and its explanations,
+% revises the specification when needed,
+% and relaunches the process.
+% %
+% Thus,
+% the research line is not limited to one-shot automation,
+% but supports continuous refinement among explicit knowledge, automated execution, and generated explanations.
 
 \section{A Specification Language for Data-Centric \ac{AutoML}}
 \label{sec:specification-language}
@@ -1337,6 +1275,7 @@ asks the \ac{LLM} to assess whether the scale mismatch is relevant,
 and then activates or deactivates the corresponding planning constraint.
 
 \subsection{Code Generation}
+\malasidenote{si potrebbero rimuovere gli import per guadagnare spazio}
 
 Code generation is the process of translating an admissible pipeline
 produced by the planner into an executable and parametric Python script.
@@ -1811,7 +1750,7 @@ and in \emph{relative} terms%
 
 In particular,
 \ourapproach consists of a Python system,
-exploiting \texttt{LangChain} and \texttt{LangGraph} for agent orchestration,
+exploiting \texttt{LangChain}~\cite{Mavroudis2024}\footnote{\url{https://www.langchain.com}} and \texttt{LangGraph}\footnote{\url{https://www.langchain.com/langgraph}} for agent orchestration,
 \texttt{Z3} for \ac{CSP} solving,
 \texttt{MLflow} as the logging backend,
 \texttt{scikit-learn} as the \ac{ML} library for generated pipelines,
@@ -1821,7 +1760,7 @@ in compliance with the architecture from \Cref{sec:agentic-architecture-for-spec
 %
 The source code of \ourapproach,
 along with automation scripts for reproducing our experiments,
-are publicly available on GitHub\footnote{\label{url:repo}\url{https://github.com/Mala1180/automl-llm}},
+are publicly available on GitHub\footnote{\label{url:repo}\url{https://github.com/Mala1180/age-ml}},
 under an open-source license.
 
 \subsection{Experimental design}
