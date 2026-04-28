@@ -723,7 +723,7 @@ Such a language should let practitioners specify and revise:
 %
 \begin{inlinelist}
     \item the admissible workflow steps and their ordering,
-    e.g., preprocessing $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training $\rightarrow$ validation;
+    e.g., preprocessing $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training;
     %
     \item the algorithms or procedures implementing each step,
     e.g., missing-value imputation, one-hot encoding, or model families;
@@ -790,7 +790,7 @@ Problem \ref{prob:workflow-automation} is addressed by operationalizing the spec
 %
 The agent parses the specification,
 adapts it to the current \ac{ML} task,
-uses symbolic reasoning to select admissible or promising steps, algorithms, and hyperparameters,
+uses symbolic reasoning to select admissible steps, algorithms, and hyperparameters,
 and relies on \ac{LLM}-based reasoning to generate executable \ac{ML} pipeline code.
 %
 The generated code is then executed to train, evaluate, and select models.
@@ -805,14 +805,18 @@ problem \ref{prob:explanation} is addressed through traceability mechanisms embe
 Version control, logging, and experiment tracking can record the relevant decisions and outcomes,
 while natural-language explanations can summarize them for practitioners.
 %
-The result is an iterative human-in-the-loop cycle:
-the data scientist inspects the generated workflow and its explanations,
-revises the specification when needed,
-and relaunches the process.
+In fact, during the process, all explored pipelines, their runs and metadata are recorded and made available to the user.
 %
-Thus,
-the research line is not limited to one-shot automation,
-but supports continuous refinement among explicit knowledge, automated execution, and generated explanations.
+This allows the inspection of not just the final output -- hence, the best model -- but also of the intermediate results consisting of different pipelines, along with their performance and artefacts.
+
+% The result is an iterative human-in-the-loop cycle:
+% the data scientist inspects the generated workflow and its explanations,
+% revises the specification when needed,
+% and relaunches the process.
+% %
+% Thus,
+% the research line is not limited to one-shot automation,
+% but supports continuous refinement among explicit knowledge, automated execution, and generated explanations.
 
 \section{A Specification Language for Data-Centric \ac{AutoML}}
 \label{sec:specification-language}
