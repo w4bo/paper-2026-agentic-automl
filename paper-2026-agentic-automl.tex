@@ -104,7 +104,7 @@ LLMs
 Data-Centric \ac{AI} emphasizes the improvement of data quality and curation as the primary driver of the performance of machine learning models~\cite{zha2025data}.
 %
 In this paradigm,
-the role of the data scientist extends beyond model selection and hyperparameter tuning to the design of effective data preprocessing, feature engineering and validation.
+the role of the data scientist extends beyond model selection and hyperparameter tuning to the design of effective data preprocessing, feature engineering, and validation.
 %
 Injecting domain and a-priori experience into \ac{ML} pipelines is therefore essential.
 %
@@ -138,19 +138,18 @@ Traditional \ac{AutoML} approaches primarily concentrate on model selection and 
 often treating the dataset as fixed and immutable.
 %
 While this strategy can yield strong benchmark results,
-it overlooks the iterative and data-focused processes that characterize real-world machine learning practice and the CRISP-DM well estabilished principles~\cite{schroer2021systematic}.
+it overlooks the iterative and data-focused processes that characterize real-world machine learning practice and the CRISP-DM well-estabilished principles~\cite{schroer2021systematic}.
 
 Purely optimization-driven \ac{AutoML} systems may violate the semantics of features,
 high critical choices,
-and are not flexible enough to integrate user feedbacks.
+and are not flexible enough to integrate user feedback.
 %
 As a result,
 there exists a conceptual and practical gap between the optimization-centric view of \ac{AutoML} and the knowledge-driven, data-first philosophy of Data-Centric \ac{AI}.
 
 \paragraph{Contribution}
 
-In this paper,
-we propose an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with Data-Centric \ac{AI} principles.
+In this paper we propose \ourapproach, an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with Data-Centric \ac{AI} principles.
 %
 Thanks to \ac{LLM}-based intelligent agents,
 \ourapproach could fill the gap since it
@@ -159,7 +158,7 @@ Thanks to \ac{LLM}-based intelligent agents,
     (e.g., via natural language),
     %
     \item improves with iterative refinement
-    (an agentic architecture can react and adapt to human feedbacks,
+    (an agentic architecture can react and adapt to human feedback,
     supporting continuous improvement and necessary for \ac{MLOps} practices),
     %
     \item it reduces operational load for data scientists
@@ -172,13 +171,13 @@ Thanks to \ac{LLM}-based intelligent agents,
 \end{inlinelist}
 
 %
-\begin{figure}
+\begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/agentic-automl-research-line.png}
   \caption{
     Research line overview.
     %
-    Data scientists encode their \ac{ML} knowledge in structured specification, to feed the agentic system.
+    Data scientists encode their \ac{ML} knowledge in a structured specification, to feed the agentic system.
     %
     Agents (green) generate end-to-end \ac{ML} code leveraging on well-known \ac{ML} libraries as tools.
     %
@@ -212,14 +211,18 @@ Domain experts can constrain search spaces,
 define preferred preprocessing strategies,
 specify validation protocols,
 or
-embed domain rules directly into their specification file,
-hence constraining and steering the \ac{AutoML} process.
+embed domain rules directly into their specification file.
 %
-This paradigm combines automated exploration with guided expertise,
+This paradigm combines automated optimization of AutoML with guided expertise,
 producing pipelines that are not only performant but also inspectable, explainable, adaptable,
 and aligned with domain requirements.
 
-The remainder of the paper is organized as follows \teonote{paper structure here}
+The remainder of the paper is organized as follows.
+\Cref{sec:background-and-motivation} provides background on Data-Centric \ac{AI}, \ac{AutoML}, and agentic \ac{AI}.
+\Cref{sec:problem-statement-and-assumptions} defines the problem and the research line overview.
+\Cref{sec:specification-language} describes the specification language and constraints.
+\Cref{sec:agentic-architecture-for-specification-driven-automl} introduces the architecture of \ourapproach and \Cref{sec:experimental-evaluation} evaluates it also against state-of-the-art approaches.
+\Cref{sec:related} discusses related work and \Cref{sec:conclusion} concludes the paper also with a discussion of future work.
 
 \section{Background and Motivation}
 \label{sec:background-and-motivation}
@@ -510,7 +513,7 @@ Reflexion~\cite{reflexion} whenever useful for reasoning, tool use, or recovery 
 %
 In this sense,
 prompt engineering is not an auxiliary detail,
-but one of the main control mechanisms through \ourapproach is made controllable and reliable.
+but one of the main control mechanisms through which \ourapproach is made controllable and reliable.
 
 \subsubsection{From \acp{LLM} to Agentic AI}
 \label{subsubsec:from-llms-to-agentic-ai}
@@ -928,7 +931,7 @@ Each step is identified by a symbolic name,
 such as \texttt{imputation}, \texttt{normalization}, or \texttt{classification}.
 %
 The \texttt{pipeline} section defines such steps as first-level keys,
-as shown in \cref{lst:spec-steps}.
+as shown in \Cref{lst:spec-steps}.
 %
 A step may be marked as \texttt{mandatory},
 thereby contributing to the set $\mathcal{M} \subseteq \mathcal{S}$ of steps that must occur in every admissible pipeline.
@@ -1119,7 +1122,7 @@ Reaching any budget bound terminates the corresponding execution phase and retur
 The system consumes as input:
 \begin{inlinelist}
   \item a dataset,
-  \item a specification compliant with \cref{sec:specification-language},
+  \item a specification compliant with \Cref{sec:specification-language},
   and
   \item a computational budget
 \end{inlinelist}
@@ -1297,7 +1300,7 @@ feature statistics,
 or small data samples as evidence.
 %
 For example,
-a specification may contain a rule such as (cf. \cref{lst:spec-constraints}):
+a specification may contain a rule such as (cf. \Cref{lst:spec-constraints}):
 %
 \begin{quote}\itshape
   if the input dataset has an \emph{output} feature named like `class' or `target' and that feature is categorical,
@@ -1370,7 +1373,7 @@ fits all intermediate components requiring training,
 and returns the trained model object,
 there including the fitted preprocessing and feature-engineering stages whenever present.
 %
-An example of generated script is reported in \cref{lst:generated-pipeline},
+An example of generated script is reported in \Cref{lst:generated-pipeline},
 which shows a Python function implementing one admissible pipeline via SciKit-Learn.
 %
 In particular,
@@ -1387,7 +1390,7 @@ corresponding to as many candidates, respectively:
 and
 \texttt{MLPClassifier}.
 
-\begin{figure}
+\begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/executor-state-machine.png}
   \caption{
@@ -1496,7 +1499,7 @@ and to contain one parameter for each hyper-parameter associated with the candid
 %
 The executor then attempts to run the script on the input dataset.
 %
-As shown in \cref{fig:executor-state-machine},
+As shown in \Cref{fig:executor-state-machine},
 execution is still part of the agentic control loop:
 runtime failures are not treated as terminal errors by default,
 but as feedback for the executor agent.
@@ -1638,7 +1641,7 @@ The supplementary materials include examples of generated explanations.
 \subsection{Logging}
 \label{subsec:logging}
 
-\begin{figure}
+\begin{figure}[t]
   \centering
   \includegraphics[width=.7\linewidth]{figures/hierarchy.png}
   \caption{
@@ -1653,7 +1656,7 @@ currently implemented with \texttt{MLflow}~\cite{zaharia2018accelerating},
 in a hierarchical way.
 %
 The logged structure mirrors the 3-level hierarchy of the exploration process,
-as shown in \cref{fig:logging-hierarchy}.
+as shown in \Cref{fig:logging-hierarchy}.
 %
 At the first level,
 one experiment corresponds to the \ac{AutoML} problem instance,
@@ -1707,7 +1710,7 @@ w.r.t. the runs completed for the current \ac{AutoML} problem instance%,
 
 To this end,
 the evaluator traverses the aforementioned hierarchy of logged artefacts 
-(see \cref{fig:logging-hierarchy})
+(see \Cref{fig:logging-hierarchy})
 from the leaves to the root,
 assessing the performance metrics of the trained models and propagating the best values up to the experiment level.
 %
@@ -1751,7 +1754,7 @@ the evaluator then identifies the (experiment-wise) best run among all pipeline-
 To do so,
 the it\malasidenote{typo?} assesses these pipeline-wise best models on the held-out test set,
 which was separated initially
-(cf. \cref{par:test-set-separation}),
+(cf. \Cref{par:test-set-separation}),
 and updates the metadata of the first-level experiment entry accordingly.
 
 This bottom-up update of the logging hierarchy makes model selection explicit and inspectable.
@@ -1765,13 +1768,13 @@ all intermediate evaluations remain available in the logging backend
 for the sake of inspectability and human supervision.
 %
 The use of a backend equipped with a graphical interface
--- such as \texttt{MLflow} in our implementation, as shown in \cref{fig:mlflow-nested-runs} --,
+-- such as \texttt{MLflow} in our implementation, as shown in \Cref{fig:mlflow-nested-runs} --,
 therefore allows users not only to retrieve the automatically selected model,
 but also to inspect any intermediate model,
 compare alternative pipelines or hyper-parameter assignments,
 and manually override the automatic selection when domain-specific considerations suggest doing so.
 
-\begin{figure}
+\begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/mlflow/nested-runs.png}
     \caption{
@@ -1803,7 +1806,7 @@ exploiting \texttt{LangChain} and \texttt{LangGraph} for agent orchestration,
 \texttt{Scikit-Learn} as the \ac{ML} library for generated pipelines,
 and
 of course our implementations of the pipeline planner, pipeline executor, and evaluator agents,
-in compliance with the architecture from \cref{sec:agentic-architecture-for-specification-driven-automl}.
+in compliance with the architecture from \Cref{sec:agentic-architecture-for-specification-driven-automl}.
 %
 The source code of \ourapproach,
 along with automation scripts for reproducing our experiments,
@@ -1972,7 +1975,7 @@ we show one example of generated explanation for a successful pipeline.
 \input{tables/gemini-3_1-flash-lite-table}
 \input{tables/gemini-2_5-flash-table}
 
-\begin{figure}
+\begin{figure}[t]
     \centering
 
     \begin{subfigure}{\linewidth}
@@ -2134,6 +2137,7 @@ even under the same configuration.
 While experiment tracking mitigates this issue, it does not fully guarantee determinism.
 
 \section{Related Works}
+\label{sec:related}
 
 This paper focuses on advancing automation and democratizing data-centric \ac{AI}.
 %
@@ -2292,12 +2296,13 @@ but can also be adopted without any knowledge from external sources
 (i.e., by adopting default specifications).
 
 \section{Conclusions and Future Work}
+\label{sec:conclusion}
 
 Concluding, this paper presents an agentic approach to \ac{AutoML} where focus is not on competing
 with existing methods in terms of predictive performance,
 but rather on enhancing the explainable, data-centric, process automation.
 %
-Our framework allows practitioners to design and guide entire pipeline explorations through a high-level specification language,
+\ourapproach allows practitioners to design and guide entire pipeline explorations through a high-level specification language,
 designed specifically to capture custom constraints and \ac{ML} best-practices.
 %
 Potentially,
