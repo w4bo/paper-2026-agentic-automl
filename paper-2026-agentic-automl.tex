@@ -33,12 +33,12 @@ This creates a gap between the practical needs of \ac{MLOps} and the principles 
 where data quality, preprocessing, feature engineering, and domain constraints play a central role
 in achieving robust and trustworthy \ac{ML} outcomes.
 %
-In this paper,
-we propose a data-centric, specification-driven architecture for agentic \ac{AutoML}
+In this paper
+we propose \ourapproach, a data-centric, specification-driven architecture for agentic \ac{AutoML}
 that aims to automate the end-to-end generation and execution of \ac{ML} pipelines
 while preserving human control and explainability.
 %
-Our approach is centered on an explicit specification language
+\ourapproach is centered on an explicit specification language
 through which practitioners can encode
 their data science knowledge
 in a form that is both human- and machine-interpretable.
@@ -153,7 +153,7 @@ In this paper,
 we propose an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with Data-Centric \ac{AI} principles.
 %
 Thanks to \ac{LLM}-based intelligent agents,
-our approach could fill the gap since it
+\ourapproach could fill the gap since it
 \begin{inlinelist}
     \item enables structured integration of expert knowledge into automated processes
     (e.g., via natural language),
@@ -205,7 +205,7 @@ and execution of generated code
 to automatise and explain \ac{ML} operations.
 %
 Crucially,
-our approach enables structured human knowledge injection during pipeline creation,
+\ourapproach enables structured human knowledge injection during pipeline creation,
 via and \emph{ad-hoc} specification language.
 %
 Domain experts can constrain search spaces,
@@ -510,7 +510,7 @@ Reflexion~\cite{reflexion} whenever useful for reasoning, tool use, or recovery 
 %
 In this sense,
 prompt engineering is not an auxiliary detail,
-but one of the main control mechanisms through our method is made controllable and reliable.
+but one of the main control mechanisms through \ourapproach is made controllable and reliable.
 
 \subsubsection{From \acp{LLM} to Agentic AI}
 \label{subsubsec:from-llms-to-agentic-ai}
@@ -575,7 +575,7 @@ performing reasoning via either invoking software tools or interacting with \acp
 and producing either structured or natural-language outputs.
 
 As discussed next,
-our approach relies on agents that combine symbolic and intuitive reasoning.
+\ourapproach relies on agents that combine symbolic and intuitive reasoning.
 %
 Symbolic reasoning provides precision and exhaustivity in handling specifications,
 constraints,
@@ -1787,16 +1787,16 @@ and manually override the automatic selection when domain-specific consideration
 \label{sec:experimental-evaluation}
 
 In this section,
-we empirically evaluate our prototype implementation of the proposed agentic specification-driven \ac{AutoML} framework,
+we empirically evaluate \ourapproach implementation,
 both in \emph{absolute} terms 
--- by assessing the predictive performance our prototype achieves on a collection of well-known benchmark datasets --,
+-- by assessing the predictive performance \ourapproach achieves on a collection of well-known benchmark datasets --,
 and in \emph{relative} terms%
----by comparing the performance of our system against a baseline \ac{AutoML} system
+---by comparing the performance of \ourapproach against a baseline \ac{AutoML} system
 (namely: HAMLET~\cite{FranciaGP23}),
 which does not leverage agents nor \acp{LLM}.
 
 In particular,
-our prototype consist of a Python system,
+\ourapproach consists of a Python system,
 exploiting \texttt{LangChain} and \texttt{LangGraph} for agent orchestration,
 \texttt{Z3} for \ac{CSP} solving,
 \texttt{MLflow} as the logging backend,
@@ -1805,7 +1805,7 @@ and
 of course our implementations of the pipeline planner, pipeline executor, and evaluator agents,
 in compliance with the architecture from \cref{sec:agentic-architecture-for-specification-driven-automl}.
 %
-The source code of our implementation,
+The source code of \ourapproach,
 along with automation scripts for reproducing our experiments,
 are publicly available on GitHub\footnote{\label{url:repo}\url{https://github.com/Mala1180/automl-llm}},
 under an open-source license.
@@ -1839,7 +1839,7 @@ enabling reproducibility and post-hoc analysis of both predictive outcomes and e
 
 \input{tables/datasets}
 
-We evaluate our approach on a diverse collection of benchmark datasets commonly used in the machine learning literature,
+We evaluate \ourapproach on a diverse collection of benchmark datasets commonly used in the machine learning literature,
 covering both classification and regression tasks,
 with varying dimensionality and feature types.
 
@@ -1905,7 +1905,7 @@ we employ two models from the Gemini family,
 namely \textit{Gemini 2.5 Flash} and \textit{Gemini 3.1 Flash Lite},
 which are used across experiments without task-specific fine-tuning.
 %
-We deliberately choose small models to demonstrate that our approach does not require large-scale \acp{LLM} to be effective,
+We deliberately choose small models to demonstrate that \ourapproach does not require large-scale \acp{LLM} to be effective,
 and to keep the financial budget manageable.
 
 Our agents interact a small set of task-specific system prompts, 
@@ -1930,7 +1930,7 @@ and in the supplementary materials.
 \subsection{Performance analysis}
 \label{subsec:performance-analysis}
 
-We evaluate our system's ability to automatically construct high-quality machine learning pipelines starting from a general-purpose specification.
+We evaluate \ourapproach's ability to automatically construct high-quality machine learning pipelines starting from a general-purpose specification.
 %
 To do so,
 for each dataset, 
@@ -1949,7 +1949,7 @@ and the computational efficiency in terms of runtime and number of evaluated pip
 \subsection{Explainability analysis}
 \label{subsec:explainability-analysis}
 %
-We also assess the quality and usefulness of the explanations generated by our system during pipeline construction and execution.
+We also assess the quality and usefulness of the explanations generated by \ourapproach during pipeline construction and execution.
 %
 In particular, 
 we assess whether the generated explanations:
@@ -2244,12 +2244,12 @@ motivating the need for more explainable and data-centric \ac{AutoML} solutions.
 %
 A detailed comparison of older contributions can be found in \cite{DBLP:conf/icml/TriratJH25}.
 
-\paragraph{Distinguishing features of our approach}
+\paragraph{Distinguishing features of \ourapproach}
 
 \input{tables/feature_comparison.tex}
 
 \Cref{tbl:automl_papers} highlights the distinguishing characteristics of recent \ac{AutoML} approaches, 
-positioning our method with respect to both non-\ac{LLM} and \ac{LLM}-based frameworks.
+positioning \ourapproach with respect to both non-\ac{LLM} and \ac{LLM}-based frameworks.
 %
 Non-\ac{LLM} approaches such as HAMLET and FLAML provide constrained generation and hot-start capabilities, 
 but only HAMLET supports end-to-end automation although the optimization process is a black-box and not interpretable.
@@ -2268,7 +2268,7 @@ the data scientist could still be interested in investing pipelines involving tr
 to better understand the importance of the different features and their relationships).
 
 In this context, 
-our approach introduces a key advancement by combining the strengths of both paradigms.
+\ourapproach introduces a key advancement by combining the strengths of both paradigms.
 %
 Unlike prior \ac{LLM}-based methods, 
 it enforces \emph{constrained generation}, 
@@ -2279,14 +2279,14 @@ it maintains full end-to-end automation and integrates \emph{human-centered desi
 allowing domain knowledge and user intent to guide the optimization process.
 %
 Furthermore, 
-our method supports \emph{interpretable pipelines}, 
+\ourapproach supports \emph{interpretable pipelines}, 
 addressing a major limitation of traditional \ac{AutoML} systems, 
 it incorporates \emph{pipeline validation} to ensure correctness and reliability, 
 and 
 introduce \emph{searchability} through the data catalog.
 %
 Finally, 
-\emph{zero-data cold start capabilities} means that our system enables efficient reuse of prior knowledge 
+\emph{zero-data cold start capabilities} means that \ourapproach enables efficient reuse of prior knowledge 
 (if any), 
 but can also be adopted without any knowledge from external sources 
 (i.e., by adopting default specifications).
@@ -2302,7 +2302,7 @@ designed specifically to capture custom constraints and \ac{ML} best-practices.
 %
 Potentially,
 time and costs permitting,
-our system permits enumerating and exploring the whole search space of admissible pipelines,
+\ourapproach permits enumerating and exploring the whole search space of admissible pipelines,
 implicitly defined by the user through the specification,
 in order to obtain the best-performing pipeline (and model) for the task at hand.
 
