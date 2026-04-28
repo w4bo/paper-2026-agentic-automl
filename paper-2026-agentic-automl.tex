@@ -1872,7 +1872,7 @@ It contains both numerical and categorical features and was introduced by Quinla
 
 \Cref{tab:datasets} summarizes the main characteristics of each dataset, including the number of instances, features, and the type of task.
 
-\subsubsection{LLMs and prompting}
+\subsubsection{\acp{LLM} and prompting}
 %
 The experimental evaluation relies on \acp{LLM} to support code generation, validation, and explanation within the executor agents.
 %
@@ -1940,22 +1940,25 @@ For ease of analysis, we show one example of generated explanation for a success
 
 \begin{figure}
     \centering
-    \includegraphics[width=\linewidth]{figures/gemini-3_1-flash-lite/04_time_breakdown}
-    \caption{
-        Time breakdown for \textit{Gemini 3.1 Flash Lite} across datasets.
-        %The figure shows the total runtime (in hours) and the relative contribution of \ac{LLM} inference time and \ac{ML} training time.
-    }
-    \label{fig:gemini-3_1-flash-lite-time-breakdown}
-\end{figure}
 
-\begin{figure}
-    \centering
-    \includegraphics[width=\linewidth]{figures/gemini-2_5-flash/04_time_breakdown}
-    \caption{
-        Time breakdown for \textit{Gemini 2.5 Flash} across datasets.
-        %The figure shows the total runtime (in hours) and the relative contribution of \ac{LLM} inference time and \ac{ML} training time.
-    }
-    \label{fig:gemini-2_5-flash-time-breakdown}
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/gemini-3_1-flash-lite/04_time_breakdown}
+        \caption{\textit{Gemini 3.1 Flash Lite}}
+        \label{fig:gemini-3_1-flash-lite-time-breakdown}
+    \end{subfigure}
+
+    \vspace{0.5em}
+
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/gemini-2_5-flash/04_time_breakdown}
+        \caption{\textit{Gemini 2.5 Flash}}
+        \label{fig:gemini-2_5-flash-time-breakdown}
+    \end{subfigure}
+
+    \caption{Time breakdown across datasets.}
+    \label{fig:gemini-time-breakdown}
 \end{figure}
 
 \Cref{tab:gemini_3_1_flash_lite_results,tab:gemini_2_5_flash_results} report the results obtained with \textit{Gemini 3.1 Flash Lite} and \textit{Gemini 2.5 Flash}, respectively, across the six classification and three regression datasets.
@@ -1998,7 +2001,7 @@ From an efficiency perspective, the two models exhibit distinct computational pr
 %
 This suggests that the former achieves a more effective integration between the agentic loop and the underlying \ac{AutoML} components.
 %
-\Cref{fig:gemini-3_1-flash-lite-time-breakdown,fig:gemini-2_5-flash-time-breakdown} provide a detailed breakdown of the runtime for both models across datasets, highlighting the differences in their computational profiles.
+\Cref{fig:gemini-time-breakdown} provide a detailed breakdown of the runtime for both models across datasets, highlighting the differences in their computational profiles.
 
 Token consumption further highlights this trade-off.
 While \textit{Gemini 3.1 Flash Lite} generally uses more input tokens due to broader exploration, \textit{Gemini 2.5 Flash} produces substantially more output tokens, indicating longer or less concise generations.
