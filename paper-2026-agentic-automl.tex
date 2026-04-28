@@ -1732,11 +1732,12 @@ The evaluator then aggregates these results at the pipeline level.
 %
 For each second-level entry
 -- namely for each admissible pipeline explored by the system --,
-it identifies the best run among all the hyper-parameter assignments executed for that pipeline.
+it identifies the best run among all the hyper-parameter\malasidenote{uno potrebbe pensare gli hp del modello, in realtà sono di tutti gli step delle pipeline}
+assignments executed for that pipeline.
 %
 The corresponding pipeline entry is enriched with summary metadata,
 including the identifier of the selected run,
-the associated local-best model (and its hyper-parameters),
+the associated local-best model (and its hyper-parameters),\malasidenote{infatti qui si parla di quelli del modello}
 and the achieved test-set performance.
 %
 Afterwards,
@@ -1755,6 +1756,18 @@ while pipeline-level entries preserve the best empirical configuration found for
 %
 At the same time,
 all intermediate runs remain available in the logging backend.
+%
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figures/mlflow/nested-runs-2.png}
+    \caption{
+        Mlflow interface showing the hierarchical structure of nested runs with associated metadata.
+        At the top level, one experiment corresponds to one \ac{AutoML} problem instance.
+        At the second level, one entry corresponds to one admissible pipeline selected by the planner.
+        At the third level, one entry corresponds to one run of a generated pipeline script under a specific hyper-parameter assignment.
+    }
+    \label{fig:mlflow-nested-runs}
+\end{figure}
 %
 The use of a backend equipped with a graphical interface
 -- such as \texttt{MLflow} in our implementation --,
