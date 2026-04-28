@@ -402,33 +402,6 @@ although the ``degree of randomness''
 -- \emph{temperature} --
 can be controlled.
 
-\paragraph{Service-oriented access model}
-
-\acp{LLM} are \emph{pre-trained} on large corpora of text,
-allowing them to scale to many domains and tasks,
-hence achieving \emph{general-purpose} capabilities~\cite{pre-training-survey}.
-%
-This is,
-in a sense,
-a paradigm shift~\cite{CiattoAMO25}:
-\acp{LLM} are not trained on a per-use-case basis,
-but once and for all use cases,
-possibly relying on fine-tuning~\cite{DBLP:fine-tuning-survey} when specialization is needed.
-
-The downside is that they commonly consist of very big neural networks,
-whose training and usage require significant computational resources and expensive hardware.
-%
-This is why they are typically accessed \emph{as-a-Service} through the Cloud,
-where providers offer rate-limited access through various pricing plans;
-and users typically can interact with them through conversational interfaces or programmatically through \acp{API}.
-
-The as-a-Service model,
-allows for users accessing state-of-art \acp{LLM} in a pay-per-use way,
-balancing financial cost, latency, and model effectiveness according to their needs.
-%
-Among the various capabilities that come with reasonable costs,
-the one of generating code from natural language descriptions is particularly relevant for our purposes.
-
 \paragraph{Code Generation}
 
 State-of-the-art \acp{LLM} have demonstrated strong proficiency in code generation
@@ -437,7 +410,7 @@ and related software engineering tasks~\cite{DBLP:journals/corr/abs-2107-03374}.
 After early success in code completion,
 they can now synthesize executable code from textual descriptions,
 generate unit tests,
-and assist in debugging or refactoring%
+and assist in debugging or refactoring
 as demonstrated by their success in coding benchmarks
 such as SWE-bench and SWE-bench Multilingual~\cite{swe-bench,swe-bench-multilingual}.
 
@@ -507,6 +480,7 @@ chain-of-thought~\cite{chain-of-thought},
 self-consistency~\cite{self-consistency},
 and
 Reflexion~\cite{reflexion} whenever useful for reasoning, tool use, or recovery from failures.
+\malasidenote{forse si può togliere Reflexion per guadagnare in bibliografia}
 %
 In this sense,
 prompt engineering is not an auxiliary detail,
@@ -561,13 +535,13 @@ commonsense assumptions,
 or other behaviours that are hard to encode for human programmers.
 %
 For instance,
-agentic methods such as ReAct~\cite{yao2023react} interleave reasoning and tool use,
+agentic methods such as ReAct~\cite{react} interleave reasoning and tool use,
 turning language generation into an iterative process of reasoning,
 acting,
 and observing.
 
 In this work,
-we consider agents as software processes whose objective is embedded in their behavioural specification
+we consider agents as software processes whose objective is embedded in their behavioral specification
 -- commonly modelled via a state machine,
 and implemented via ordinary programming --,
 and whose capabilities include receiving structured inputs,
@@ -692,42 +666,6 @@ agentic \ac{AutoML} systems must be designed to minimise redundant \ac{LLM} call
 respect token budgets,
 cache intermediate results,
 and delegate to deterministic tools whenever possible.
-
-\subsubsection{LangGraph Approach to Agentic System Design}
-
-Several frameworks support the implementation of agentic systems by orchestrating interactions among
-\acp{LLM},
-tools,
-memory,
-and external resources.
-%
-\texttt{LangChain}\footnote{\url{https://www.langchain.com}} is one such framework,
-providing abstractions for building \ac{LLM}-based applications and agents~\cite{Mavroudis2024}.
-%
-Its higher-level agents usually follow a model--tool loop:
-given a goal,
-the model reasons about the next step,
-selects either a tool call or a final answer,
-and repeats until termination.
-
-In this work,
-we rely on the lower-level graph-based abstraction provided by \texttt{LangGraph}\footnote{\url{https://www.langchain.com/langgraph}}.
-%
-A \texttt{LangGraph} workflow represents an agent as a state machine:
-nodes encode computational steps,
-such as planning,
-code generation,
-validation,
-or explanation,
-while edges encode the possible transitions among them.
-%
-Edges may be conditional,
-so that control flow depends on intermediate outcomes,
-e.g.,
-whether generated code passes validation.
-%
-This design makes the agent loop explicit and inspectable,
-reducing uncontrolled autonomy while preserving the flexibility of \ac{LLM}-based reasoning and tool use.
 
 \section{Problem Statement and Formalization}
 \label{sec:problem-statement-and-assumptions}
@@ -1808,7 +1746,7 @@ and in \emph{relative} terms%
 
 In particular,
 \ourapproach consists of a Python system,
-exploiting \texttt{LangChain} and \texttt{LangGraph} for agent orchestration,
+exploiting \texttt{LangChain}~\cite{Mavroudis2024}\footnote{\url{https://www.langchain.com}} and \texttt{LangGraph}\footnote{\url{https://www.langchain.com/langgraph}} for agent orchestration,
 \texttt{Z3} for \ac{CSP} solving,
 \texttt{MLflow} as the logging backend,
 \texttt{scikit-learn} as the \ac{ML} library for generated pipelines,
@@ -1818,7 +1756,7 @@ in compliance with the architecture from \Cref{sec:agentic-architecture-for-spec
 %
 The source code of \ourapproach,
 along with automation scripts for reproducing our experiments,
-are publicly available on GitHub\footnote{\label{url:repo}\url{https://github.com/Mala1180/automl-llm}},
+are publicly available on GitHub\footnote{\label{url:repo}\url{https://github.com/Mala1180/age-ml}},
 under an open-source license.
 
 \subsection{Experimental design}
