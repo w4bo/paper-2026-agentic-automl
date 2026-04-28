@@ -1749,7 +1749,7 @@ for each second-level entry
 the evaluator then identifies the (experiment-wise) best run among all pipeline-wise best ones.
 %
 To do so,
-the it assesses these pipeline-wise best models on the held-out test set,
+the it\malasidenote{typo?} assesses these pipeline-wise best models on the held-out test set,
 which was separated initially
 (cf. \cref{par:test-set-separation}),
 and updates the metadata of the first-level experiment entry accordingly.
@@ -1757,7 +1757,7 @@ and updates the metadata of the first-level experiment entry accordingly.
 This bottom-up update of the logging hierarchy makes model selection explicit and inspectable.
 %
 At the end of the process,
-the experiment-level entry contains the final outcome of the \ac{AutoML} process,
+the experiment-level entry contains the final outcome of the \ac{AutoML} process,\malasidenote{falso, ma si può implementare}
 while pipeline-level entries preserve the best empirical configuration found for each explored workflow.
 %
 At the same time,
