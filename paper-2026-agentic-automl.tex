@@ -713,7 +713,7 @@ and repeats until termination.
 In this work,
 we rely on the lower-level graph-based abstraction provided by \texttt{LangGraph}\footnote{\url{https://www.langchain.com/langgraph}}.
 %
-A LangGraph workflow represents an agent as a state machine:
+A \texttt{LangGraph} workflow represents an agent as a state machine:
 nodes encode computational steps,
 such as planning,
 code generation,
@@ -1786,10 +1786,34 @@ and manually override the automatic selection when domain-specific consideration
 \section{Prototype and Experiments}
 \label{sec:experimental-evaluation}
 
+In this section,
+we empirically evaluate our prototype implementation of the proposed agentic specification-driven \ac{AutoML} framework,
+both in \emph{absolute} terms 
+-- by assessing the predictive performance our prototype achieves on a collection of well-known benchmark datasets --,
+and in \emph{relative} terms%
+---by comparing the performance of our system against a baseline \ac{AutoML} system
+(namely: HAMLET~\cite{FranciaGP23}),
+which does not leverage agents nor \acp{LLM}.
+
+In particular,
+our prototype consist of a Python system,
+exploiting \texttt{LangChain} and \texttt{LangGraph} for agent orchestration,
+\texttt{Z3} for \ac{CSP} solving,
+\texttt{MLflow} as the logging backend,
+\texttt{Scikit-Learn} as the \ac{ML} library for generated pipelines,
+and
+of course our implementations of the pipeline planner, pipeline executor, and evaluator agents,
+in compliance with the architecture from \cref{sec:agentic-architecture-for-specification-driven-automl}.
+%
+The source code of our implementation,
+along with automation scripts for reproducing our experiments,
+are publicly available on GitHub\footnote{\label{url:repo}\url{https://github.com/Mala1180/automl-llm}},
+under an open-source license.
+
 \subsection{Experimental design}
 \label{subsec:experimental-design}
 
-The experimental evaluation is designed to assess the effectiveness of the proposed agentic specification-driven \ac{AutoML} framework along two complementary axes:
+Our experimental evaluation is designed to assess the effectiveness of the proposed agentic specification-driven \ac{AutoML} framework along two complementary axes:
 \begin{inlinelist}
     \item predictive performance of the automatically generated machine learning pipelines, and
     \item quality and utility of the explanations produced during the pipeline generation and execution process.
@@ -1872,15 +1896,21 @@ It contains both numerical and categorical features and was introduced by Quinla
 
 \Cref{tab:datasets} summarizes the main characteristics of each dataset, including the number of instances, features, and the type of task.
 
-\subsubsection{\acp{LLM} and prompting}
+\subsubsection{Language models and prompts}
 %
 The experimental evaluation relies on \acp{LLM} to support code generation, validation, and explanation within the executor agents.
 %
-In particular, we employ two models from the Gemini family,
+In particular, 
+we employ two models from the Gemini family,
 namely \textit{Gemini 2.5 Flash} and \textit{Gemini 3.1 Flash Lite},
 which are used across experiments without task-specific fine-tuning.
+%
+We deliberately choose small models to demonstrate that our approach does not require large-scale \acp{LLM} to be effective,
+and to keep the financial budget manageable.
 
-The interaction with the models is guided by a small set of task-specific system prompts, designed to enforce clear responsibilities.
+Our agents interact a small set of task-specific system prompts, 
+designed to enforce clear responsibilities.
+%
 In particular:
 \begin{inlinelist}
   \item a code-generation prompt instructs the model to produce executable Python code implementing a given pipeline with a fixed interface,
@@ -1894,43 +1924,47 @@ human-readable description of the final pipeline and its design rationale.
 Prompts are intentionally kept simple and consistent across experiments,
 relying on the surrounding agentic loop to enforce correctness through iterative validation and feedback.
 %
-Full prompt definitions and implementation details are available in the repository\footnote{\url{https://github.com/Mala1180/automl-llm}}.
+Full prompt definitions and implementation details are available on the repository\textsuperscript{\ref{url:repo}} 
+and in the supplementary materials.
 
 \subsection{Performance analysis}
 \label{subsec:performance-analysis}
 
-The performance analysis evaluates the ability of the proposed system to automatically construct high-quality machine learning pipelines starting from a general-purpose specification.
+We evaluate our system's ability to automatically construct high-quality machine learning pipelines starting from a general-purpose specification.
 %
-For each dataset, the system executes the full pipeline:
-\begin{enumerate}
+To do so,
+for each dataset, 
+we let the system execute the full pipeline:
+\begin{inlinelist}
   \item parsing of the specification and generation of admissible pipelines via the pipeline planner,
   \item parallel execution of candidate pipelines,
   \item hyperparameter exploration within each pipeline,
-  \item evaluation on a held-out test set (80-20 split),
+  \item evaluation on a held-out test set (80--20\% split),
   \item selection of the best-performing model.
-\end{enumerate}
+\end{inlinelist}
 %
-We report the predictive performance on the test set,
+We then report the predictive performance on the test set,
 and the computational efficiency in terms of runtime and number of evaluated pipelines.
-
 
 \subsection{Explainability analysis}
 \label{subsec:explainability-analysis}
 %
-The explainability analysis focuses on the quality and usefulness of the explanations generated by the system during pipeline construction and execution.
+We also assess the quality and usefulness of the explanations generated by our system during pipeline construction and execution.
 %
-In particular, we assess whether the generated explanations:
+In particular, 
+we assess whether the generated explanations:
 \begin{inlinelist}
   \item correctly describe the sequence of transformations applied in the pipeline,
-%
+  %
   \item provide meaningful justification for model and preprocessing choices,
-%
+  %
   \item reflect constraint-driven decisions encoded in the specification, and
-%
+  %
   \item are informative enough to support human understanding and potential specification refinement.
 \end{inlinelist}
 
-For ease of analysis, we show one example of generated explanation for a successful pipeline.
+For ease of analysis, 
+we show one example of generated explanation for a successful pipeline.
 
 \subsection{Results}
 \label{subsec:results}
@@ -1961,15 +1995,26 @@ For ease of analysis, we show one example of generated explanation for a success
     \label{fig:gemini-time-breakdown}
 \end{figure}
 
-\Cref{tab:gemini_3_1_flash_lite_results,tab:gemini_2_5_flash_results} report the results obtained with \textit{Gemini 3.1 Flash Lite} and \textit{Gemini 2.5 Flash}, respectively, across the six classification and three regression datasets.
+\Cref{tab:gemini_3_1_flash_lite_results,tab:gemini_2_5_flash_results} report 
+the results obtained with \textit{Gemini 3.1 Flash Lite} and \textit{Gemini 2.5 Flash}, 
+respectively, 
+across the six classification and three regression datasets.
 %
-For the baseline, we report the performance of HAMLET~\cite{FranciaGP23} for classification
--- except for \textit{MNIST\_784}, where we report the performance of Hyperopt-sklearn~\cite{DBLP:books/sp/19/FeurerKES0H19} --
+For the baseline, 
+we report the performance of HAMLET~\cite{FranciaGP23} for classification
+-- except for \textit{MNIST\_784}, 
+where we report the performance of Hyperopt-sklearn~\cite{DBLP:books/sp/19/FeurerKES0H19} --
 and notebooks from Kaggle for regression.
+\gcsidenote{Bisogna dire perchè questo trattamento diverso per alcuni dataset}
 %
-In particular, for Ames Housing we consider Gus Martins' results\footnote{\url{https://www.kaggle.com/code/gusthema/house-prices-prediction-using-tfdf}},
-for Auto MPG we use Ertu\u{g}rul Demir's work\footnote{\url{https://www.kaggle.com/code/datafan07/auto-mpg-eda-feature-engineering-and-regressions/notebook}},
-for California Housing we report Ahmed Mahmoud's notebook.\footnote{\url{https://www.kaggle.com/code/ahmedmahmoud16/california-housing-prices}}
+In particular, 
+for \textit{Ames Housing},
+we consider Gus Martins' results%
+\footnote{\url{https://www.kaggle.com/code/gusthema/house-prices-prediction-using-tfdf}},
+for Auto MPG we use Ertu\u{g}rul Demir's work%
+\footnote{\url{https://www.kaggle.com/code/datafan07/auto-mpg-eda-feature-engineering-and-regressions/notebook}},
+for California Housing we report Ahmed Mahmoud's notebook%
+\footnote{\url{https://www.kaggle.com/code/ahmedmahmoud16/california-housing-prices}}.
 
 Both models generate pipelines that achieve competitive performance with respect to the baselines,
 often matching or surpassing them despite operating under a constrained computational budget and without task-specific tuning.
@@ -1990,32 +2035,49 @@ although with slightly higher variance and a more noticeable degradation on \tex
 
 A key difference between the two models lies in their ability to explore the search space.
 %
-\textit{Gemini 3.1 Flash Lite} consistently executes the full pipeline budget (30 pipelines in almost all datasets),
-whereas \textit{Gemini 2.5 Flash} often fails to reach the maximum number of valid pipelines (e.g., 12 on \textit{HAR} and 11 on \textit{MNIST\_784}).
+\textit{Gemini 3.1 Flash Lite} consistently executes the full pipeline budget 
+(30 pipelines in almost all datasets),
+whereas \textit{Gemini 2.5 Flash} often fails to reach the maximum number of valid pipelines 
+(e.g., 12 on \textit{HAR} and 11 on \textit{MNIST\_784}).
 %
-This reduced exploration directly might impact performance, particularly on more complex datasets.
+This reduced exploration directly might impact performance, 
+particularly on more complex datasets.
 
-From an efficiency perspective, the two models exhibit distinct computational profiles.
+From an efficiency perspective, 
+the two models exhibit distinct computational profiles.
 %
-\textit{Gemini 3.1 Flash Lite} shows a more balanced distribution between \ac{LLM} inference and ML training time, while \textit{Gemini 2.5 Flash} tends to spend a significantly larger fraction of time in inference (e.g., more than 70\% of the total time on \textit{Adult} and \textit{California Housing}).
+\textit{Gemini 3.1 Flash Lite} shows a more balanced distribution between \ac{LLM} inference and ML training time, 
+while \textit{Gemini 2.5 Flash} tends to spend a significantly larger fraction of time in inference 
+(e.g., more than 70\% of the total time on \textit{Adult} and \textit{California Housing}).
 %
 This suggests that the former achieves a more effective integration between the agentic loop and the underlying \ac{AutoML} components.
 %
-\Cref{fig:gemini-time-breakdown} provide a detailed breakdown of the runtime for both models across datasets, highlighting the differences in their computational profiles.
+\Cref{fig:gemini-time-breakdown} provides a detailed breakdown of the runtime for both models across datasets, 
+highlighting the differences in their computational profiles.
 
 Token consumption further highlights this trade-off.
-While \textit{Gemini 3.1 Flash Lite} generally uses more input tokens due to broader exploration, \textit{Gemini 2.5 Flash} produces substantially more output tokens, indicating longer or less concise generations.
+%
+While \textit{Gemini 3.1 Flash Lite} generally uses more input tokens due to broader exploration, 
+\textit{Gemini 2.5 Flash} produces substantially more output tokens, indicating longer or less concise generations.
+%
 This results in comparable or higher overall costs for \textit{Gemini 2.5 Flash} despite exploring fewer pipelines.
 
 A qualitative inspection of the generated pipelines confirms that the system constructs semantically coherent and non-trivial workflows.
 %
-For instance, on the \textit{Adult} dataset, the best-performing pipeline integrates imputation, normalization, feature selection, class rebalancing via SMOTE, and a neural classifier.
+For instance, 
+on the \textit{Adult} dataset, 
+the best-performing pipeline integrates imputation, normalization, feature selection, class rebalancing via SMOTE, and a neural classifier.
 %
-Importantly, such pipelines are not generated in a single step but emerge through iterative refinement, where issues such as categorical feature handling and label encoding inconsistencies are progressively resolved.
+Importantly, 
+such pipelines are not generated in a single step but emerge through iterative refinement, 
+where issues such as categorical feature handling and label encoding inconsistencies are progressively resolved.
 %
 The full explanation is reported in supplementary materials.
 
-Overall, these results demonstrate that the proposed framework is capable of autonomously generating competitive machine learning pipelines, while effectively balancing exploration, computational efficiency, and correctness through the agentic loop.
+Overall, 
+these results demonstrate that the proposed framework is capable of autonomously generating competitive machine learning pipelines, 
+while effectively balancing exploration, computational efficiency, 
+and correctness through the agentic loop.
 
 \subsection{Discussion}
 
@@ -2024,18 +2086,23 @@ including low-dimensional tabular data,
 high-dimensional feature selection benchmarks,
 and moderately complex image-derived representations.
 %
-Performance gains are particularly evident in scenarios requiring coordinated preprocessing steps (e.g., \textit{Adult} and \textit{HAR}),
+Performance gains are particularly evident in scenarios requiring coordinated preprocessing steps 
+(e.g., \textit{Adult} and \textit{HAR}),
 where the agentic loop successfully composes multiple transformations.
 %
 In contrast,
-slightly weaker performance on datasets such as \textit{Madelon} and \textit{MNIST\_784} suggests that purely structural search may be insufficient when strong inductive biases or specialized model architectures are required.
+slightly weaker performance on datasets such as \textit{Madelon} and \textit{MNIST\_784} 
+suggests that purely structural search may be insufficient when strong inductive biases or specialized model architectures are required.
 
 An important factor affecting performance is the number of successfully executed pipelines.
 %
-Datasets where fewer valid pipelines are generated (e.g., \textit{HAR} and \textit{MNIST\_784} with \textit{Gemini 2.5 Flash}) exhibit lower performance,
+Datasets where fewer valid pipelines are generated 
+(e.g., \textit{HAR} and \textit{MNIST\_784} with \textit{Gemini 2.5 Flash}) 
+exhibit lower performance,
 indicating that pipeline validity and executability are critical bottlenecks in LLM-driven \ac{AutoML}.
 %
-This highlights the importance of the validation loop not only as a correctness mechanism, but also as a key enabler of effective search.
+This highlights the importance of the validation loop not only as a correctness mechanism, 
+but also as a key enabler of effective search.
 
 \subsection{Limitations and risks}
 
@@ -2043,17 +2110,21 @@ Despite the promising results, several limitations must be acknowledged.
 %
 The framework heavily relies on the correctness and consistency of \acp{LLM}.
 %
-Errors in code generation, hallucinated APIs, or inconsistent reasoning can negatively affect pipeline validity and performance.
+Errors in code generation, hallucinated \acp{API}, or inconsistent reasoning can negatively affect pipeline validity and performance.
 %
-While the validation loop mitigates some of these issues, it does not fully eliminate them, especially under strict time or budget constraints.
+While the validation loop mitigates some of these issues, 
+it does not fully eliminate them, especially under strict time or budget constraints.
 %
 Choosing a capable model is crucial to ensure that the system can effectively explore the search space and generate valid pipelines.
 
-The agentic loop involves multiple interactions with \acp{LLM}, including generation, validation, and explanation.
+The agentic loop involves multiple interactions with \acp{LLM}, 
+including generation, validation, and explanation.
 %
-This results in non-negligible computational and monetary costs, particularly when exploring large search spaces or using more capable models.
+This results in non-negligible computational and monetary costs, 
+particularly when exploring large search spaces or using more capable models.
 %
-Based on the budget at disposal, one can trade-off the time and the number of pipelines with the choice of a more or less capable \ac{LLM}.
+Based on the budget at disposal, 
+one can trade-off the time and the number of pipelines with the choice of a more or less capable \ac{LLM}.
 
 Due to the stochastic nature of \acp{LLM},
 and the sampling of just a portion of all the possible pipelines,
