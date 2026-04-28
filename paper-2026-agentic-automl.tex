@@ -175,7 +175,8 @@ Thanks to \ac{LLM}-based intelligent agents,
   \centering
   \includegraphics[width=\linewidth]{figures/agentic-automl-research-line.png}
   \caption{
-    Research line overview.
+  \teonote{è l'overview di \ourapproach o una Research line overview più ampia? Se fosse la seconda, dove si colloca AgeML?}  
+  Research line overview.
     %
     Data scientists encode their \ac{ML} knowledge in a structured specification, to feed the agentic system.
     %
@@ -275,17 +276,17 @@ or distributional biases.
 %
 After correcting these issues via ad-hoc data cleaning, %and retraining the same decision tree,
 %performance could improve because the training data would better reflect the true decision patterns.
-re-training the same \ac{DT} (i.e. same hyper-parameters) may yield better performance,
+re-training the same \ac{DT} (i.e., same hyper-parameters) may yield better performance,
 
 % Data-centric \ac{AI} is not a replacement for model-centric development,
 % but a complementary perspective,
-In this paper,
-we see data-centric and model-centric approaches as complementary perspectives,
-since final performance depends \emph{jointly} on model capacity and data quality.
-%
-In practice,
-this implies \ac{ML} workflows should be iterative,
-and include both data and model refinement steps.
+% In this paper,
+% we see data-centric and model-centric approaches as complementary perspectives,
+% since final performance depends \emph{jointly} on model capacity and data quality.
+% %
+% In practice,
+% this implies \ac{ML} workflows should be iterative,
+% and include both data and model refinement steps.
 %
 % First,
 % a baseline model is trained;
@@ -311,11 +312,10 @@ pipelines,
 whereas \ac{MLOps} automates \emph{lifecycle} execution through workflows that should
 remain reproducible and inspectable.
 
-Most \ac{AutoML} approaches emphasize \ac{HPO}, model selection, and pipeline
-search.
+Most \ac{AutoML} approaches emphasize \ac{HPO} and model selection.
 %
 They mainly improve performance by exploring large spaces of model families,
-preprocessing choices, and training hyperparameters.
+preprocessing choices, and validating hyperparameters.
 %
 Although this strategy can achieve strong predictive performance,
 it remains predominantly model-centric:
@@ -344,7 +344,8 @@ As a result,
 they may produce useful models while offering weak support for %the
 operational transparency. %required in production-oriented workflows.
 
-\Ac{AutoML} also tends to treat datasets as static inputs and rarely exploits
+\Ac{AutoML} %also tends to treat datasets as static inputs and 
+rarely exploits
 knowledge about data and domain semantics.
 %
 Consequently,
@@ -735,22 +736,20 @@ reducing uncontrolled autonomy while preserving the flexibility of \ac{LLM}-base
 \section{Problem Statement and Formalization}
 \label{sec:problem-statement-and-assumptions}
 
-\ac{ML} workflows are commonly described as pipelines from data provisioning to model training, validation, and deployment.
+\ac{ML} workflows are commonly described as sequential pipelines from data provisioning to model training, validation, and deployment.
 %
 In practice,
 however,
-they involve iterative and interdependent activities such as
-data cleaning,
-transformation,
+their construction involves iterative and interdependent activities such as
+data cleaning and transformation,
 augmentation,
 feature engineering,
 model selection,
-hyperparameter tuning,
-cross-validation,
-and
-sometimes ensembling.
+hyperparameter tuning, and
+cross-validation.
+%, and sometimes ensembling.
 %
-The decisions taken in one phase constrain the others:
+The decisions taken in one phase affect the others:
 for instance,
 feature engineering depends on the models under consideration,
 whereas model selection depends on which transformations are feasible or beneficial for the available data.
@@ -994,7 +993,7 @@ Hence,
 if a non-mandatory step is absent from a generated pipeline,
 all precedence constraints involving that step become irrelevant for that pipeline.
 %
-This keeps specifications compact,
+This keeps specifications compact (see \Cref{lst:spec-ordering}),
 but also requires enough ordering constraints to avoid an unnecessarily large generation space.
 %
 % A complete discussion of order-completion strategies may be moved to the appendix if space becomes tight.
@@ -1014,6 +1013,7 @@ be the space of all finite pipelines,
 represented as sequences of step--candidate pairs,
 and
 let $\mathbb{D}$ be the space of datasets.
+\teonote{perché la pipeline non è semplicemente la sequenza dei candidati? è per comodità dei vincoli?}
 %
 Let also
 $\mathcal{E} = \mathcal{S} \cup (\mathcal{S} \times \mathcal{C})$
@@ -1038,7 +1038,7 @@ $k_f$ lists those that become forbidden.
 %
 In concrete syntax,
 constraints are YAML blocks of the form
-\texttt{\{if: $k_c$, require: $k_r$, forbid: $k_f$\}}.
+\texttt{\{if: $k_c$, require: $k_r$, forbid: $k_f$\}} (see \Cref{lst:spec-constraints}).
 
 Conditions may refer either to the candidate pipeline or to the dataset.
 %
@@ -1089,7 +1089,7 @@ Syntactically,
 % where $\mathcal{R}_{\mathrm{src}}$ denotes resource names and $\mathbb{N}$ their admissible upper bounds.
 budgets are key--value pairs where keys denote resource types and values denote their upper bounds.
 %
-The current syntax supports limits on
+The current syntax (see \Cref{lst:spec-budgets}) supports limits on
 \begin{inlinelist}
   \item the maximum number of generated or evaluated pipelines,
   \item the number of parallel workers,
@@ -1100,10 +1100,21 @@ The current syntax supports limits on
 %
 Reaching any budget bound terminates the corresponding execution phase and returns the best pipeline found so far.
 
+\subsection{Working example}
+
+\Cref{lst:spec-ordering} describes the execution order of steps.
+It specifies that the pipeline must first perform \textit{imputation} to handle missing data, then apply \textit{normalization} to scale the features, and afterward execute the \textit{features} step for feature engineering or feature selection.
+The configuration also enforces that the \textit{features} step must occur before either a \textit{classification} or a \textit{regression} model is applied.
+\Cref{lst:spec-constraints} defines the constraints for constructing pipelines.
+The first rule states that if a \textit{classification} step is present, then a \textit{regression} step is forbidden, ensuring that the pipeline performs only one predictive task type.
+The second rule specifies that when the classification algorithm is \textit{KNN}, the pipeline must include both \textit{normalization} and \textit{features} steps, since KNN is sensitive to feature scaling and often benefits from feature preparation.
+The last two remaining rules define dataset-driven constraints: if the dataset contains a target feature whose name resembles \textit{class} or \textit{target} and whose data type is categorical or integer, then the pipeline must use \textit{classification}.
+Finally, \Cref{lst:spec-budgets} defines execution budgets and resource limits for an automated search process, such as that at most five candidate pipelines may be evaluated and 10 number of attempts can be used to generate valid pipeline configurations.
+
 \section{Agentic Architecture for Specification-Driven AutoML}
 \label{sec:agentic-architecture-for-specification-driven-automl}
 
-\begin{figure*}
+\begin{figure*}[t]
   \centering
   \includegraphics[width=0.8\linewidth]{figures/agents-io.png}
   \caption{
