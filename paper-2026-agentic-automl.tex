@@ -1385,7 +1385,7 @@ and returns the trained model object,
 there including the fitted preprocessing and feature-engineering stages whenever present.
 %
 An example of generated script is reported in \Cref{lst:generated-pipeline},
-which shows a Python function implementing one admissible pipeline via SciKit-Learn.
+which shows a Python function implementing one admissible pipeline via \texttt{scikit-learn}.
 %
 In particular,
 the function implements a pipeline with four steps:
@@ -1405,7 +1405,8 @@ and
   \centering
   \includegraphics[width=\linewidth]{figures/executor-state-machine.png}
   \caption{
-    State machine governing the behavior of executor agents.
+  \teonote{font molto piccolo}  
+  State machine governing the behavior of executor agents.
     Starting from an admissible pipeline for the dataset at hand
     the agent iteratively generates Python code,
     validates its compliance w.r.t. the pipeline,
@@ -1805,16 +1806,15 @@ we empirically evaluate \ourapproach implementation,
 both in \emph{absolute} terms 
 -- by assessing the predictive performance \ourapproach achieves on a collection of well-known benchmark datasets --,
 and in \emph{relative} terms%
----by comparing the performance of \ourapproach against a baseline \ac{AutoML} system
-(namely: HAMLET~\cite{FranciaGP23}),
-which does not leverage agents nor \acp{LLM}.
+---by comparing the performance of \ourapproach against a state-of-the-art \ac{AutoML} system
+(HAMLET~\cite{FranciaGP23}, see \Cref{sec:related}).
 
 In particular,
 \ourapproach consists of a Python system,
 exploiting \texttt{LangChain} and \texttt{LangGraph} for agent orchestration,
 \texttt{Z3} for \ac{CSP} solving,
 \texttt{MLflow} as the logging backend,
-\texttt{Scikit-Learn} as the \ac{ML} library for generated pipelines,
+\texttt{scikit-learn} as the \ac{ML} library for generated pipelines,
 and
 of course our implementations of the pipeline planner, pipeline executor, and evaluator agents,
 in compliance with the architecture from \Cref{sec:agentic-architecture-for-specification-driven-automl}.
@@ -1827,7 +1827,7 @@ under an open-source license.
 \subsection{Experimental design}
 \label{subsec:experimental-design}
 
-Our experimental evaluation is designed to assess the effectiveness of the proposed agentic specification-driven \ac{AutoML} framework along two complementary axes:
+Our experimental evaluation is designed to assess the effectiveness of \ourapproach along two complementary axes:
 \begin{inlinelist}
     \item predictive performance of the automatically generated machine learning pipelines, and
     \item quality and utility of the explanations produced during the pipeline generation and execution process.
@@ -1880,7 +1880,7 @@ used to classify different physical activities performed by subjects.
 %
 It is a multiclass classification problem with only numerical features.
 %
-The dataset was introduced for human activity recognition using smartphones~\cite{anguita2013har} and is widely used in wearable computing research.
+The dataset was introduced for human activity recognition using smartphones~\cite{anguita2013har} and is used in wearable computing research.
 
 The \textit{Adult} dataset
 (also known as Census Income)
@@ -2005,7 +2005,7 @@ we show one example of generated explanation for a successful pipeline.
         \label{fig:gemini-2_5-flash-time-breakdown}
     \end{subfigure}
 
-    \caption{Time breakdown across datasets.}
+    \caption{\teonote{Si vede che non avete bisogno di occhiali voi giovani}Time breakdown across datasets.}
     \label{fig:gemini-time-breakdown}
 \end{figure}
 
@@ -2150,8 +2150,6 @@ While experiment tracking mitigates this issue, it does not fully guarantee dete
 \section{Related Works}
 \label{sec:related}
 
-This paper focuses on advancing automation and democratizing data-centric \ac{AI}.
-%
 The quest to democratize \ac{AI} has long been championed by \ac{AutoML}, 
 by automating the intricate process of building \ac{ML} solutions.
 %
@@ -2216,8 +2214,7 @@ FLAML~\cite{DBLP:conf/kdd/0001W0Q22} has outperformed the above-mentioned approa
 
 Newer \ac{AutoML} frameworks also focus on end-to-end automation, 
 such as~\cite{FranciaGP23} and~\cite{DBLP:conf/pakdd/FranciaGG24} 
-which formalized and introduced \ac{AutoML} for end-to-end pipelines, 
-including data preprocessing.
+which formalized and introduced \ac{AutoML} for end-to-end pipelines.
 
 \paragraph{LLM-based frameworks}
 
@@ -2309,7 +2306,7 @@ but can also be adopted without any knowledge from external sources
 \section{Conclusions and Future Work}
 \label{sec:conclusion}
 
-Concluding, this paper presents an agentic approach to \ac{AutoML} where focus is not on competing
+This paper presents \ourapproach, an agentic approach to \ac{AutoML} where focus is not on competing
 with existing methods in terms of predictive performance,
 but rather on enhancing the explainable, data-centric, process automation.
 %
