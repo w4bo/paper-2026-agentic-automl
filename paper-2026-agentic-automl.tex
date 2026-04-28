@@ -2135,73 +2135,161 @@ While experiment tracking mitigates this issue, it does not fully guarantee dete
 
 \section{Related Works}
 
-% \begin{table}[t]
-%  \centering
-%  \begin{tabular}{lll}
-%  \hline
-%  Feature                     & Non LLM-based & LLM-based \\
-%  \hline
-%  Core idea                   & Algorithmic optimization  & Pipeline generation based on given specifics \\
-%  Search space                & Structured and constrained    & Unstructured \\
-%  Reproducibility             & High              & Low \\
-%  Error Handling              & Robust by design  & Fragile and requires validation \\
-%  Optimization explainability & Low       & Low           \\
-%  Generative overhead         & None      & High          \\
-%  Compute efficiency          & High      & Potentially low \\
-%  \hline
-%  \end{tabular}
-%  \caption{Comparison of AutoML non-LLM and LLM-based approaches.}
-%  \label{tbl:automl}
-% \end{table}
-
 This paper focuses on advancing automation and democratizing data-centric \ac{AI}.
-The quest to democratize \ac{AI} has long been championed by \ac{AutoML}, by automating the intricate process of building \ac{ML} solutions.
-Non-\ac{LLM}-based \ac{AutoML} systems have advanced the automation of machine learning by relying on algorithmic search techniques, typically operating over structured and constrained search spaces.
-This design choice contributes to their high reproducibility, robust error handling, and strong computational efficiency.
-However, they still require substantial manual configuration and expert input, and lack of customizability.
+%
+The quest to democratize \ac{AI} has long been championed by \ac{AutoML}, 
+by automating the intricate process of building \ac{ML} solutions.
+%
+Non-\ac{LLM}-based \ac{AutoML} systems have advanced the automation of \ac{ML} by relying on algorithmic search techniques, 
+typically operating over structured and constrained search spaces.
+%
+This design choice contributes to their high reproducibility, 
+robust error handling, and strong computational efficiency.
+%
+However, 
+they still require substantial manual configuration and expert input, and lack of customizability.
 
-With the advent of agentic \ac{AI}, recent research has explored the broader potential of the \ac{LLM} agent system for comprehensive \ac{AutoML} solutions.
+With the advent of agentic \ac{AI}, 
+recent research has explored the broader potential of the \ac{LLM} agent system for comprehensive \ac{AutoML} solutions.
+%
 Recent contributions leverage \ac{LLM} also to automate different stages of the \ac{AutoML} pipeline.
-\ac{LLM}-based approaches leverage generative models to construct complete machine learning pipelines, enabling end-to-end automation and the exploration of more flexible, potentially unbounded solution spaces.
-This increased flexibility comes at the cost of lower reproducibility, due to the stochastic nature of large language models, as well as reduced reliability in error handling.
-Additionally, \ac{LLM}-based methods introduce significant generative overhead (in terms of money per used tokens and time necessary for the generation of pipelines) and may incur higher computational costs (e.g., \ac{AutoML} frameworks leverage mathematical optimization techniques to drive the search of \textit{promising} solutions; FLAML \cite{DBLP:conf/kdd/0001W0Q22} also has early stop strategies to stop the computation of poorly performing pipelines).
+%
+\ac{LLM}-based approaches leverage generative models to construct complete \ac{ML} pipelines, 
+enabling end-to-end automation and the exploration of more flexible, 
+potentially unbounded solution spaces.
+%
+This increased flexibility comes at the cost of lower reproducibility, 
+due to the stochastic nature of \acp{LLM}, 
+as well as reduced reliability in error handling.
+%
+Additionally, 
+\ac{LLM}-based methods introduce significant generative overhead 
+(in terms of money per used tokens and time necessary for the generation of pipelines) 
+and may incur higher computational costs 
+(e.g., \ac{AutoML} frameworks leverage mathematical optimization techniques 
+to drive the search of \textit{promising} solutions; 
+FLAML \cite{DBLP:conf/kdd/0001W0Q22} also has early stop strategies to stop the computation of poorly performing pipelines).
 
-Finally, both paradigms exhibit limited optimization explainability, albeit for different reasons: traditional \ac{AutoML} methods rely on complex search heuristics, while \ac{LLM}-based approaches are inherently constrained by the black-box nature of generative models.
+Finally, 
+both paradigms exhibit limited optimization explainability, 
+albeit for different reasons: 
+traditional \ac{AutoML} methods rely on complex search heuristics, 
+while \ac{LLM}-based approaches are inherently constrained by the black-box nature of generative models.
 %A comparison between non-\ac{LLM}-based and \ac{LLM}-based \ac{AutoML} approaches is reported in \Cref{tbl:automl}.
 
 \paragraph{Non-LLM-based frameworks}
-Several frameworks have been proposed, but many only focus on the modeling step of the \ac{ML} pipeline~\cite{he2021automl}.
-TPOT~\cite{olson2016tpot}, Auto-WEKA~\cite{DBLP:conf/kdd/ThorntonHHL13}, and Auto-Sklearn~\cite{DBLP:journals/jmlr/FeurerEFLH22} are built on top of the Combined Algorithm Selection and Hyperparameter optimization (CASH) problem, which extends both the Algorithm selection problem and the Hyperparameter optimization problem, by searching for the best algorithm and also its hyperparameters for a given dataset.
-Other frameworks (e.g., Auto-Keras~\cite{DBLP:conf/kdd/JinSH19}) focused more on searching for deep learning models and support multi-modal and multi-task.
-More recently, FLAML~\cite{DBLP:conf/kdd/0001W0Q22} has outperformed the above-mentioned approaches.
 
-Newer \ac{AutoML} frameworks also focus on end-to-end automation, such as~\cite{FranciaGP23} and~\cite{DBLP:conf/pakdd/FranciaGG24} which formalized and introduced \ac{AutoML} for end-to-end pipelines, including data preprocessing.
+Several frameworks have been proposed, 
+but many only focus on the modeling step of the \ac{ML} pipeline~\cite{he2021automl}.
+%
+TPOT~\cite{olson2016tpot}, 
+Auto-WEKA~\cite{DBLP:conf/kdd/ThorntonHHL13}, 
+and 
+Auto-Sklearn~\cite{DBLP:journals/jmlr/FeurerEFLH22} 
+are built on top of the \ac{CASH} problem, 
+which extends both the `Algorithm selection' problem 
+and 
+the \ac{HPO}, 
+by searching for the best algorithm and also its hyperparameters for a given dataset.
+%
+Other frameworks 
+(e.g., Auto-Keras~\cite{DBLP:conf/kdd/JinSH19}) 
+focus more on searching for deep learning models and support multi-modal and multi-task.
+%
+More recently, 
+FLAML~\cite{DBLP:conf/kdd/0001W0Q22} has outperformed the above-mentioned approaches.
+
+Newer \ac{AutoML} frameworks also focus on end-to-end automation, 
+such as~\cite{FranciaGP23} and~\cite{DBLP:conf/pakdd/FranciaGG24} 
+which formalized and introduced \ac{AutoML} for end-to-end pipelines, 
+including data preprocessing.
 
 \paragraph{LLM-based frameworks}
-Several recent frameworks address end-to-end machine learning pipelines through \ac{LLM}-driven and multi-agent approaches.
-DS-Agent~\cite{DBLP:conf/icml/GuoD0C0024} leverages case-based reasoning~\cite{kolodner1992introduction}  to iteratively construct and refine pipelines by retrieving and adapting prior solutions, incorporating human insights (e.g., from Kaggle) and execution feedback.
-CBR operates by retrieving similar past problems, reusing their solutions for the current problem, evaluating the effectiveness, revising the solution, and retaining successful solutions.
-MLZero \cite{DBLP:journals/corr/abs-2505-13941} extends this paradigm with a multi-agent architecture that combines perception, semantic memory, and episodic memory to iteratively generate, evaluate, and improve code, enabling both domain knowledge integration and error-driven learning.
-The semantic memory enhances the \ac{LLM}'s parametric knowledge with domain-specific information from external knowledge that is not constructed by humans but rather by the summarization agent (compresses relevant knowledge into concise paragraphs serving as queryable indices) and the condensation agent (transforms this knowledge into precise and streamlined guidance).
-Similarly, AutoML-Agent~\cite{DBLP:conf/icml/TriratJH25} adopts a coordinated multi-agent strategy to automate the full pipeline, from data processing and model selection to deployment, by decomposing the task into specialized roles.
 
-Despite these advances, current approaches still exhibit key limitations, particularly in the lack of transparent optimization processes and insufficient integration of constraints and domain semantics from data scientists, motivating the need for more explainable and data-centric \ac{AutoML} solutions.
+Several recent frameworks address end-to-end machine learning pipelines through \ac{LLM}-driven and multi-agent approaches.
+%
+DS-Agent~\cite{DBLP:conf/icml/GuoD0C0024} leverages case-based reasoning~\cite{kolodner1992introduction}
+to iteratively construct and refine pipelines by retrieving and adapting prior solutions, 
+incorporating human insights 
+(e.g., from Kaggle)
+and execution feedback.
+%
+CBR operates by retrieving similar past problems, 
+reusing their solutions for the current problem, 
+evaluating the effectiveness, 
+revising the solution, 
+and 
+retaining successful solutions.
+%
+MLZero \cite{DBLP:journals/corr/abs-2505-13941} extends this paradigm with a multi-agent architecture 
+that combines perception, semantic memory, and episodic memory 
+to iteratively generate, evaluate, and improve code, 
+enabling both domain knowledge integration and error-driven learning.
+%
+The semantic memory enhances the \ac{LLM}'s parametric knowledge with domain-specific information 
+from external knowledge that is not constructed by humans but rather by the summarization agent 
+(compresses relevant knowledge into concise paragraphs serving as queryable indices) 
+and the condensation agent 
+(transforms this knowledge into precise and streamlined guidance).
+%
+Similarly, 
+AutoML-Agent~\cite{DBLP:conf/icml/TriratJH25} adopts a coordinated multi-agent strategy to automate the full pipeline, 
+from data processing and model selection to deployment, 
+by decomposing the task into specialized roles.
+
+Despite these advances, 
+current approaches still exhibit key limitations, 
+particularly in the lack of transparent optimization processes and insufficient integration of constraints and domain semantics from data scientists, 
+motivating the need for more explainable and data-centric \ac{AutoML} solutions.
+%
 A detailed comparison of older contributions can be found in \cite{DBLP:conf/icml/TriratJH25}.
 
-\paragraph{Distinguishing features of our approach ??}
+\paragraph{Distinguishing features of our approach}
 
 \input{tables/feature_comparison.tex}
 
-\Cref{tbl:automl_papers} highlights the distinguishing characteristics of recent \ac{AutoML} approaches, positioning our method with respect to both non-\ac{LLM} and \ac{LLM}-based frameworks.
-Non-\ac{LLM} approaches such as HAMLET and FLAML provide constrained generation and hot-start capabilities, but only HAMLET supports end-to-end automation although the optimization process is a black-box and not interpretable.
-Existing \ac{LLM}-based systems enable flexible, end-to-end pipeline construction and often incorporate validation mechanisms, but they typically operate without explicit constraints, which can negatively impact reliability and reproducibility.
-Additionally, data scientists are only exploited to provide the first task specification, without further involvement in the optimization and refinement processes, and the resulting pipelines are not designed to be interpretable nor searchable (e.g., while the best pipeline could be the one using neural networks, the data scientist could still be interested in investing pipelines involving tree-based models to better understand the importance of the different features and their relationships).
+\Cref{tbl:automl_papers} highlights the distinguishing characteristics of recent \ac{AutoML} approaches, 
+positioning our method with respect to both non-\ac{LLM} and \ac{LLM}-based frameworks.
+%
+Non-\ac{LLM} approaches such as HAMLET and FLAML provide constrained generation and hot-start capabilities, 
+but only HAMLET supports end-to-end automation although the optimization process is a black-box and not interpretable.
+%
+Existing \ac{LLM}-based systems enable flexible, 
+end-to-end pipeline construction and often incorporate validation mechanisms, 
+but they typically operate without explicit constraints, 
+which can negatively impact reliability and reproducibility.
+%
+Additionally, 
+data scientists are only exploited to provide the first task specification, 
+without further involvement in the optimization and refinement processes, 
+and the resulting pipelines are not designed to be interpretable nor searchable 
+(e.g., while the best pipeline could be the one using neural networks, 
+the data scientist could still be interested in investing pipelines involving tree-based models 
+to better understand the importance of the different features and their relationships).
 
-In this context, our approach introduces a key advancement by combining the strengths of both paradigms.
-Unlike prior \ac{LLM}-based methods, it enforces \emph{constrained generation}, improving robustness and ensuring that produced pipelines adhere to well-defined rules.
-At the same time, it maintains full end-to-end automation and integrates \emph{human-centered design}, allowing domain knowledge and user intent to guide the optimization process.
-Furthermore, our method supports \emph{interpretable pipelines}, addressing a major limitation of traditional AutoML systems, it incorporates \emph{pipeline validation} to ensure correctness and reliability, and introduce \emph{searchability} through the data catalog.
-Finally, \emph{zero-data cold start capabilities} means that our system enables efficient reuse of prior knowledge (if any), but can also be adopted without any knowledge from external sources (i.e., by adopting default specifications).
+In this context, 
+our approach introduces a key advancement by combining the strengths of both paradigms.
+%
+Unlike prior \ac{LLM}-based methods, 
+it enforces \emph{constrained generation}, 
+improving robustness and ensuring that produced pipelines adhere to well-defined rules.
+%
+At the same time, 
+it maintains full end-to-end automation and integrates \emph{human-centered design}, 
+allowing domain knowledge and user intent to guide the optimization process.
+%
+Furthermore, 
+our method supports \emph{interpretable pipelines}, 
+addressing a major limitation of traditional \ac{AutoML} systems, 
+it incorporates \emph{pipeline validation} to ensure correctness and reliability, 
+and 
+introduce \emph{searchability} through the data catalog.
+%
+Finally, 
+\emph{zero-data cold start capabilities} means that our system enables efficient reuse of prior knowledge 
+(if any), 
+but can also be adopted without any knowledge from external sources 
+(i.e., by adopting default specifications).
 
 \section{Conclusions and Future Work}
 
