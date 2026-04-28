@@ -152,14 +152,11 @@ there exists a conceptual and practical gap between the optimization-centric vie
 In this paper we propose \ourapproach, an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with Data-Centric \ac{AI} principles.
 %
 Thanks to \ac{LLM}-based intelligent agents,
-\ourapproach could fill the gap since it
+\ourapproach could fill the gap\malasidenote{quale gap?}
+since it
 \begin{inlinelist}
     \item enables structured integration of expert knowledge into automated processes
     (e.g., via natural language),
-    %
-    \item improves with iterative refinement
-    (an agentic architecture can react and adapt to human feedback,
-    supporting continuous improvement and necessary for \ac{MLOps} practices),
     %
     \item it reduces operational load for data scientists
     (by automating generation and execution of low-level coding and tuning tasks),
@@ -175,7 +172,7 @@ Thanks to \ac{LLM}-based intelligent agents,
   \centering
   \includegraphics[width=\linewidth]{figures/agentic-automl-research-line.png}
   \caption{
-  \teonote{è l'overview di \ourapproach o una Research line overview più ampia? Se fosse la seconda, dove si colloca AgeML?}  
+  \teonote{è l'overview di \ourapproach o una Research line overview più ampia? Se fosse la seconda, dove si colloca AgeML?}
   Research line overview.
     %
     Data scientists encode their \ac{ML} knowledge in a structured specification, to feed the agentic system.
@@ -210,7 +207,6 @@ via and \emph{ad-hoc} specification language.
 %
 Domain experts can constrain search spaces,
 define preferred preprocessing strategies,
-specify validation protocols,
 or
 embed domain rules directly into their specification file.
 %
@@ -223,7 +219,7 @@ The remainder of the paper is organized as follows.
 \Cref{sec:problem-statement-and-assumptions} defines the problem and the research line overview.
 \Cref{sec:specification-language} describes the specification language and constraints.
 \Cref{sec:agentic-architecture-for-specification-driven-automl} introduces the architecture of \ourapproach and \Cref{sec:experimental-evaluation} evaluates it also against state-of-the-art approaches.
-\Cref{sec:related} discusses related work and \Cref{sec:conclusion} concludes the paper also with a discussion of future work.
+\Cref{sec:related} discusses related work and \Cref{sec:conclusion} concludes the paper also with a discussion on future works.
 
 \section{Background and Motivation}
 \label{sec:background-and-motivation}
@@ -1337,6 +1333,7 @@ asks the \ac{LLM} to assess whether the scale mismatch is relevant,
 and then activates or deactivates the corresponding planning constraint.
 
 \subsection{Code Generation}
+\malasidenote{si potrebbero rimuovere gli import per guadagnare spazio}
 
 Code generation is the process of translating an admissible pipeline
 produced by the planner into an executable and parametric Python script.
