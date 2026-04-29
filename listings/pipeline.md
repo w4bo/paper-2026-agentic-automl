@@ -1,6 +1,6 @@
 > **Created at:** 2026-04-23 16:28:51 UTC
 
- ## Pipeline 16
+## Pipeline 16
 
 1. **imputation** with `iterative_imputer`
 2. **normalization** with `standard`
@@ -8,7 +8,13 @@
 4. **rebalancing** with `smote`
 5. **classification** with `nn`
 
-The machine learning pipeline consists of the following five steps: 1. **Imputation**: Uses `IterativeImputer` to estimate missing values based on the relationships between other features in the dataset. 2. **Normalization**: Applies `StandardScaler` to transform features to have zero mean and unit variance, ensuring consistent feature scales for the model. 3. **Features**: Implements `SelectKBest` to identify and retain the top-k most relevant features based on statistical significance. 4. **Rebalancing**: Utilizes `SMOTE` (Synthetic Minority Over-sampling Technique) to address class imbalance by generating synthetic samples for the minority class. 5. **Classification**: Employs an `MLPClassifier` (Neural Network) to perform the final classification task based on the processed and balanced data features.
+The machine learning pipeline consists of the following five steps: 
+
+1. **Imputation**: Uses `IterativeImputer` to estimate missing values based on the relationships between other features in the dataset.
+2. **Normalization**: Applies `StandardScaler` to transform features to have zero mean and unit variance, ensuring consistent feature scales for the model.
+3. **Features**: Implements `SelectKBest` to identify and retain the top-k most relevant features based on statistical significance.
+4. **Rebalancing**: Utilizes `SMOTE` (Synthetic Minority Over-sampling Technique) to address class imbalance by generating synthetic samples for the minority class.
+5. **Classification**: Employs an `MLPClassifier` (Neural Network) to perform the final classification task based on the processed and balanced data features.
 
 ### Summary of Pipeline Development
 
