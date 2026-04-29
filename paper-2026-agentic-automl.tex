@@ -1080,7 +1080,7 @@ The \textbf{pipeline executor} agent turns each plan into executable code,
 runs it,
 and stores the resulting artefacts.
 %
-The \textbf{logging backend} records execution traces,
+The \textbf{data catalog} records execution traces,
 including generated scripts,
 hyper-parameters,
 intermediate artefacts,
@@ -1572,7 +1572,7 @@ but it is forced to include:
 
 The supplementary materials include examples of generated explanations.
 
-\subsection{Logging}
+\subsection{Data Catalog and Logging}
 \label{subsec:logging}
 
 \begin{figure}[t]
@@ -1585,9 +1585,9 @@ The supplementary materials include examples of generated explanations.
   \label{fig:logging-hierarchy}
 \end{figure}
 
-All execution artefacts are persisted in the logging backend,
+All execution artefacts are tracked in the data catalog,
 currently implemented with \texttt{MLflow}~\cite{zaharia2018accelerating},
-in a hierarchical way.
+in a hierarchical way\footnote{\texttt{MLflows acts as a model/pipeline registry that treats AI models as cataloged assets with governed access, auditing, and lineage}}.
 %
 The logged structure mirrors the 3-level hierarchy of the exploration process,
 as shown in \Cref{fig:logging-hierarchy}.
@@ -1700,7 +1700,7 @@ the experiment-level entry contains the final outcome of the \ac{AutoML} process
 while pipeline-level entries preserve the best empirical configuration found for each explored workflow.
 %
 At the same time,
-all intermediate evaluations remain available in the logging backend
+all intermediate evaluations remain available in the data catalog
 for the sake of inspectability and human supervision.
 %
 The use of a backend equipped with a graphical interface
@@ -1737,7 +1737,7 @@ In particular,
 \ourapproach consists of a Python system,
 exploiting \texttt{LangChain}~\cite{Mavroudis2024}\footnote{\url{https://www.langchain.com}} and \texttt{LangGraph}\footnote{\url{https://www.langchain.com/langgraph}} for agent orchestration,
 \texttt{Z3} for \ac{CSP} solving,
-\texttt{MLflow} as the logging backend,
+\texttt{MLflow} as the data catalog,
 \texttt{scikit-learn} as the \ac{ML} library for generated pipelines,
 and
 of course our implementations of the pipeline planner, pipeline executor, and evaluator agents,
@@ -1769,7 +1769,7 @@ up to 8 parallel workers,
 a maximum of 10 generation attempts per pipeline,
 and a total time budget of 2 hours per run.
 %
-All executions are fully tracked using an experiment logging backend (based on MLflow in the implementation),
+All executions are fully tracked using a data catalog (based on MLflow in the implementation),
 enabling reproducibility and post-hoc analysis of both predictive outcomes and explanation artefacts.
 
 \subsubsection{Datasets}
