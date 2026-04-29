@@ -2230,23 +2230,24 @@ but can also be adopted without any knowledge from external sources
 \section{Conclusions and Future Work}
 \label{sec:conclusion}
 
-This paper presents \ourapproach, an agentic approach to \ac{AutoML} where focus is not on competing
-with existing methods in terms of predictive performance,
-but rather on enhancing the explainable, data-centric, process automation.
+This paper presents \ourapproach, an agentic approach to \ac{AutoML} %where focus is not on competing
+%with existing methods in terms of predictive performance,
+%but rather 
+that focuses on enhancing the explainable and data-centric process automation in a \ac{MLOps} perspective.
 %
 \ourapproach allows practitioners to design and guide entire pipeline explorations through a high-level specification language,
 designed specifically to capture custom constraints and \ac{ML} best-practices.
 %
-Potentially,
-time and costs permitting,
-\ourapproach permits enumerating and exploring the whole search space of admissible pipelines,
+Given a time and costs budget,
+\ourapproach enumerates and explores the search space of admissible pipelines,
 implicitly defined by the user through the specification,
 in order to obtain the best-performing pipeline (and model) for the task at hand.
+Extensive testing shows that \ourapproach can effectively generate competitive pipelines across a variety of datasets and tasks, while providing meaningful explanations and maintaining a transparent optimization process.
 
 Summarizing, the main contributions of this work are the following:
 \begin{inlinelist}
     \item specification language for guiding data-centric \ac{AutoML} pipeline exploration,
-    \item enumeration of (potentially all) feasible pipelines through a symbolic solver,
+    \item enumeration of feasible pipelines through a symbolic solver,
     \item automation of code generation and execution process, and
     \item logging training runs, outcomes, artefacts, and explanations.
 \end{inlinelist}
@@ -2278,7 +2279,6 @@ This module would be particularly useful for practitioners who are not familiar 
 but it would also be useful for expert data scientists helping them to save time in writing high constrained and long specification files.
 
 On the conceptual side, the main limitation regards the pipeline selection strategy.
-\malasidenote{non so se considerarla conceptual in realtà, vedi tu @gciatto, altrimenti se è ambiguo caviamo technical/conceptual}
 In fact, after the enumeration of all feasible pipelines,
 for the sake of time,
 we used a random search strategy to select pipelines to execute,
