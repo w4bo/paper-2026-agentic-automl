@@ -137,15 +137,9 @@ there exists a conceptual and practical gap between the optimization-centric vie
 
 \paragraph{Contribution}
 
-We propose \ourapproach, an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with data-centric \ac{AI} principles.
+In this paper we propose \ourapproach, an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with data-centric \ac{AI} principles.
 %
-Thanks to \ac{LLM}-based intelligent agents,
-<<<<<<< HEAD
-it
-=======
-\ourapproach could fill the gap between data-centric \ac{AI} and \ac{AutoML},
-since it
->>>>>>> bb4f88276d3149a9719129434dc39b152da46630
+Thanks to \ac{LLM}-based intelligent agents, it
 \begin{inlinelist}
     \item enables structured integration of expert knowledge into automated processes
     (e.g., via natural language),
@@ -464,17 +458,10 @@ and iterative feedback-driven refinement,
 while drawing on established prompting patterns such as
 few-shot prompting~\cite{brown-few-shot},
 chain-of-thought~\cite{chain-of-thought},
-<<<<<<< HEAD
-and self-consistency~\cite{self-consistency}.
-%and
-%Reflexion~\cite{reflexion} whenever useful for reasoning, tool use, or recovery from failures.
-%\malasidenote{forse si può togliere Reflexion per guadagnare in bibliografia}
-=======
 self-consistency~\cite{self-consistency},
 and
 Reflexion~\cite{reflexion} whenever useful for reasoning, tool use, or recovery from failures.
-% \malasidenote{forse si può togliere Reflexion per guadagnare in bibliografia}
->>>>>>> bb4f88276d3149a9719129434dc39b152da46630
+\malasidenote{forse si può togliere Reflexion per guadagnare in bibliografia}
 %
 In this sense,
 prompt engineering is not an auxiliary detail,
@@ -936,7 +923,7 @@ but also requires enough ordering constraints to avoid an unnecessarily large ge
 \label{sec:specification-language-syntax:constraints}
 
 \listingFromFile{yaml}{lst:spec-constraints}{spec-constraints.yml}{
-  Excerpt of constraints encoding data-centric best practices.
+  Excerpt of a specification defining declarative constraints encoding data-centric best practices.
 }
 
 Declarative constraints encode data-centric assumptions and modelling best practices.
@@ -947,13 +934,7 @@ be the space of all finite pipelines,
 represented as sequences of step--candidate pairs,
 and
 let $\mathbb{D}$ be the space of datasets.
-<<<<<<< HEAD
-%teonote{perché la pipeline non è semplicemente la sequenza dei candidati? è per comodità dei vincoli?}
-=======
-% \teonote{perché la pipeline non è semplicemente la sequenza dei candidati? è per comodità dei vincoli?}
-% GC answer: serve che nella pipeline siano matematicamente rappresentati anche gli step per poter
-% esprimere vincoli che coinvolgono solo gli step, senza specificare i candidati.
->>>>>>> bb4f88276d3149a9719129434dc39b152da46630
+\teonote{perché la pipeline non è semplicemente la sequenza dei candidati? è per comodità dei vincoli?}
 %
 Let also
 $\mathcal{E} = \mathcal{S} \cup (\mathcal{S} \times \mathcal{C})$
@@ -2143,7 +2124,7 @@ Auto-WEKA~\cite{DBLP:conf/kdd/ThorntonHHL13},
 and
 Auto-Sklearn~\cite{DBLP:journals/jmlr/FeurerEFLH22}
 are built on top of the \ac{CASH} problem,
-which extends both the ``Algorithm selection'' problem
+which extends both the `Algorithm selection' problem
 and
 the \ac{HPO},
 by searching for the best algorithm and also its hyperparameters for a given dataset.
