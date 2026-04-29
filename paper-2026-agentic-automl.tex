@@ -2233,7 +2233,8 @@ but can also be adopted without any knowledge from external sources
 \section{Conclusions and Future Work}
 \label{sec:conclusion}
 
-This paper presents \ourapproach, an agentic approach to \ac{AutoML} %where focus is not on competing
+This paper presents \ourapproach:
+an agentic approach to \ac{AutoML} %where focus is not on competing
 %with existing methods in terms of predictive performance,
 %but rather
 that focuses on enhancing the explainable and data-centric process automation in a \ac{MLOps} perspective.
@@ -2245,62 +2246,109 @@ Given a time and costs budget,
 \ourapproach enumerates and explores the search space of admissible pipelines,
 implicitly defined by the user through the specification,
 in order to obtain the best-performing pipeline (and model) for the task at hand.
-Extensive testing shows that \ourapproach can effectively generate competitive pipelines across a variety of datasets and tasks, while providing meaningful explanations and maintaining a transparent optimization process.
+%
+Extensive testing shows that \ourapproach can effectively generate competitive pipelines across a variety of datasets and tasks,
+while providing meaningful explanations and maintaining a transparent optimization process.
 
-Summarizing, the main contributions of this work are the following:
+Summarizing,
+the main contributions of this work are the following:
+%
 \begin{inlinelist}
     \item specification language for guiding data-centric \ac{AutoML} pipeline exploration,
     \item enumeration of feasible pipelines through a symbolic solver,
-    \item automation of code generation and execution process, and
+    \item automation of code generation and execution process,
+    and
     \item logging training runs, outcomes, artefacts, and explanations.
 \end{inlinelist}
 
 \subsection{Future Works}
 
-Future works will focus on some limitations of the current version of the system, including both technical and conceptual aspects.
+Future works will focus on addressing the current limitations of \ourapproach,
+including both conceptual and technical aspects.
+
+\paragraph{Conceptual improvements}
+
+On the conceptual side,
+the major limitation concerns the need for users to write the specification file \emph{manually}.
 %
-On the technical side, a single provider (Google) and few models (\emph{Gemini 2.5 Flash} and \emph{Gemini 3.1 Flash Lite}) have been used.
+Hence,
+as discussed in \cref{subsec:overview-of-the-research-line},
+we intend explore the automation of the specification writing process,
+by enriching \ourapproach with further agents responsible for generating specification files
+starting from various natural-language sources,
+such as
+(cf. \cref{fig:research-line}):
+textual documentation,
+web resources,
+and experts comments.
 %
-This is a minor limitation, since the integration of newer models and providers is straightforward,
+This would further enhance the accessibility of \ourapproach to a wider audience,
+particularly to practitioners who are not familiar with \ac{ML},
+as well as expert data scientists willing to save time when writing highly-constrained specification files.
+
+Another relevant limitation concerns the lack of an easy way for users to edit the generated pipeline scripts,
+and to have the system re-execute them -- and \emph{only} them -- after the edit.
+%
+This is a relevant feature for practitioners who want to have a more direct control over the generated pipelines,
+and to iteratively refine them based their personal expertise and preference.
+%
+More generally,
+this feature would allow for humans in the loop to be more involved in the model-selection process,
+by providing a more direct way to intervene, if necessary;
+and this is why we intend to add this feature.
+
+Finally,
+one minor conceptual limitation concerns the pipeline selection strategy.
+%
+In fact,
+\ourapproach currently enumerates the set of all admissible pipelines,
+and then samples this set randomly to account for budget constraints.
+%
+Along this line,
+we plan to explore smarter and more efficient search strategies for pipeline selection,
+possibly relying on heuristic methods,
+to enhance the variability of explored pipelines.
+
+\paragraph{Technical improvements}
+
+On the empirical side,
+a single provider (Google) and few models (\emph{Gemini 2.5 Flash} and \emph{Gemini 3.1 Flash Lite}) have been used.
+%
+This is a minor limitation,
+since the integration of newer models and providers is straightforward in the current implementation,
 however it is still a point to be addressed because:
 \begin{inlinelist}
-    \item it would allow for a wider evaluation of the system's capabilities across different \acp{LLM}, and
+    \item it would allow for a wider evaluation of the system's capabilities across different \acp{LLM},
+    and
     \item it would make it accessible to a wider audience.
 \end{inlinelist}
 
-Another technical aspect is respect to the token usage.
+Another technical aspect to be addressed is token usage.
 %
-During the development of this work we focus on designing prompts in order to get the wanted results from \acp{LLM},
+During the development of this work we designed prompts to optimize effectiveness and correctness of generated pipelines,
 without optimizing for token efficiency.
 %
+Strategies for reducing token usage should be investigated,
+for instance by redesigning prompts to be more concise and structured,
+or by restructuring how conversations are organized to minimize redundant information.
+%
 Optimistically,
-tokens can be reduced by redesigning prompts without affecting the quality of generated pipelines.
+tokens can be reduced without affecting the quality of generated pipelines.
 
-A relevant technical addition would be the integration of a software module able to automatically generate the specification file.
+Finally,
+we intend to include \emph{configurable} cross-validation in the pipeline execution phase,
+so that each run of a pipeline is evaluated on multiple folds of the data,
+instead of a single train-validation split.
 %
-This module would be particularly useful for practitioners who are not familiar with \ac{ML},
-but it would also be useful for expert data scientists helping them to save time in writing high constrained and long specification files.
-
-On the conceptual side, the main limitation regards the pipeline selection strategy.
-In fact, after the enumeration of all feasible pipelines,
-for the sake of time,
-we used a random search strategy to select pipelines to execute,
-whenever the budget constraints did not allow for exploring the whole search space.
-%
-% This strategy could be suboptimal,
-% since it is possible picking similar pipelines (e.g., pipelines with the same steps),
-% thus missing potentially diverse better-performing pipelines.
-%
-We plan to explore more efficient search strategies for pipeline selection,
-probably relying on heuristic methods, to enhance the variability of explored pipelines.
-
-Finally, we expect to include cross-validation in the code generation process,
-for each generated pipeline,
-to enhance the robustness of training processes.
-
+This would allow data scientists to finely control the robustness of their automated model-selection processes,
+while balancing execution time and computational costs as per their needs.
 
 \section*{Acknowledgement}
-This work was supported by the Gemma Academic Program Award 2025 granted to Gianluca Aguzzi.
+
+Experiments have been enabled by our friend and colleague dr. Gianluca Aguzzi
+(currently employed at University of Bologna),
+who kindly provided us with access to his credit for \acp{LLM} usage on Google AI studio,
+as provided by his Gemma Academic Program Award 2025.
 
 \bibliography{bibliography}
 \bibliographystyle{elsarticle-num}
