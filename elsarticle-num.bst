@@ -53,7 +53,7 @@ ENTRY
 
 INTEGERS { output.state before.all mid.sentence after.sentence after.block }
 
-STRINGS { urlintro eprinturl eprintprefix doiprefix doiurl openinlinelink closeinlinelink } % urlbst...
+STRINGS { urlintro eprinturl eprintprefix doiprefix doiurl openinlinelink closeinlinelink linktarget } % urlbst...
 INTEGERS { hrefform inlinelinks makeinlinelink addeprints adddoiresolver }
 FUNCTION {init.urlbst.variables}
 {
@@ -92,6 +92,17 @@ FUNCTION {init.state.consts}
 
 STRINGS { s t }
 
+FUNCTION {select.link.target}
+{ doi empty$
+    { url empty$
+        { "" }
+        { url }
+      if$
+    }
+    { doiurl doi * }
+  if$
+}
+
 FUNCTION {output.nonnull.original}
 { 's :=
   output.state mid.sentence =
@@ -115,18 +126,23 @@ FUNCTION {output.nonnull.original}
 
 FUNCTION {setup.inlinelink}
 { makeinlinelink
-    { hrefform #1 = % hypertex
-        { "\special {html:<a href=" quote$ * url * quote$ * "> }{" * 'openinlinelink :=
-          "\special {html:</a>}" 'closeinlinelink :=
-          }
-        { hrefform #2 = % hyperref
-            { "\href{" url * "}{" * 'openinlinelink :=
-              "}" 'closeinlinelink :=
+    { select.link.target 'linktarget :=
+      linktarget empty$
+        'skip$
+        { hrefform #1 = % hypertex
+            { "\special {html:<a href=" quote$ * linktarget * quote$ * "> }{@" * 'openinlinelink :=
+              "\special {html:</a>}" 'closeinlinelink :=
               }
-            'skip$
-          if$ % hrefform #2 =
+            { hrefform #2 = % hyperref
+                { "\href{" linktarget * "}{" * 'openinlinelink :=
+                  "}" 'closeinlinelink :=
+                  }
+                'skip$
+              if$ % hrefform #2 =
+            }
+          if$ % hrefform #1 =
         }
-      if$ % hrefform #1 =
+      if$
       #0 'makeinlinelink :=
     }
     'skip$
@@ -470,48 +486,49 @@ MACRO {toplas} {"ACM Trans. Prog. Lang. Syst."}
 MACRO {tcs} {"Theoretical Comput. Sci."}
 
 FUNCTION {write.url}
-{ url empty$
-    { skip$ }
-    { "\newline\urlprefix\url{" url * "}" * write$ newline$ }
-  if$
-}
+{ skip$ }
 
 INTEGERS { nameptr namesleft numnames }
 
 FUNCTION {format.names}
 { 's :=
-  #1 'nameptr :=
   s num.names$ 'numnames :=
-  numnames 'namesleft :=
-    { namesleft #0 > }
-    { s nameptr
-      "{f.~}{vv~}{ll}{, jj}" format.name$
-    't :=
-      nameptr #1 >
-        {
-          namesleft #1 >
-            { ", " * t * }
+  numnames #2 >
+    { s #1 "{vv~}{ll}" format.name$ " " * bbl.etal * }
+    {
+      #1 'nameptr :=
+      numnames 'namesleft :=
+        { namesleft #0 > }
+        { s nameptr
+          "{f.~}{vv~}{ll}{, jj}" format.name$
+        't :=
+          nameptr #1 >
             {
-              "," *
-              s nameptr "{ll}" format.name$ duplicate$ "others" =
-                { 't := }
-                { pop$ }
-              if$
-              t "others" =
+              namesleft #1 >
+                { ", " * t * }
                 {
-                  " " * bbl.etal *
+                  "," *
+                  s nameptr "{ll}" format.name$ duplicate$ "others" =
+                    { 't := }
+                    { pop$ }
+                  if$
+                  t "others" =
+                    {
+                      " " * bbl.etal *
+                    }
+                    { " " * t * }
+                  if$
                 }
-                { " " * t * }
               if$
             }
+            't
           if$
+          nameptr #1 + 'nameptr :=
+          namesleft #1 - 'namesleft :=
         }
-        't
-      if$
-      nameptr #1 + 'nameptr :=
-      namesleft #1 - 'namesleft :=
+      while$
     }
-  while$
+  if$
 }
 FUNCTION {format.names.ed}
 { format.names }
@@ -1077,6 +1094,13 @@ FUNCTION {format.doi}
   if$
 }
 
+FUNCTION {output.compact.doi}
+{ format.authors output
+  title empty$ 'skip$ 'setup.inlinelink if$
+  format.title output
+  format.doi output.nonnull
+}
+
 FUNCTION {output.url}
 { url empty$
     'skip$
@@ -1104,15 +1128,14 @@ FUNCTION {output.web.refs}
 FUNCTION {output.bibitem}
 { outside.brackets 'bracket.state :=
   output.bibitem.original
-  inlinelinks url empty$ not and
+  inlinelinks select.link.target empty$ not and
     { #1 'makeinlinelink := }
     { #0 'makeinlinelink := }
   if$
 }
 
 FUNCTION {fin.entry}
-{ output.web.refs  % urlbst
-  makeinlinelink       % ooops, it appears we didn't have a title for inlinelink
+{ makeinlinelink
     { setup.inlinelink % add some artificial link text here, as a fallback
       "[link]" output.nonnull }
     'skip$
@@ -1126,57 +1149,63 @@ FUNCTION {fin.entry}
 
 FUNCTION {webpage}
 { output.bibitem
-  author empty$
-    { editor empty$
-        'skip$  % author and editor both optional
-        { format.editors output.nonnull }
+  doi empty$
+    {
+      author empty$
+        { editor empty$
+            'skip$  % author and editor both optional
+            { format.editors output.nonnull }
+          if$
+        }
+        { editor empty$
+            { format.authors output.nonnull }
+            { "can't use both author and editor fields in " cite$ * warning$ }
+          if$
+        }
       if$
-    }
-    { editor empty$
-        { format.authors output.nonnull }
-        { "can't use both author and editor fields in " cite$ * warning$ }
+      new.block
+      title empty$ 'skip$ 'setup.inlinelink if$
+      format.title "title" output.check
+      inbrackets "online" output
+      new.block
+      year empty$
+        'skip$
+        { format.date "year" output.check }
       if$
+      new.block
+      note output
+      output.url
     }
+    { output.compact.doi }
   if$
-  new.block
-  title empty$ 'skip$ 'setup.inlinelink if$
-  format.title "title" output.check
-  inbrackets "online" output
-  new.block
-  year empty$
-    'skip$
-    { format.date "year" output.check }
-  if$
-  % We don't need to output the URL details ('lastchecked' and 'url'),
-  % because fin.entry does that for us, using output.web.refs.  The only
-  % reason we would want to put them here is if we were to decide that
-  % they should go in front of the rather miscellaneous information in 'note'.
-  new.block
-  note output
   fin.entry
 }
 
 FUNCTION {article}
 { output.bibitem
-  format.authors "author" output.check
-  title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
-  format.title "title" output.check
-  crossref missing$
-    { journal
-      "journal" output.check
-      % add.blank
-  before.all 'output.state :=
-      format.vol.num.pages output
+  doi empty$
+    {
+      format.authors "author" output.check
+      title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
+      format.title "title" output.check
+      crossref missing$
+        { journal
+          "journal" output.check
+          before.all 'output.state :=
+          format.vol.num.pages output
+        }
+        { format.article.crossref output.nonnull
+          format.pages output
+        }
+      if$
+      format.journal.pages
+      format.note output
+      pages empty$
+        { format.date "year" output.check }
+        'skip$
+      if$
     }
-    { format.article.crossref output.nonnull
-      format.pages output
-    }
-  if$
-  format.journal.pages
-  format.note output
-  pages empty$  
-	  { format.date "year" output.check }
-    'skip$ 
+    { output.compact.doi }
   if$
   fin.entry
   write.url
@@ -1184,124 +1213,149 @@ FUNCTION {article}
 
 FUNCTION {book}
 { output.bibitem
-  author empty$
-    { format.editors "author and editor" output.check
-    }
-    { format.authors output.nonnull
-      crossref missing$
-        { "author and editor" editor either.or.check }
-        'skip$
-      if$
-    }
-  if$
-  title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
-  format.btitle "title" output.check
-  crossref missing$
-    { format.edition output
-      format.bvolume output
-      format.number.series output
-      format.publisher.address output
-    }
+  doi empty$
     {
-      format.book.crossref output.nonnull
+      author empty$
+        { format.editors "author and editor" output.check
+        }
+        { format.authors output.nonnull
+          crossref missing$
+            { "author and editor" editor either.or.check }
+            'skip$
+          if$
+        }
+      if$
+      title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
+      format.btitle "title" output.check
+      crossref missing$
+        { format.edition output
+          format.bvolume output
+          format.number.series output
+          format.publisher.address output
+        }
+        {
+          format.book.crossref output.nonnull
+        }
+      if$
+      format.note output
     }
+    { output.compact.doi }
   if$
-  format.note output
   fin.entry
   write.url
 }
 
 FUNCTION {booklet}
 { output.bibitem
-  format.authors output
-  title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
-  format.title "title" output.check
-  howpublished output
-  address output
-  format.note output
-  format.date "year" output.check
+  doi empty$
+    {
+      format.authors output
+      title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
+      format.title "title" output.check
+      howpublished output
+      address output
+      format.note output
+      format.date "year" output.check
+    }
+    { output.compact.doi }
+  if$
   fin.entry
   write.url
 }
 
 FUNCTION {inbook}
 { output.bibitem
-  author empty$
-    { format.editors "author and editor" output.check
-    }
-    { format.authors output.nonnull
-      crossref missing$
-        { "author and editor" editor either.or.check }
-        'skip$
+  doi empty$
+    {
+      author empty$
+        { format.editors "author and editor" output.check
+        }
+        { format.authors output.nonnull
+          crossref missing$
+            { "author and editor" editor either.or.check }
+            'skip$
+          if$
+        }
       if$
+      title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
+      format.btitle "title" output.check
+      crossref missing$
+        {
+          format.edition output
+          format.bvolume output
+          format.number.series output
+          format.publisher.address output
+          format.chapter.pages "chapter and pages" output.check
+        }
+        {
+          format.chapter.pages "chapter and pages" output.check
+          format.book.crossref output.nonnull
+        }
+      if$
+      format.pages "pages" output.check
+      format.note output
     }
+    { output.compact.doi }
   if$
-  title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
-  format.btitle "title" output.check
-  crossref missing$
-    {
-      format.edition output
-      format.bvolume output
-      format.number.series output
-      format.publisher.address output
-      format.chapter.pages "chapter and pages" output.check
-    }
-    {
-      format.chapter.pages "chapter and pages" output.check
-      format.book.crossref output.nonnull
-    }
-  if$
-  format.pages "pages" output.check
-  format.note output
   fin.entry
   write.url
 }
 
 FUNCTION {incollection}
 { output.bibitem
-  format.authors "author" output.check
-  title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
-  format.title "title" output.check
-  crossref missing$
-    { format.in.ed.booktitle "booktitle" output.check
-      format.edition output
-      format.bvolume output
-      format.number.series output
-      format.publisher.address output
-      format.chapter.pages output
+  doi empty$
+    {
+      format.authors "author" output.check
+      title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
+      format.title "title" output.check
+      crossref missing$
+        { format.in.ed.booktitle "booktitle" output.check
+          format.edition output
+          format.bvolume output
+          format.number.series output
+          format.publisher.address output
+          format.chapter.pages output
+        }
+        { format.incoll.inproc.crossref output.nonnull
+          format.chapter.pages output
+        }
+      if$
+      format.pages "pages" output.check
+      format.note output
     }
-    { format.incoll.inproc.crossref output.nonnull
-      format.chapter.pages output
-    }
+    { output.compact.doi }
   if$
-  format.pages "pages" output.check
-  format.note output
   fin.entry
   write.url
 }
 
 FUNCTION {inproceedings}
 { output.bibitem
-  format.authors "author" output.check
-  title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
-  format.title "title" output.check
-  crossref missing$
-    { format.in.ed.booktitle "booktitle" output.check
-      format.edition output
-      format.bvolume output
-      format.number.series output
-      publisher empty$
-        { format.organization.address output }
-        { organization output
-          format.publisher.address output
+  doi empty$
+    {
+      format.authors "author" output.check
+      title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
+      format.title "title" output.check
+      crossref missing$
+        { format.in.ed.booktitle "booktitle" output.check
+          format.edition output
+          format.bvolume output
+          format.number.series output
+          publisher empty$
+            { format.organization.address output }
+            { organization output
+              format.publisher.address output
+            }
+          if$
+        }
+        { format.incoll.inproc.crossref output.nonnull
         }
       if$
+      format.pages "pages" output.check
+      format.note output
     }
-    { format.incoll.inproc.crossref output.nonnull
-    }
+    { output.compact.doi }
   if$
-  format.pages "pages" output.check
-  format.note output
   fin.entry
   write.url
 }
@@ -1310,60 +1364,74 @@ FUNCTION {conference} { inproceedings }
 
 FUNCTION {manual}
 { output.bibitem
-  author empty$
-    { organization empty$
-        'skip$
-        { organization output.nonnull
+  doi empty$
+    {
+      author empty$
+        { organization empty$
+            'skip$
+            { organization output.nonnull
+              address output
+            }
+          if$
+        }
+        { format.authors output.nonnull }
+      if$
+      title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
+      format.btitle "title" output.check
+      author empty$
+        { organization empty$
+          { address output }
+          'skip$
+          if$
+        }
+        {
+          organization output
           address output
         }
       if$
+      format.edition output
+      format.note output
+      format.date "year" output.check
     }
-    { format.authors output.nonnull }
+    { output.compact.doi }
   if$
-  title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
-  format.btitle "title" output.check
-  author empty$
-    { organization empty$
-    {
-          address output
-        }
-        'skip$
-      if$
-    }
-    {
-      organization output
-      address output
-    }
-  if$
-  format.edition output
-  format.note output
-  format.date "year" output.check
   fin.entry
   write.url
 }
 
 FUNCTION {mastersthesis}
 { output.bibitem
-  format.authors "author" output.check
-  title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
-  format.title "title" output.check
-  bbl.mthesis format.thesis.type output.nonnull
-  school "school" output.check
-  address output
-  format.note output
-  format.date "year" output.check
+  doi empty$
+    {
+      format.authors "author" output.check
+      title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
+      format.title "title" output.check
+      bbl.mthesis format.thesis.type output.nonnull
+      school "school" output.check
+      address output
+      format.note output
+      format.date "year" output.check
+    }
+    { output.compact.doi }
+  if$
   fin.entry
   write.url
 }
 
 FUNCTION {misc}
 { output.bibitem
-  format.authors output
-  title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
-  format.title output
-  howpublished output
-  format.note output
-  format.date "year" output.check
+  doi empty$
+    {
+      format.authors output
+      title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
+      format.title output
+      howpublished output
+      format.note output
+      format.date "year" output.check
+      output.url
+    }
+    { output.compact.doi }
+  if$
   fin.entry
   write.url
   empty.misc.check
@@ -1371,14 +1439,19 @@ FUNCTION {misc}
 
 FUNCTION {phdthesis}
 { output.bibitem
-  format.authors "author" output.check
-  title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
-  format.title "title" output.check
-  bbl.phdthesis format.thesis.type output.nonnull
-  school "school" output.check
-  address output
-  format.note output
-  format.date "year" output.check
+  doi empty$
+    {
+      format.authors "author" output.check
+      title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
+      format.title "title" output.check
+      bbl.phdthesis format.thesis.type output.nonnull
+      school "school" output.check
+      address output
+      format.note output
+      format.date "year" output.check
+    }
+    { output.compact.doi }
+  if$
   fin.entry
   write.url
 }
@@ -1418,25 +1491,35 @@ FUNCTION {proceedings}
 
 FUNCTION {techreport}
 { output.bibitem
-  format.authors "author" output.check
-  title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
-  format.title "title" output.check
-  format.tr.number output.nonnull
-  institution "institution" output.check
-  address output
-  format.note output
-  format.date "year" output.check
+  doi empty$
+    {
+      format.authors "author" output.check
+      title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
+      format.title "title" output.check
+      format.tr.number output.nonnull
+      institution "institution" output.check
+      address output
+      format.note output
+      format.date "year" output.check
+    }
+    { output.compact.doi }
+  if$
   fin.entry
   write.url
 }
 
 FUNCTION {unpublished}
 { output.bibitem
-  format.authors "author" output.check
-  title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
-  format.title "title" output.check
-  format.note "note" output.check
-  format.date "year" output.check
+  doi empty$
+    {
+      format.authors "author" output.check
+      title empty$ 'skip$ 'setup.inlinelink if$ % urlbst
+      format.title "title" output.check
+      format.note "note" output.check
+      format.date "year" output.check
+    }
+    { output.compact.doi }
+  if$
   fin.entry
   write.url
 }
@@ -1477,6 +1560,8 @@ FUNCTION {begin.bib}
   if$
   "\begin{thebibliography}{"  longest.label  * "}" *
   write$ newline$
+  "\setlength{\itemsep}{0.2ex}" write$ newline$
+  "\setlength{\parsep}{0pt}" write$ newline$
   "\expandafter\ifx\csname url\endcsname\relax"
   write$ newline$
   "  \def\url#1{\texttt{#1}}\fi"
