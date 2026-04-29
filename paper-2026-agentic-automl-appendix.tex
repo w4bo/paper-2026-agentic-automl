@@ -162,15 +162,15 @@ our specification language allows for the expression of
 the hyper-parameters associated with each candidate,
 as well as their admissible values.
 %
-Most notably,
-hyper-parameters are expressed as domains (a.k.a. ranges)\malasidenote{è dominio ma non ranges, credo basti togliere la parentesi} rather than fixed values.
+% Most notably,
+% hyper-parameters are expressed as domains---the sets of possible values.
 %
-This design choice decouples the definition of the search space from the optimisation strategy adopted during execution.
+% This design choice decouples the definition of the search space from the optimisation strategy adopted during execution.
+% %
+% As a result,
+% the specification language remains agnostic with respect to the actual optimisation method,
+% while still providing precise control over admissible configurations.
 %
-As a result,
-the specification language remains agnostic with respect to the actual optimisation method,
-while still providing precise control over admissible configurations.
-
 Formally speaking,
 we model hyper-parameters specifications as name--domain pairs of the form $h: r$,
 where $h \in \mathcal{H}$ is a symbolic name for the parameter,
@@ -178,7 +178,7 @@ and $r \in \mathcal{R}$ is \emph{finite} set of admissible values for that param
 %
 For instance,
 for the \texttt{knn} candidate,
-the parameter \texttt{k} could be associated with the domain \texttt{\{3, \ldots, 20\}}.\malasidenote{e di conseguenza anche questo}
+the parameter \texttt{k} could be associated with the domain \texttt{\{3, \ldots, 20\}}.
 %
 We then model the association between candidates and their parameters through a relation of the form
 $\dashv\ \subseteq \mathcal{C} \times (\mathcal{H} \times \mathcal{R})$,
@@ -214,10 +214,10 @@ where each constraint $\mathbf{k} \equiv (k_c, k_r, k_f) \in \mathcal{K}$ is a t
   specifying when the constraint is applicable,
   %
   \item a requirement list $k_r \in \mathcal{S} \cup \mathcal{C}$,
-  specifying which phases or\malasidenote{forse meglio `along with'? (tra l'altro possibilmente col candidato, non necessariamente)} candidates become \emph{mandatory} when $k_c$ is satisfied,
+  specifying which phases or candidates become \emph{mandatory} when $k_c$ is satisfied,
   %
   \item a forbid list $k_f \in \mathcal{S} \cup \mathcal{C}$,
-  specifying which phases or\malasidenote{idem} candidates become \emph{forbidden} when $k_c$ is satisfied.
+  specifying which phases or candidates become \emph{forbidden} when $k_c$ is satisfied.
 \end{itemize}
 %
 In particular,
@@ -258,7 +258,7 @@ Combined with the requirement and forbid lists,
 these conditions allow for the expression of a rich variety of data-science knowledge and best practices,
 such as for instance:
 ``if the dataset has a feature named like \texttt{class} or \texttt{target},
-and the data in that feature is \texttt{categoric},
+and the data type in that feature is \texttt{categoric},
 then the step named \texttt{classification} is required,
 while the \texttt{regression} step is forbidden''.
 
@@ -269,59 +269,60 @@ To be useful in practice,
 our specification language should also allow users to express other pragmatic aspects of \ac{ML} pipelines design,
 ranging from test-set separation and evaluation to budget constraints.
 
-\paragraph{Test-set separation and evaluation}
+% \paragraph{Test-set separation and evaluation}
 
-Good \ac{ML} pipelines should also include an evaluation phase to assess the performance of the trained model,
-possibly on data that was not used during training
-(cf. ``test-set separation''\missingref).
+% Good \ac{ML} pipelines should also include an evaluation phase to assess the performance of the trained model,
+% possibly on data that was not used during training
+% (i.e. ``test-set separation'').
 
-While the actual percentage of data to be reserved for testing is a matter to be specified upon pipeline execution
-the test-set separation itself is a crucial step that is implicitly assumed to happen before any step of each pipeline is executed.
-%
-For this reason,
-the specification language does not need to include explicit syntactic constructs to express these aspects.
-%
-Yet,
-it does need phases to specify whether they are going to operate on the training- or test-set (or both).
-%
-This is relevant,
-for instance,
-because pre-processing steps must be reproduced on both datasets,
-while training steps should only be performed on the training set,
-and evaluation steps should only be performed on the test set.
+% While the actual percentage of data to be reserved for testing is a matter to be specified upon pipeline execution
+% the test-set separation itself is a crucial step that is implicitly assumed to happen before any step of each pipeline is executed.
+% %
+% For this reason,
+% the specification language does not need to include explicit syntactic constructs to express these aspects.
+% %
+% Yet,
+% it does need phases to specify whether they are going to operate on the training- or test-set (or both).
+% %
+% This is relevant,
+% for instance,
+% because pre-processing steps must be reproduced on both datasets,
+% while training steps should only be performed on the training set,
+% and evaluation steps should only be performed on the test set.
 
-Evaluation steps,
-in particular,
-may be modelled as ordinary steps to be marked as required by some constraint.
-%
-For instance,
-one specification may account for an \texttt{evaluation} to happen after both the \texttt{classification} and \texttt{regression} steps,
-while operating on the test set rather than the training set.
-%
-Candidate implementations for evaluation steps may consist of common evaluation metrics,
-such as accuracy, F1-score, $R^2$, \ac{MSE}, etc.
-%
-Further constraints may be added to specify which evaluation metrics are appropriate for which tasks and data distributions.
-%
-For instance,
-one constraint may forbid the use of $R^2$ and \ac{MSE} for pipelines involving the \texttt{classification} step,
-while another may require the use of F1-score for imbalanced classification tasks.
+% Evaluation steps,
+% in particular,
+% may be modelled as ordinary steps to be marked as required by some constraint.
+% %
+% For instance,
+% one specification may account for an \texttt{evaluation} to happen after both the \texttt{classification} and \texttt{regression} steps,
+% while operating on the test set rather than the training set.
+% %
+% Candidate implementations for evaluation steps may consist of common evaluation metrics,
+% such as accuracy, F1-score, $R^2$, \ac{MSE}, etc.
+% %
+% Further constraints may be added to specify which evaluation metrics are appropriate for which tasks and data distributions.
+% %
+% For instance,
+% one constraint may forbid the use of $R^2$ and \ac{MSE} for pipelines involving the \texttt{classification} step,
+% while another may require the use of F1-score for imbalanced classification tasks.
 
 \paragraph{Budgeting}
 
 Finally,
-our specification language should also allow users to express budget constraints,
-such as the maximum number of pipelines to be generated and evaluated,\malasidenote{implementato}
-the maximum number of candidates to be explored for each step,\malasidenote{NON implementato}
-the maximum number of hyper-parameter configurations to be tested for each candidate,\malasidenote{NON implementato},
-the maximum number of workers (processes) to be used for pipeline executions in parallel,\malasidenote{implementato}
-or the maximum time to be spent overall.\malasidenote{implementato}
+our specification language should also allow users to express the following budget constraints:
+\begin{enumerate}
+    \item\label{sec:max-pipelines} the maximum number of pipelines to be generated and executed,
+    \item\label{sec:max-workers} the maximum number of workers (processes) to be used for pipeline executions in parallel,
+    \item\label{sec:max-attempts} the maximum number of code generation attempts to be made by the underlying \ac{LLM} for each pipeline,
+    \item\label{sec:max-time} the maximum time to be spent overall.
+\end{enumerate}
 %
-Furthermore,
-as solution relies on \ac{LLM}-based code generation,
-the specification should also allow users to express constraints on
-the number of tokens generated by the underlying \ac{LLM},\malasidenote{NON implementato}
-so to keep the overall financial cost of the process under control.
+Budget constraints like \ref{sec:max-pipelines} and \ref{sec:max-time} are crucial to make the search for the best pipeline tractable in practice,
+as the space of admissible pipelines defined by the specification can be combinatorially large;
+\ref{sec:max-workers} serves to control computational resources to use to execute pipelines in parallel;
+and \ref{sec:max-attempts} is to limit the number of retries in case of code generation failures, in order to avoid getting stuck on a single pipeline that is not going to converge to a working implementation.
+
 
 \subsection{Concrete Syntax of the Specification Language}
 \label{sec:specification-language-syntax}
