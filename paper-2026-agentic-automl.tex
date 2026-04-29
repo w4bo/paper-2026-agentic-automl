@@ -154,7 +154,7 @@ Thanks to \ac{LLM}-based intelligent agents, it
 \end{inlinelist}
 
 %
-\begin{figure}[t]
+\begin{figure*}%[t]
   \centering
   \includegraphics[width=\linewidth]{figures/agentic-automl-research-line.png}
   \caption{
@@ -174,7 +174,7 @@ Thanks to \ac{LLM}-based intelligent agents, it
     based on various sources, such as written documentation, internet resources, or conversations with domain experts.
   }
   \label{fig:research-line}
-\end{figure}
+\end{figure*}
 % \malasidenote{siete d'accordo che il blue agent non esiste? la creazione della specifica non fa parte del workflow, assumiamo che la specifica la scriva l'utente (o la faccia generare). dobbiamo anche rivedere l'immagine}
 % GC answer: sì, la creazione della specifica è un future work
 
@@ -1037,7 +1037,7 @@ Finally, \Cref{lst:spec-budgets} defines execution budgets and resource limits f
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.8\linewidth]{figures/agents-io.png}
+  \includegraphics[width=\linewidth]{figures/agents-io.png}
   \caption{
     Layered view of the proposed agentic architecture for specification-driven \ac{AutoML}.
     Androids represent agents
@@ -1327,7 +1327,6 @@ and
   \centering
   \includegraphics[width=\linewidth]{figures/executor-state-machine.png}
   \caption{
-  \teonote{font molto piccolo}
   State machine governing the behavior of executor agents.
     Starting from an admissible pipeline for the dataset at hand
     the agent iteratively generates Python code,
@@ -1577,7 +1576,7 @@ The supplementary materials include examples of generated explanations.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=.7\linewidth]{figures/hierarchy.png}
+  \includegraphics[width=\linewidth]{figures/hierarchy.png}
   \caption{
     Hierarchical logging scheme for the execution artefacts produced during specification-driven \ac{AutoML}.
     Dotted arrows denote metadata associations for entries at different levels of the hierarchy.
