@@ -149,11 +149,10 @@ there exists a conceptual and practical gap between the optimization-centric vie
 
 \paragraph{Contribution}
 
-In this paper we propose \ourapproach, an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with Data-Centric \ac{AI} principles.
+We propose \ourapproach, an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with Data-Centric \ac{AI} principles.
 %
 Thanks to \ac{LLM}-based intelligent agents,
-\ourapproach could fill the gap\malasidenote{quale gap?}
-since it
+it
 \begin{inlinelist}
     \item enables structured integration of expert knowledge into automated processes
     (e.g., via natural language),
@@ -396,7 +395,6 @@ They are based on the well-established ``Transformer'' architecture~\cite{DBLP:c
 which essentially makes them (very powerful) next-token predictors,
 capable of generating coherent, contextually, relevant, and arbitrarly-long text based on a given input prompt.
 %
-
 The nature of the generation process is inherently stochastic and non-deterministic,
 although the ``degree of randomness''
 -- \emph{temperature} --
@@ -409,12 +407,12 @@ and related software engineering tasks~\cite{DBLP:journals/corr/abs-2107-03374}.
 %
 After early success in code completion,
 they can now synthesize executable code from textual descriptions,
-generate unit tests,
+%generate unit tests,
 and assist in debugging or refactoring
-as demonstrated by their success in coding benchmarks
-such as SWE-bench and SWE-bench Multilingual~\cite{swe-bench,swe-bench-multilingual}.
-
-This makes \acp{LLM} increasingly practical as code assistants across programming languages and development environments,
+as demonstrated by their success in coding benchmarks such as \cite{swe-bench}.
+%such as SWE-bench and SWE-bench Multilingual~\cite{swe-bench,swe-bench-multilingual}.
+%
+This makes \acp{LLM} increasingly practical as code assistants, % across programming languages and development environments,
 although the reliability,
 correctness,
 and security of generated code remain open challenges,
@@ -477,10 +475,10 @@ and iterative feedback-driven refinement,
 while drawing on established prompting patterns such as
 few-shot prompting~\cite{brown-few-shot},
 chain-of-thought~\cite{chain-of-thought},
-self-consistency~\cite{self-consistency},
-and
-Reflexion~\cite{reflexion} whenever useful for reasoning, tool use, or recovery from failures.
-\malasidenote{forse si può togliere Reflexion per guadagnare in bibliografia}
+and self-consistency~\cite{self-consistency}.
+%and
+%Reflexion~\cite{reflexion} whenever useful for reasoning, tool use, or recovery from failures.
+%\malasidenote{forse si può togliere Reflexion per guadagnare in bibliografia}
 %
 In this sense,
 prompt engineering is not an auxiliary detail,
@@ -510,11 +508,13 @@ an agent is a computer system situated in an environment
 and capable of autonomous action in that environment
 to meet its design objectives~\cite{wooldridge1995intelligent}.
 %
-Several agents may coexist and interact,
-communicate,
-compete,
-or collaborate to pursue individual or shared goals;
-such systems are commonly referred to as \acp{MAS}~\cite{wooldridge2009introduction,shoham2009multiagent}.
+Several agents may coexist and 
+%interact,
+%communicate,
+%compete,
+%or 
+collaborate to pursue individual or shared goals;
+such systems are commonly referred to as \acp{MAS}~\cite{wooldridge2009introduction}.%~\cite{wooldridge2009introduction,shoham2009multiagent}.
 
 Operationally,
 an agent can be seen as software governed by a control loop~\cite{Baiardi2026}:
@@ -534,11 +534,11 @@ code synthesis,
 commonsense assumptions,
 or other behaviours that are hard to encode for human programmers.
 %
-For instance,
-agentic methods such as ReAct~\cite{react} interleave reasoning and tool use,
-turning language generation into an iterative process of reasoning,
-acting,
-and observing.
+%For instance,
+%agentic methods such as ReAct~\cite{react} interleave reasoning and tool use,
+%turning language generation into an iterative process of reasoning,
+%acting,
+%and observing.
 
 In this work,
 we consider agents as software processes whose objective is embedded in their behavioral specification
@@ -859,7 +859,7 @@ each one described in the following subsubsections.
 \label{sec:specification-language-syntax:pipeline}
 
 \listingFromFile{yaml}{lst:spec-steps}{spec-steps.yml}{
-  Excerpt of a specification defining pipeline steps, candidates, and hyper-parameters.
+  Excerpt of pipeline steps, candidates, and hyper-parameters.
 }
 
 Let $\mathcal{S} = \{s_1,\ldots,s_N\}$ be the finite set of admissible pipeline steps.
@@ -904,7 +904,7 @@ the specification defines a structured search space without prescribing how that
 \label{sec:specification-language-syntax:ordering}
 
 \listingFromFile{yaml}{lst:spec-ordering}{spec-ordering.yml}{
-  Excerpt of a specification defining partial ordering constraints between pipeline steps.
+  Excerpt of partial ordering constraints between pipeline steps.
 }
 
 Pipeline steps are not required to be totally ordered in the specification.
@@ -940,7 +940,7 @@ but also requires enough ordering constraints to avoid an unnecessarily large ge
 \label{sec:specification-language-syntax:constraints}
 
 \listingFromFile{yaml}{lst:spec-constraints}{spec-constraints.yml}{
-  Excerpt of a specification defining declarative constraints encoding Data-Centric best practices.
+  Excerpt of constraints encoding Data-Centric best practices.
 }
 
 Declarative constraints encode data-centric assumptions and modelling best practices.
@@ -951,7 +951,7 @@ be the space of all finite pipelines,
 represented as sequences of step--candidate pairs,
 and
 let $\mathbb{D}$ be the space of datasets.
-\teonote{perché la pipeline non è semplicemente la sequenza dei candidati? è per comodità dei vincoli?}
+%teonote{perché la pipeline non è semplicemente la sequenza dei candidati? è per comodità dei vincoli?}
 %
 Let also
 $\mathcal{E} = \mathcal{S} \cup (\mathcal{S} \times \mathcal{C})$
@@ -1016,7 +1016,7 @@ constraints provide the main interface for injecting domain knowledge into the g
 \label{sec:specification-language-syntax:budgets}
 
 \listingFromFile{yaml}{lst:spec-budgets}{spec-budgets.yml}{
-  Excerpt of a specification defining budget constraints aimed at limiting the resources consumed while searching for the best pipeline.
+  Excerpt of budget constraints to bound the optimization.
 }
 
 The \texttt{budgets} section bounds the resources consumed during specification-driven \ac{AutoML}.
@@ -1129,7 +1129,7 @@ so the output of this agent is a \emph{subset} of the pipelines that satisfy the
 whose cardinality is determined by the \texttt{pipelines} budget.
 %
 Informally,
-we refer to this set as the `pipeline execution plan',
+we refer to this set as the ``pipeline execution plan'',
 because it contains the pipelines that will be executed in the next phases.
 
 \paragraph{Pipeline admissibility}
@@ -1174,7 +1174,7 @@ Hyper-parameter optimisation is then delegated to pipeline executor agent.
 
 \paragraph{Find admissible pipeliens via \acs{CSP}}
 
-The planner models `admissibility' as a finite-domain \ac{CSP}
+The planner models ``admissibility'' as a finite-domain \ac{CSP}
 tailored on the specification YAML file in input.
 %
 It then leverages a \ac{CSP} solver
@@ -1252,7 +1252,7 @@ For example,
 a specification may contain a rule such as (cf. \Cref{lst:spec-constraints}):
 %
 \begin{quote}\itshape
-  if the input dataset has an \emph{output} feature named like `class' or `target' and that feature is categorical,
+  if the input dataset has an \emph{output} feature named like ``class'' or ``target'' and that feature is categorical,
   then classification step is \emph{required}
 \end{quote}
 %
@@ -1703,7 +1703,7 @@ for each second-level entry
 the evaluator then identifies the (experiment-wise) best run among all pipeline-wise best ones.
 %
 To do so,
-the it\malasidenote{typo?} assesses these pipeline-wise best models on the held-out test set,
+it assesses these pipeline-wise best models on the held-out test set,
 which was separated initially
 (cf. \Cref{par:test-set-separation}),
 and updates the metadata of the first-level experiment entry accordingly.
@@ -2139,7 +2139,7 @@ Auto-WEKA~\cite{DBLP:conf/kdd/ThorntonHHL13},
 and 
 Auto-Sklearn~\cite{DBLP:journals/jmlr/FeurerEFLH22} 
 are built on top of the \ac{CASH} problem, 
-which extends both the `Algorithm selection' problem 
+which extends both the ``Algorithm selection'' problem 
 and 
 the \ac{HPO}, 
 by searching for the best algorithm and also its hyperparameters for a given dataset.
@@ -2296,15 +2296,15 @@ On the conceptual side, the main limitation regards the pipeline selection strat
 \malasidenote{non so se considerarla conceptual in realtà, vedi tu @gciatto, altrimenti se è ambiguo caviamo technical/conceptual}
 In fact, after the enumeration of all feasible pipelines,
 for the sake of time,
-we used a random selection strategy to select pipelines to execute,
+we used a random search strategy to select pipelines to execute,
 whenever the budget constraints did not allow for exploring the whole search space.
 %
-This strategy is suboptimal,
-since it is possible picking similar pipelines (e.g., pipelines with the same steps),
-thus missing potentially diverse better-performing pipelines.
+% This strategy could be suboptimal,
+% since it is possible picking similar pipelines (e.g., pipelines with the same steps),
+% thus missing potentially diverse better-performing pipelines.
 %
 We plan to explore more efficient search strategies for pipeline selection,
-probably relying on heuristic methods, to enhance variability of explored pipelines.
+probably relying on heuristic methods, to enhance the variability of explored pipelines.
 
 Finally, we expect to include cross-validation in the code generation process,
 for each generated pipeline,
