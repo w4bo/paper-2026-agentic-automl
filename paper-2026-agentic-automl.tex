@@ -464,7 +464,7 @@ chain-of-thought~\cite{chain-of-thought},
 self-consistency~\cite{self-consistency},
 and
 Reflexion~\cite{reflexion} whenever useful for reasoning, tool use, or recovery from failures.
-\malasidenote{forse si può togliere Reflexion per guadagnare in bibliografia}
+% \malasidenote{forse si può togliere Reflexion per guadagnare in bibliografia}
 %
 In this sense,
 prompt engineering is not an auxiliary detail,
@@ -935,7 +935,9 @@ be the space of all finite pipelines,
 represented as sequences of step--candidate pairs,
 and
 let $\mathbb{D}$ be the space of datasets.
-\teonote{perché la pipeline non è semplicemente la sequenza dei candidati? è per comodità dei vincoli?}
+% \teonote{perché la pipeline non è semplicemente la sequenza dei candidati? è per comodità dei vincoli?}
+% GC answer: serve che nella pipeline siano matematicamente rappresentati anche gli step per poter
+% esprimere vincoli che coinvolgono solo gli step, senza specificare i candidati.
 %
 Let also
 $\mathcal{E} = \mathcal{S} \cup (\mathcal{S} \times \mathcal{C})$
@@ -1259,7 +1261,7 @@ asks the \ac{LLM} to assess whether the scale mismatch is relevant,
 and then activates or deactivates the corresponding planning constraint.
 
 \subsection{Code Generation}
-\malasidenote{si potrebbero rimuovere gli import per guadagnare spazio}
+% \malasidenote{si potrebbero rimuovere gli import per guadagnare spazio}
 
 Code generation is the process of translating an admissible pipeline
 produced by the planner into an executable and parametric Python script.
@@ -1687,7 +1689,7 @@ for each second-level entry
 the evaluator then identifies the (experiment-wise) best run among all pipeline-wise best ones.
 %
 To do so,
-the it\malasidenote{typo?} assesses these pipeline-wise best models on the held-out test set,
+it assesses these pipeline-wise best models on the held-out test set,
 which was separated initially
 (cf. \Cref{par:test-set-separation}),
 and updates the metadata of the first-level experiment entry accordingly.
@@ -1695,7 +1697,9 @@ and updates the metadata of the first-level experiment entry accordingly.
 This bottom-up update of the logging hierarchy makes model selection explicit and inspectable.
 %
 At the end of the process,
-the experiment-level entry contains the final outcome of the \ac{AutoML} process,\malasidenote{falso, ma si può implementare}
+the experiment-level entry contains the final outcome of the \ac{AutoML} process,
+% \malasidenote{falso, ma si può implementare}
+% GC: allora implementiamolo
 while pipeline-level entries preserve the best empirical configuration found for each explored workflow.
 %
 At the same time,
