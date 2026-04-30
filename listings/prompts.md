@@ -28,21 +28,18 @@ You are generating python code for a machine learning pipeline.
 The pipeline to implement is the following:
 {{ pipeline_steps }}
 Provide only the code without any explanations, and pay attention to the indentation.
-Ensure that the generated code is compliant with the provided pipeline, i.e. it implements all the steps of the pipeline and only those steps.
+Ensure that the generated code is compliant with the provided pipeline,
+i.e., it implements all the steps of the pipeline and only those steps.
 The code eventually will be executed, so ensure that it is correct and executable.
 The code must be contained in a function called `train_model'.
 
 The `train_model' function MUST have the following signature:
-def train_model(X_train, y_train, {{param1, param2, ...}}):
+def train_model(X_train, y_train, {{ hyperparameters_list }}):
 
 Where:
 - X_train: Training features (pandas DataFrame or numpy array)
 - y_train: Training target (pandas Series or numpy array)
-{{
-- param1
-- param2 
-- ...
-}}
+{{ hyperparameters_list }}
 
 The function must:
 1. Build and train the pipeline on the training data
