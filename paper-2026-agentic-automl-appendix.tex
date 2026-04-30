@@ -3,7 +3,7 @@
 \usepackage{paper-2026-agentic-automl}
 \usepackage{xr}
 \externaldocument[main-paper:]{paper-2026-agentic-automl}
-\usepackage{mytodonotes}
+% \usepackage{mytodonotes}
 
 \begin{document}
 
@@ -511,7 +511,7 @@ Conditions ($k_c$) can be of various sorts:
 %   meaning that the condition applies to all pipelines containing at least one of the step--candidate pairs in the set,\malasidenote{idem sopra}
   %
   \item[dataset predicate] (e.g., \texttt{\{dataset: \{$k_{d,1}$, $k_{d,2}$, \ldots\}\}})
-  meaning that the condition applies if the dataset at hand satisfies all \malasidenote{era 'any', ho messo 'all'} predicate $k_{d,1}, k_{d,2}, \ldots$
+  meaning that the condition applies if the dataset at hand satisfies all predicate $k_{d,1}, k_{d,2}, \ldots$
   %
   \item[natural language predicate] (e.g., \texttt{target feature is categorical})
   meaning that the condition applies if the statement expressed in natural language is true.
@@ -581,7 +581,6 @@ the constraints in \cref{main-paper:lst:spec-constraints} state that
   \end{inlinelist}
   would make \texttt{regression} step mandatory.
 \end{enumerate}
-\malasidenote{modificati gli ultimi due item perchè ho aggiornato il listing}
 
 \subsubsection{Budgets}
 \label{sec:specification-language-syntax:budgets}
