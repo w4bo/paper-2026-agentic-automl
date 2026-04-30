@@ -84,7 +84,7 @@ def check_missing_identifiers(bib, tex_file)
 end
 
 # Load the .tex file
-tex_file = "paper-2026-agentic-automl.tex"
+tex_file = "paper-2026-agentic-automl-main.tex"
 # Load BibTeX file
 bibfile = "bibliography.bib"
 bib = BibTeX.open(bibfile)
