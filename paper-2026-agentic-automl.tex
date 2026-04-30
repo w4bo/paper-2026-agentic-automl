@@ -13,7 +13,8 @@
 %% \documentclass[final,5p,times,twocolumn]{elsarticle}
 
 \usepackage{paper-2026-agentic-automl}
-\usepackage[switch*,pagewise]{lineno}
+\usepackage[switch*]{lineno}
+	\linenumbers\leftlinenumbers*\setlength{\linenumbersep}{3.5pt}
 \usepackage{mytodonotes}
 
 \begin{document}
@@ -26,7 +27,7 @@
 %% Abstract
 \begin{abstract}
 Current \ac{AutoML} systems are largely model-centric:
-they mainly automate algorithm selection and hyperparameter optimization,
+they mainly automate algorithm selection and hyperparameter optimisation,
 while treating data-centric choices, workflow knowledge, and decision rationale as external to the automation process.
 %
 This creates a gap between the practical needs of \ac{MLOps} and the principles of data-centric \ac{AI},
@@ -34,11 +35,11 @@ where data quality, preprocessing, feature engineering, and domain constraints p
 in achieving robust and trustworthy \ac{ML} outcomes.
 %
 In this paper
-we propose \ourapproach, a data-centric, specification-driven architecture for agentic \ac{AutoML}
+we propose \ourapproach{}, a data-centric, specification-driven architecture for agentic \ac{AutoML}
 that aims to automate the end-to-end generation and execution of \ac{ML} pipelines
 while preserving human control and explainability.
 %
-\ourapproach is centered on an explicit specification language
+\ourapproach{} is centred on an explicit specification language
 through which practitioners can encode
 their data science knowledge
 in a form that is both human- and machine-interpretable.
@@ -48,12 +49,12 @@ we propose an agentic architecture in which software agents combine
 symbolic reasoning
 with \ac{LLM}-based code generation
 to derive admissible pipelines,
-synthesize executable -- and inspectable -- implementations,
+synthesise executable -- and inspectable -- implementations,
 run them systematically,
 and
 trace the decisions taken throughout the process.
 %
-The resulting perspective repositions automation from black-box optimization toward controlled, knowledge-guided workflow construction.
+The resulting perspective repositions automation from black-box optimisation toward controlled, knowledge-guided workflow construction.
 %
 By treating the specification as the primary artefact,
 the proposal supports reproducibility, observability, and iterative human refinement,
@@ -89,7 +90,7 @@ LLMs
 
 \section{Introduction}
 
-Data-centric \ac{AI} emphasizes the improvement of data quality and curation as the primary driver of the performance of machine learning models~\cite{zha2025data}.
+Data-centric \ac{AI} emphasises the improvement of data quality and curation as the primary driver of the performance of machine learning models~\cite{zha2025data}.
 %
 In this paradigm,
 the role of the data scientist extends beyond model selection and hyperparameter tuning to the design of effective data preprocessing, feature engineering, and validation.
@@ -97,7 +98,7 @@ the role of the data scientist extends beyond model selection and hyperparameter
 Injecting domain and a-priori experience into \ac{ML} pipelines is therefore essential.
 %
 However,
-modern \ac{ML} systems are characterized by a fundamental duality between integrating human expertise and automation.
+modern \ac{ML} systems are characterised by a fundamental duality between integrating human expertise and automation.
 %
 On one hand,
 data scientists possess domain knowledge,
@@ -110,7 +111,7 @@ the increasing scale and velocity of data demand \emph{automation} to ensure eff
 
 In such automation,
 our perspective is to reposition human effort toward high-value tasks
-(as it is happening to vibe coding~\cite{welsh2022end})
+(as observed in practices such as vibe coding~\cite{welsh2022end})
 rather than low-level coding,
 repetitive experimentation,
 and manual orchestration of workflow components;
@@ -118,26 +119,26 @@ all of which are tasks that could be automated by coding frameworks
 (such as \texttt{MLflow}~\cite{zaharia2018accelerating} and \texttt{auto-scikit-learn}~\cite{DBLP:journals/jmlr/FeurerEFLH22} pipelines).
 %
 Automation should act as an amplifier of expertise,
-handling execution and optimization while preserving meaningful human control over the structure and logic of the pipeline.
+handling execution and optimisation while preserving meaningful human control over the structure and logic of the pipeline.
 %
 Despite their empirical effectiveness, many \ac{AutoML} systems~\cite{zha2025data} exhibit a mismatch with data-centric \ac{AI} principles.
 %
-Traditional \ac{AutoML} approaches primarily concentrate on model selection and hyperparameter optimization,
+Traditional \ac{AutoML} approaches primarily concentrate on model selection and hyperparameter optimisation,
 often treating the dataset as fixed and immutable.
 %
 While this strategy can yield strong benchmark results,
-it overlooks the iterative and data-focused processes that characterize real-world machine learning practice and the CRISP-DM well-estabilished principles~\cite{schroer2021systematic}.
+it overlooks the iterative and data-focused processes that characterise real-world machine learning practice and the well-established principles of CRISP-DM~\cite{schroer2021systematic}.
 
-Purely optimization-driven \ac{AutoML} systems may violate the semantics of features,
-high critical choices,
-and are not flexible enough to integrate user feedback.
+Purely optimisation-driven \ac{AutoML} systems may violate the semantics of features,
+or hide critical choices from the data scientist;
+also, they are not flexible enough to integrate user feedback.
 %
 As a result,
-there exists a conceptual and practical gap between the optimization-centric view of \ac{AutoML} and the knowledge-driven, data-first philosophy of data-centric \ac{AI}.
+there exists a conceptual and practical gap between the optimisation-centric view of \ac{AutoML} and the knowledge-driven, data-first philosophy of data-centric \ac{AI}.
 
 \paragraph{Contribution}
 
-In this paper we propose \ourapproach, an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with data-centric \ac{AI} principles.
+In this paper we propose \ourapproach{}, an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that aligns with data-centric \ac{AI} principles.
 %
 Thanks to \ac{LLM}-based intelligent agents, it
 \begin{inlinelist}
@@ -160,18 +161,18 @@ Thanks to \ac{LLM}-based intelligent agents, it
   \caption{
     \emph{Research line overview:}
     %
-    \ourapproach assumes
+    \ourapproach{} assumes
     data scientists encode their \ac{ML} knowledge in a structured specification, to feed the agentic system.
     %
     Then, it lets
-    agents (green) generate end-to-end \ac{ML} code leveraging on well-known \ac{ML} libraries as tools.
+    agents (green) generate end-to-end \ac{ML} code leveraging well-known \ac{ML} libraries as tools.
     %
     \Acp{LLM} are exploited as a service by agents in order to generate code and reason about the data.
     %
     Generated code can be run on actual datasets to produce predictions, automatically.
     %
     \emph{Future work:}
-    (currently not supported by \ourapproach)
+    (currently not supported by \ourapproach{})
     the specification will be generated by agents (blue) as well,
     based on various sources, such as written documentation, internet resources, or conversations with domain experts.
   }
@@ -191,23 +192,23 @@ and execution of generated code
 to automatise and explain \ac{ML} operations.
 %
 Crucially,
-\ourapproach enables structured human knowledge injection during pipeline creation,
-via and \emph{ad-hoc} specification language.
+\ourapproach{} enables structured human knowledge injection during pipeline creation,
+via an \emph{ad-hoc} specification language.
 %
 Domain experts can constrain search spaces,
 define preferred preprocessing strategies,
 or
 embed domain rules directly into their specification file.
 %
-This paradigm combines automated optimization of AutoML with guided expertise,
+This paradigm combines automated optimisation of AutoML with guided expertise,
 producing pipelines that are not only performant but also inspectable, explainable, adaptable,
 and aligned with domain requirements.
 
-The remainder of the paper is organized as follows.
+The remainder of the paper is organised as follows.
 \Cref{sec:background-and-motivation} provides background on data-centric \ac{AI}, \ac{AutoML}, and agentic \ac{AI}.
 \Cref{sec:problem-statement-and-assumptions} defines the problem and the research line overview.
 \Cref{sec:specification-language} describes the specification language and constraints.
-\Cref{sec:agentic-architecture-for-specification-driven-automl} introduces the architecture of \ourapproach and \Cref{sec:experimental-evaluation} evaluates it also against state-of-the-art approaches.
+\Cref{sec:agentic-architecture-for-specification-driven-automl} introduces the architecture of \ourapproach{} and \Cref{sec:experimental-evaluation} evaluates it also against state-of-the-art approaches.
 \Cref{sec:related} discusses related work and \Cref{sec:conclusion} concludes the paper also with a discussion on future works.
 
 \section{Background and Motivation}
@@ -217,9 +218,9 @@ The remainder of the paper is organized as follows.
 \label{subsec:model-centric-vs-data-centric-ai}
 % \sloppy
 
-Data-centric \ac{AI} prioritizes improving data quality and representativeness over focusing primarily on \ac{ML} models~\cite{zha2025data}.
+Data-centric \ac{AI} prioritises improving data quality and representativeness over focusing primarily on \ac{ML} models~\cite{zha2025data}.
 %
-It shifts the main optimization target from model design to data quality,
+It shifts the main optimisation target from model design to data quality,
 treating high-quality data as a powerful lever for improving system performance.
 %
 The core idea is that many real-world systems are constrained more by data issues
@@ -242,7 +243,7 @@ we might increase its depth,
 try \acp{RF},
 switch to gradient boosting,
 or tune hyperparameters,
-so to incrase accuracy.
+so to increase accuracy.
 %
 In a \emph{data}-centric approach,
 we keep the \ac{DT} fixed and inspect the dataset instead.
@@ -256,7 +257,7 @@ or distributional biases.
 %
 After correcting these issues via ad-hoc data cleaning, %and retraining the same decision tree,
 %performance could improve because the training data would better reflect the true decision patterns.
-re-training the same \ac{DT} (i.e., same hyper-parameters) may yield better performance,
+re-training the same \ac{DT} (i.e., with the same hyper-parameters) may yield better performance.
 
 % Data-centric \ac{AI} is not a replacement for model-centric development,
 % but a complementary perspective,
@@ -287,12 +288,12 @@ Although \ac{AutoML} performs well on many benchmarks~\cite{he2021automl},
 its integration into \ac{MLOps} pipelines exposes important limitations.
 %
 The reason is that the two approaches automate different aspects of \ac{ML}:
-\ac{AutoML} typically automates search and \emph{optimization} over candidate models or
+\ac{AutoML} typically automates search and \emph{optimisation} over candidate models or
 pipelines,
 whereas \ac{MLOps} automates \emph{lifecycle} execution through workflows that should
 remain reproducible and inspectable.
 
-Most \ac{AutoML} approaches emphasize \ac{HPO} and model selection.
+Most \ac{AutoML} approaches emphasise \ac{HPO} and model selection.
 %
 They mainly improve performance by exploring large spaces of model families,
 preprocessing choices, and validating hyperparameters.
@@ -329,7 +330,7 @@ rarely exploits
 knowledge about data and domain semantics.
 %
 Consequently,
-it optimizes models as if the dataset were correct, complete, and representative of the problem.
+it optimises models as if the dataset were correct, complete, and representative of the problem.
 %
 Without mechanisms to encode and reason about data meaning, provenance, and
 quality, \ac{AutoML} struggles to support data-centric refinement.
@@ -346,7 +347,7 @@ parallel exploration,
 meta-learning,
 and
 complex ensembling strategies,
-thereby turning optimization
+thereby turning optimisation
 itself into another black box for the data scientist.
 %
 The final model is %may be an ensemble
@@ -391,7 +392,7 @@ State-of-the-art \acp{LLM} have demonstrated strong proficiency in code generati
 and related software engineering tasks~\cite{DBLP:journals/corr/abs-2107-03374}.
 %
 After early success in code completion,
-they can now synthesize executable code from textual descriptions,
+they can now synthesise executable code from textual descriptions,
 %generate unit tests,
 and assist in debugging or refactoring
 as demonstrated by their success in coding benchmarks such as \cite{swe-bench}.
@@ -401,7 +402,7 @@ This makes \acp{LLM} increasingly practical as code assistants, % across program
 although the reliability,
 correctness,
 and security of generated code remain open challenges,
-especially outside well-represented languages or specialized domains.
+especially outside well-represented languages or specialised domains.
 %
 This is not a concern for our purposes,
 as the \ac{ML} community has widely adopted Python as the de-facto language for \ac{ML} development,
@@ -410,7 +411,7 @@ and the \acp{LLM} are currently very proficient in Python code generation.
 % \paragraph{Fine-tuning}
 % Successfully,
 % \acp{LLM} have demonstrated impressive skills in a wide range of \ac{NLP} tasks,
-% including text generation, summarization, translation, question answering, and more~\cite{brown-few-shot}.
+% including text generation, summarisation, translation, question answering, and more~\cite{brown-few-shot}.
 % %
 % However,
 % as every data-driven model,
@@ -424,7 +425,7 @@ and the \acp{LLM} are currently very proficient in Python code generation.
 % Fine-tuning proved to be very effective in enhancing pre-trained models' performance in specific domains, still, it requires significant computational resources and expertise, which makes it inaccessible for many practitioners.
 % %
 % In these situations,
-% for state-of-the-art models, a reliable and common way to get better predictions is to apply best practices of \emph{prompt engineering}, i.e., designing and optimizing prompts to elicit specific responses from \acp{LLM}.
+% for state-of-the-art models, a reliable and common way to get better predictions is to apply best practices of \emph{prompt engineering}, i.e., designing and optimising prompts to elicit specific responses from \acp{LLM}.
 
 \subsubsection{Prompt Engineering}
 %
@@ -432,12 +433,12 @@ and the \acp{LLM} are currently very proficient in Python code generation.
 known as \emph{prompts},
 can be used to guide the model's output and elicit specific responses~\cite{chain-of-thought,DBLP:journals/csur/LiuYFJHN23}.
 %
-Prompt engineering is the process of designing and optimizing prompts to obtain desired outputs from \acp{LLM}.
+Prompt engineering is the process of designing and optimising prompts to obtain desired outputs from \acp{LLM}.
 %
-General principles for effective prompting include clarity, specificity, contextualization, and minimizing ambiguity~\cite{DBLP:journals/csur/LiuYFJHN23}.
+General principles for effective prompting include clarity, specificity, contextualisation, and minimising ambiguity~\cite{DBLP:journals/csur/LiuYFJHN23}.
 
 Prompt engineering matters because \acp{LLM} are highly sensitive to how tasks are framed:
-the prompt determines which objective is prioritized,
+the prompt determines which objective is prioritised,
 which context is considered relevant,
 and
 which output form is produced.
@@ -467,7 +468,7 @@ self-consistency~\cite{self-consistency}.
 %
 In this sense,
 prompt engineering is not an auxiliary detail,
-but one of the main control mechanisms through which \ourapproach is made controllable and reliable.
+but one of the main control mechanisms through which \ourapproach{} is made controllable and reliable.
 
 \subsubsection{From \acp{LLM} to Agentic AI}
 \label{subsubsec:from-llms-to-agentic-ai}
@@ -493,13 +494,8 @@ an agent is a computer system situated in an environment
 and capable of autonomous action in that environment
 to meet its design objectives~\cite{wooldridge1995intelligent}.
 %
-Several agents may coexist and
-%interact,
-%communicate,
-%compete,
-%or
-collaborate to pursue individual or shared goals;
-such systems are commonly referred to as \acp{MAS}~\cite{wooldridge2009introduction}.%~\cite{wooldridge2009introduction,shoham2009multiagent}.
+Several agents may coexist and collaborate to pursue individual or shared goals;
+such systems are commonly referred to as \acp{MAS}~\cite{wooldridge2009introduction}.
 
 Operationally,
 an agent can be seen as software governed by a control loop~\cite{Baiardi2026}:
@@ -534,7 +530,7 @@ performing reasoning via either invoking software tools or interacting with \acp
 and producing either structured or natural-language outputs.
 
 As discussed next,
-\ourapproach relies on agents that combine symbolic and intuitive reasoning.
+\ourapproach{} relies on agents that combine symbolic and intuitive reasoning.
 %
 Symbolic reasoning provides precision and exhaustivity in handling specifications,
 constraints,
@@ -583,7 +579,7 @@ but not definitive.
 The judge is itself a \ac{LLM},
 and may therefore exhibit biases,
 miss subtle errors,
-or fail on domain-specific constraints~\cite{wang2024llm-as-a-judge}.
+or fail on domain-specific constraints~\cite{GU2026101253}.
 %
 For this reason,
 \ac{LLM}-based validation is best understood as a heuristic layer rather than as a proof of correctness.
@@ -652,7 +648,7 @@ respect token budgets,
 cache intermediate results,
 and delegate to deterministic tools whenever possible.
 
-\section{Problem Statement and Formalization}
+\section{Problem Statement and Formalisation}
 \label{sec:problem-statement-and-assumptions}
 
 \ac{ML} workflows are commonly described as sequential pipelines from data provisioning to model training, validation, and deployment.
@@ -691,14 +687,11 @@ neither perspective fully supports the explicit representation, execution, and e
 We therefore address three problems:
 %
 \begin{enumerate*}[label=(\textbf{P\arabic*})]
-    \item\label{prob:knowledge-encoding}
-    provide data scientists with a way to express their data-science knowledge; % in a human- and machine-interpretable form;
+    \item\label{prob:knowledge-encoding}provide data scientists with a way to express their data-science knowledge; % in a human- and machine-interpretable form;
     %
-    \item\label{prob:workflow-automation}
-    leverage such knowledge to automate the execution of the whole \ac{ML} workflow; %, not just isolated sub-tasks;
+    \item\label{prob:workflow-automation}leverage such knowledge to automate the execution of the whole \ac{ML} workflow; %, not just isolated sub-tasks;
     %
-    \item\label{prob:explanation}
-    trace and explain the sequence of decisions that leads %from a dataset and a predictive goal
+    \item\label{prob:explanation}trace and explain the sequence of decisions that leads %from a dataset and a predictive goal
     to a satisfactory model selection.
 \end{enumerate*}
 
@@ -739,7 +732,7 @@ and regression when it is numerical.
 Problem \ref{prob:explanation} concerns the intelligibility of automated decisions.
 %
 The system should not only return a model,
-but also record and summarize the decisions leading to it.
+but also record and summarise the decisions leading to it.
 %
 This includes,
 for example,
@@ -753,7 +746,7 @@ The resulting explanation should let users assess the correctness, completeness,
 \subsection{Research Line Overview}
 \label{subsec:overview-of-the-research-line}
 
-\Cref{fig:research-line} summarizes the research line through which we address the problems above and,
+\Cref{fig:research-line} summarises the research line through which we address the problems above and,
 in the longer term,
 the broader vision of data-centric \ac{AutoML}.
 
@@ -771,7 +764,7 @@ so that prior executions may expose omissions, errors, or domain-specific requir
 %
 This shifts the data scientist's effort from low-level implementation to the definition and refinement of data-processing criteria.
 
-Problem \ref{prob:workflow-automation} is addressed by operationalizing the specification through an agentic \ac{AutoML} system.
+Problem \ref{prob:workflow-automation} is addressed by operationalising the specification through an agentic \ac{AutoML} system.
 %
 The agent parses the specification,
 adapts it to the current \ac{ML} task,
@@ -788,7 +781,7 @@ Finally,
 problem \ref{prob:explanation} is addressed through traceability mechanisms embedded in both the agentic process and the generated artefacts.
 %
 Version control, logging, and experiment tracking can record the relevant decisions and outcomes,
-while natural-language explanations can summarize them for practitioners.
+while natural-language explanations can summarise them for practitioners.
 %
 In fact, during the process, all explored pipelines, their runs and metadata are recorded and made available to the user.
 %
@@ -827,13 +820,13 @@ amenable to \ac{LLM}-based generation and revision.
 This kind of specification is inspired by SKI-Lang~\cite{skilang}
 where YAML-like language is used to encode knowledge to be injected into a neural predictor.
 %
-The file comprehends four main sections:
+The file comprises four main sections:
 \texttt{pipeline},
 \texttt{ordering},
 \texttt{constraints},
 and
 \texttt{budgets},
-each one described in the following subsubsections.
+each one described in the following.
 % \Cref{lst:spec-stub} shows the overall structure.
 
 % \listingFromFile{yaml}{lst:spec-stub}{spec-stub.yml}{
@@ -850,7 +843,7 @@ each one described in the following subsubsections.
 Let $\mathcal{S} = \{s_1,\ldots,s_N\}$ be the finite set of admissible pipeline steps.
 %
 Each step is identified by a symbolic name,
-such as \texttt{imputation}, \texttt{normalization}, or \texttt{classification}.
+such as \texttt{imputation}, \texttt{normalisation}, or \texttt{classification}.
 %
 The \texttt{pipeline} section defines such steps as first-level keys,
 as shown in \Cref{lst:spec-steps}.
@@ -868,7 +861,7 @@ In the concrete syntax,
 this relation is represented by the \texttt{candidates} field of each step.
 %
 For instance,
-\texttt{normalization} may admit \texttt{standard} and \texttt{min-max} as alternative candidates,
+\texttt{normalisation} may admit \texttt{standard} and \texttt{min-max} as alternative candidates,
 while \texttt{classification} may admit several classifiers.
 
 Hyper-parameters are specified as domains rather than fixed values.
@@ -987,8 +980,8 @@ Such a condition can require \texttt{classification} and forbid \texttt{regressi
 The same mechanism captures modelling dependencies and incompatibilities.
 %
 For instance,
-choosing \texttt{knn} for \texttt{classification} may require \texttt{normalization},
-while choosing a neural model may forbid \texttt{discretization}.
+choosing \texttt{knn} for \texttt{classification} may require \texttt{normalisation},
+while choosing a neural model may forbid \texttt{discretisation}.
 %
 Thus,
 constraints provide the main interface for injecting domain knowledge into the generation and pruning of candidate pipelines.
@@ -1001,7 +994,7 @@ constraints provide the main interface for injecting domain knowledge into the g
 \label{sec:specification-language-syntax:budgets}
 
 \listingFromFile{yaml}{lst:spec-budgets}{spec-budgets.yml}{
-  Excerpt of budget constraints to bound the optimization.
+  Excerpt of budget constraints to bound the optimisation.
 }
 
 The \texttt{budgets} section bounds the resources consumed during specification-driven \ac{AutoML}.
@@ -1026,11 +1019,11 @@ Reaching any budget bound terminates the corresponding execution phase and retur
 \subsection{Working example}
 
 \Cref{lst:spec-ordering} describes the execution order of steps.
-It specifies that the pipeline must first perform \textit{imputation} to handle missing data, then apply \textit{normalization} to scale the features, and afterward execute the \textit{features} step for feature engineering or feature selection.
+It specifies that the pipeline must first perform \textit{imputation} to handle missing data, then apply \textit{normalisation} to scale the features, and afterward execute the \textit{features} step for feature engineering or feature selection.
 The configuration also enforces that the \textit{features} step must occur before either a \textit{classification} or a \textit{regression} model is applied.
 \Cref{lst:spec-constraints} defines the constraints for constructing pipelines.
 The first rule states that if a \textit{classification} step is present, then a \textit{regression} step is forbidden, ensuring that the pipeline performs only one predictive task type.
-The second rule specifies that when the classification algorithm is \textit{KNN}, the pipeline must include both \textit{normalization} and \textit{features} steps, since KNN is sensitive to feature scaling and often benefits from feature preparation.
+The second rule specifies that when the classification algorithm is \textit{KNN}, the pipeline must include both \textit{normalisation} and \textit{features} steps, since KNN is sensitive to feature scaling and often benefits from feature preparation.
 The last two remaining rules define dataset-driven constraints: if the dataset contains a target feature whose name resembles \textit{class} or \textit{target} and whose data type is categorical or integer, then the pipeline must use \textit{classification}.
 Finally, \Cref{lst:spec-budgets} defines execution budgets and resource limits for an automated search process, such as that at most five candidate pipelines may be evaluated and 10 number of attempts can be used to generate valid pipeline configurations.
 
@@ -1128,7 +1121,7 @@ and candidate algorithms.
 %
 % For instance,
 % a specification may require imputation whenever missing values are detected,
-% normalization before distance-based classifiers,
+% normalisation before distance-based classifiers,
 % or the exclusion of a candidate algorithm when its assumptions are violated.
 %
 The planner resolves these requirements before execution,
@@ -1157,7 +1150,7 @@ and with which candidate implementations.
 %
 Hyper-parameter optimisation is then delegated to pipeline executor agent.
 
-\paragraph{Find admissible pipeliens via \acs{CSP}}
+\paragraph{Finding admissible pipelines via \acs{CSP}}
 
 The planner models ``admissibility'' as a finite-domain \ac{CSP}
 tailored on the specification YAML file in input.
@@ -1189,7 +1182,7 @@ The constraints ensure that:
 %
 Thus,
 constraints such as
-``if the classifier is \texttt{knn}, then normalization is required''
+``if the classifier is \texttt{knn}, then normalisation is required''
 are compiled into logical constraints over the corresponding step and candidate variables.
 
 This modelling choice is useful for two reasons.
@@ -1252,7 +1245,7 @@ the rule is ignored for that dataset.
 %
 Similarly,
 a rule may state that if numerical features have largely different scales,
-then normalization should be required before distance-based classifiers such as \texttt{knn}.
+then normalisation should be required before distance-based classifiers such as \texttt{knn}.
 %
 In that case,
 the planner agent checks the dataset statistics,
@@ -1290,7 +1283,7 @@ and let $\mathcal{H}_\mathbf{p} \equiv \bigcup_{\ell=1}^L \mathcal{H}_{c_\ell}$ 
 %
 Then,
 the generated code exposes one parameter for each hyper-parameter in $\mathcal{H}_\mathbf{p}$,
-so that pipeline can be re-executed multiple times with different hyper-parameter assignments during the subsequent execution phase.
+so that the pipeline can be re-executed multiple times with different hyper-parameter assignments during the subsequent execution phase.
 
 \listingFromFile{python}{lst:generated-pipeline}{generated-pipeline.py}{
   Generated code of a pipeline as a parametric Python function.
@@ -1313,7 +1306,7 @@ which shows a Python function implementing one admissible pipeline via \texttt{s
 %
 In particular,
 the function implements a pipeline with four steps:
-\texttt{normalization},
+\texttt{normalisation},
 \texttt{features},
 \texttt{rebalancing},
 and
@@ -1538,7 +1531,7 @@ executes code for a given pipeline,
 issues may arise at any stage of the process.
 %
 When this happens,
-if retry availables are still available,
+if retries are still available,
 the executor agent may attempt to fix the issue by generating a new version of the code,
 possibly conditioned on the error message or the failed validation feedback.
 %
@@ -1566,7 +1559,7 @@ but it is forced to include:
   \item a user-friendly description of the steps and candidates included in the pipeline,
   \item the purpose of each step and candidate in the pipeline,
   \item a description of the pathway towards the final code,
-  including a motivation for the current code organization,
+  including a motivation for the current code organisation,
   and a description of any problem that arose during generation and execution,
   along with the corresponding solution.
 \end{inlinelist}
@@ -1626,8 +1619,8 @@ the hyper-parameter assignment,
 and the runtime trace that produced it.
 %
 Second,
-it provides the evaluator agent with structured metadata organization,
-in order to simply the identification of the best model,
+it provides the evaluator agent with structured metadata organisation,
+in order to simplify the identification of the best model,
 as described in the next subsection.
 
 \subsection{Evaluation and Model Selection}
@@ -1726,16 +1719,16 @@ and manually override the automatic selection when domain-specific consideration
 \section{Prototype and Experiments}
 \label{sec:experimental-evaluation}
 
-In this section,
-we empirically evaluate \ourapproach implementation,
+In this section
+we empirically evaluate \ourapproach{} implementation,
 both in \emph{absolute} terms
--- by assessing the predictive performance \ourapproach achieves on a collection of well-known benchmark datasets --,
+-- by assessing the predictive performance \ourapproach{} achieves on a collection of well-known benchmark datasets --,
 and in \emph{relative} terms%
----by comparing the performance of \ourapproach against a state-of-the-art \ac{AutoML} system
+---by comparing the performance of \ourapproach{} against a state-of-the-art \ac{AutoML} system
 (HAMLET~\cite{FranciaGP23}, see \Cref{sec:related}).
 
 In particular,
-\ourapproach consists of a Python system,
+\ourapproach{} consists of a Python system,
 exploiting \texttt{LangChain}~\cite{Mavroudis2024}\footnote{\url{https://www.langchain.com}} and \texttt{LangGraph}\footnote{\url{https://www.langchain.com/langgraph}} for agent orchestration,
 \texttt{Z3} for \ac{CSP} solving,
 \texttt{MLflow} as the data catalog,
@@ -1744,7 +1737,7 @@ and
 of course our implementations of the pipeline planner, pipeline executor, and evaluator agents,
 in compliance with the architecture from \Cref{sec:agentic-architecture-for-specification-driven-automl}.
 %
-The source code of \ourapproach,
+The source code of \ourapproach{},
 along with automation scripts for reproducing our experiments,
 are publicly available on GitHub\footnote{\label{url:repo}\url{https://github.com/Mala1180/age-ml}},
 under an open-source license.
@@ -1752,7 +1745,7 @@ under an open-source license.
 \subsection{Experimental design}
 \label{subsec:experimental-design}
 
-Our experimental evaluation is designed to assess the effectiveness of \ourapproach along two complementary axes:
+Our experimental evaluation is designed to assess the effectiveness of \ourapproach{} along two complementary axes:
 \begin{inlinelist}
     \item predictive performance of the automatically generated machine learning pipelines, and
     \item quality and utility of the explanations produced during the pipeline generation and execution process.
@@ -1778,7 +1771,7 @@ enabling reproducibility and post-hoc analysis of both predictive outcomes and e
 
 \input{tables/datasets}
 
-We evaluate \ourapproach on a diverse collection of benchmark datasets commonly used in the machine learning literature,
+We evaluate \ourapproach{} on a diverse collection of benchmark datasets commonly used in the machine learning literature,
 covering both classification and regression tasks,
 with varying dimensionality and feature types.
 
@@ -1833,7 +1826,7 @@ The \textit{Auto MPG} dataset is used for a regression task focused on predictin
 %
 It contains both numerical and categorical features and was introduced by Quinlan~\cite{quinlan1993c45}.
 
-\Cref{tab:datasets} summarizes the main characteristics of each dataset, including the number of instances, features, and the type of task.
+\Cref{tab:datasets} summarises the main characteristics of each dataset, including the number of instances, features, and the type of task.
 
 \subsubsection{Language models and prompts}
 %
@@ -1844,10 +1837,10 @@ we employ two models from the Gemini family,
 namely \textit{Gemini 2.5 Flash} and \textit{Gemini 3.1 Flash Lite},
 which are used across experiments without task-specific fine-tuning.
 %
-We deliberately choose small models to demonstrate that \ourapproach does not require large-scale \acp{LLM} to be effective,
+We deliberately choose small models to demonstrate that \ourapproach{} does not require large-scale \acp{LLM} to be effective,
 and to keep the financial budget manageable.
 
-Our agents interact a small set of task-specific system prompts,
+Our agents interact with a small set of task-specific system prompts,
 designed to enforce clear responsibilities.
 %
 In particular:
@@ -1869,7 +1862,7 @@ and in the supplementary materials.
 \subsection{Performance analysis}
 \label{subsec:performance-analysis}
 
-We evaluate \ourapproach's ability to automatically construct high-quality machine learning pipelines starting from a general-purpose specification.
+We evaluate \ourapproach{}'s ability to automatically construct high-quality machine learning pipelines starting from a general-purpose specification.
 %
 To do so,
 for each dataset,
@@ -1888,7 +1881,7 @@ and the computational efficiency in terms of runtime and number of evaluated pip
 \subsection{Explainability analysis}
 \label{subsec:explainability-analysis}
 %
-We also assess the quality and usefulness of the explanations generated by \ourapproach during pipeline construction and execution.
+We also assess the quality and usefulness of the explanations generated by \ourapproach{} during pipeline construction and execution.
 %
 In particular,
 we assess whether the generated explanations:
@@ -1981,7 +1974,7 @@ A key difference between the two models lies in their ability to explore the sea
 whereas \textit{Gemini 2.5 Flash} often fails to reach the maximum number of valid pipelines
 (e.g., 12 on \textit{HAR} and 11 on \textit{MNIST\_784}).
 %
-This reduced exploration directly might impact performance,
+This reduced exploration might directly impact performance,
 particularly on more complex datasets.
 
 From an efficiency perspective,
@@ -2007,7 +2000,7 @@ A qualitative inspection of the generated pipelines confirms that the system con
 %
 For instance,
 on the \textit{Adult} dataset,
-the best-performing pipeline integrates imputation, normalization, feature selection, class rebalancing via SMOTE, and a neural classifier.
+the best-performing pipeline integrates imputation, normalisation, feature selection, class rebalancing via SMOTE, and a neural classifier.
 %
 Importantly,
 such pipelines are not generated in a single step but emerge through iterative refinement,
@@ -2022,7 +2015,7 @@ and correctness through the agentic loop.
 
 \subsection{Discussion}
 
-The results show that the proposed approach generalizes well across heterogeneous datasets,
+The results show that the proposed approach generalises well across heterogeneous datasets,
 including low-dimensional tabular data,
 high-dimensional feature selection benchmarks,
 and moderately complex image-derived representations.
@@ -2033,7 +2026,7 @@ where the agentic loop successfully composes multiple transformations.
 %
 In contrast,
 slightly weaker performance on datasets such as \textit{Madelon} and \textit{MNIST\_784}
-suggests that purely structural search may be insufficient when strong inductive biases or specialized model architectures are required.
+suggests that purely structural search may be insufficient when strong inductive biases or specialised model architectures are required.
 
 An important factor affecting performance is the number of successfully executed pipelines.
 %
@@ -2077,7 +2070,7 @@ While experiment tracking mitigates this issue, it does not fully guarantee dete
 \section{Related Works}
 \label{sec:related}
 
-The quest to democratize \ac{AI} has long been championed by \ac{AutoML},
+The quest to democratise \ac{AI} has long been championed by \ac{AutoML},
 by automating the intricate process of building \ac{ML} solutions.
 %
 Non-\ac{LLM}-based \ac{AutoML} systems have advanced the automation of \ac{ML} by relying on algorithmic search techniques,
@@ -2087,7 +2080,7 @@ This design choice contributes to their high reproducibility,
 robust error handling, and strong computational efficiency.
 %
 However,
-they still require substantial manual configuration and expert input, and lack of customizability.
+they still require substantial manual configuration and expert input, and lack customisability.
 
 With the advent of agentic \ac{AI},
 recent research has explored the broader potential of the \ac{LLM} agent system for comprehensive \ac{AutoML} solutions.
@@ -2106,12 +2099,12 @@ Additionally,
 \ac{LLM}-based methods introduce significant generative overhead
 (in terms of money per used tokens and time necessary for the generation of pipelines)
 and may incur higher computational costs
-(e.g., \ac{AutoML} frameworks leverage mathematical optimization techniques
+(e.g., \ac{AutoML} frameworks leverage mathematical optimisation techniques
 to drive the search of \textit{promising} solutions;
 FLAML \cite{DBLP:conf/kdd/0001W0Q22} also has early stop strategies to stop the computation of poorly performing pipelines).
 
 Finally,
-both paradigms exhibit limited optimization explainability,
+both paradigms exhibit limited optimisation explainability,
 albeit for different reasons:
 traditional \ac{AutoML} methods rely on complex search heuristics,
 while \ac{LLM}-based approaches are inherently constrained by the black-box nature of generative models.
@@ -2141,7 +2134,7 @@ FLAML~\cite{DBLP:conf/kdd/0001W0Q22} has outperformed the above-mentioned approa
 
 Newer \ac{AutoML} frameworks also focus on end-to-end automation,
 such as~\cite{FranciaGP23} and~\cite{DBLP:conf/pakdd/FranciaGG24}
-which formalized and introduced \ac{AutoML} for end-to-end pipelines.
+which formalised and introduced \ac{AutoML} for end-to-end pipelines.
 
 \paragraph{LLM-based frameworks}
 
@@ -2166,7 +2159,7 @@ to iteratively generate, evaluate, and improve code,
 enabling both domain knowledge integration and error-driven learning.
 %
 The semantic memory enhances the \ac{LLM}'s parametric knowledge with domain-specific information
-from external knowledge that is not constructed by humans but rather by the summarization agent
+from external knowledge that is not constructed by humans but rather by the summarisation agent
 (compresses relevant knowledge into concise paragraphs serving as queryable indices)
 and the condensation agent
 (transforms this knowledge into precise and streamlined guidance).
@@ -2174,24 +2167,24 @@ and the condensation agent
 Similarly,
 AutoML-Agent~\cite{DBLP:conf/icml/TriratJH25} adopts a coordinated multi-agent strategy to automate the full pipeline,
 from data processing and model selection to deployment,
-by decomposing the task into specialized roles.
+by decomposing the task into specialised roles.
 
 Despite these advances,
 current approaches still exhibit key limitations,
-particularly in the lack of transparent optimization processes and insufficient integration of constraints and domain semantics from data scientists,
+particularly in the lack of transparent optimisation processes and insufficient integration of constraints and domain semantics from data scientists,
 motivating the need for more explainable and data-centric \ac{AutoML} solutions.
 %
 A detailed comparison of older contributions can be found in \cite{DBLP:conf/icml/TriratJH25}.
 
-\paragraph{Distinguishing features of \ourapproach}
+\paragraph{Distinguishing features of \ourapproach{}}
 
 \input{tables/feature_comparison.tex}
 
 \Cref{tbl:automl_papers} highlights the distinguishing characteristics of recent \ac{AutoML} approaches,
-positioning \ourapproach with respect to both non-\ac{LLM} and \ac{LLM}-based frameworks.
+positioning \ourapproach{} with respect to both non-\ac{LLM} and \ac{LLM}-based frameworks.
 %
 Non-\ac{LLM} approaches such as HAMLET and FLAML provide constrained generation and hot-start capabilities,
-but only HAMLET supports end-to-end automation although the optimization process is a black-box and not interpretable.
+but only HAMLET supports end-to-end automation although the optimisation process is a black-box and not interpretable.
 %
 Existing \ac{LLM}-based systems enable flexible,
 end-to-end pipeline construction and often incorporate validation mechanisms,
@@ -2199,58 +2192,58 @@ but they typically operate without explicit constraints,
 which can negatively impact reliability and reproducibility.
 %
 Additionally,
-data scientists are only exploited to provide the first task specification,
-without further involvement in the optimization and refinement processes,
+data scientists are just required to provide the first task specification,
+without further involvement in the optimisation and refinement processes,
 and the resulting pipelines are not designed to be interpretable nor searchable
 (e.g., while the best pipeline could be the one using neural networks,
 the data scientist could still be interested in investing pipelines involving tree-based models
 to better understand the importance of the different features and their relationships).
 
 In this context,
-\ourapproach introduces a key advancement by combining the strengths of both paradigms.
+\ourapproach{} introduces a key advancement by combining the strengths of both paradigms.
 %
 Unlike prior \ac{LLM}-based methods,
 it enforces \emph{constrained generation},
 improving robustness and ensuring that produced pipelines adhere to well-defined rules.
 %
 At the same time,
-it maintains full end-to-end automation and integrates \emph{human-centered design},
-allowing domain knowledge and user intent to guide the optimization process.
+it maintains full end-to-end automation and integrates \emph{human-centred design},
+allowing domain knowledge and user intent to guide the optimisation process.
 %
 Furthermore,
-\ourapproach supports \emph{interpretable pipelines},
+\ourapproach{} supports \emph{interpretable pipelines},
 addressing a major limitation of traditional \ac{AutoML} systems,
 it incorporates \emph{pipeline validation} to ensure correctness and reliability,
 and
-introduce \emph{searchability} through the data catalog.
+introduces \emph{searchability} through the data catalog.
 %
 Finally,
-\emph{zero-data cold start capabilities} means that \ourapproach enables efficient reuse of prior knowledge
+\emph{zero-data cold start capabilities} means that \ourapproach{} enables efficient reuse of prior knowledge
 (if any),
 but can also be adopted without any knowledge from external sources
 (i.e., by adopting default specifications).
 
-\section{Conclusions and Future Work}
+\section{Conclusion and Future Work}
 \label{sec:conclusion}
 
-This paper presents \ourapproach:
+This paper presents \ourapproach{}:
 an agentic approach to \ac{AutoML} %where focus is not on competing
 %with existing methods in terms of predictive performance,
 %but rather
-that focuses on enhancing the explainable and data-centric process automation in a \ac{MLOps} perspective.
+that focuses on enhancing explainable, data-centric process automation from a \ac{MLOps} perspective.
 %
-\ourapproach allows practitioners to design and guide entire pipeline explorations through a high-level specification language,
+\ourapproach{} allows practitioners to design and guide entire pipeline explorations through a high-level specification language,
 designed specifically to capture custom constraints and \ac{ML} best-practices.
 %
 Given a time and costs budget,
-\ourapproach enumerates and explores the search space of admissible pipelines,
+\ourapproach{} enumerates and explores the search space of admissible pipelines,
 implicitly defined by the user through the specification,
 in order to obtain the best-performing pipeline (and model) for the task at hand.
 %
-Extensive testing shows that \ourapproach can effectively generate competitive pipelines across a variety of datasets and tasks,
-while providing meaningful explanations and maintaining a transparent optimization process.
+Extensive testing shows that \ourapproach{} can effectively generate competitive pipelines across a variety of datasets and tasks,
+while providing meaningful explanations and maintaining a transparent optimisation process.
 
-Summarizing,
+Summarising,
 the main contributions of this work are the following:
 %
 \begin{inlinelist}
@@ -2263,7 +2256,7 @@ the main contributions of this work are the following:
 
 \subsection{Future Works}
 
-Future works will focus on addressing the current limitations of \ourapproach,
+Future works will focus on addressing the current limitations of \ourapproach{},
 including both conceptual and technical aspects.
 
 \paragraph{Conceptual improvements}
@@ -2273,16 +2266,16 @@ the major limitation concerns the need for users to write the specification file
 %
 Hence,
 as discussed in \cref{subsec:overview-of-the-research-line},
-we intend explore the automation of the specification writing process,
-by enriching \ourapproach with further agents responsible for generating specification files
+we intend to explore the automation of the specification writing process,
+by enriching \ourapproach{} with additional agents responsible for generating specification files
 starting from various natural-language sources,
 such as
 (cf. \cref{fig:research-line}):
 textual documentation,
 web resources,
-and experts comments.
+and experts' comments.
 %
-This would further enhance the accessibility of \ourapproach to a wider audience,
+This would further enhance the accessibility of \ourapproach{} to a wider audience,
 particularly to practitioners who are not familiar with \ac{ML},
 as well as expert data scientists willing to save time when writing highly-constrained specification files.
 
@@ -2290,7 +2283,7 @@ Another relevant limitation concerns the lack of an easy way for users to edit t
 and to have the system re-execute them -- and \emph{only} them -- after the edit.
 %
 This is a relevant feature for practitioners who want to have a more direct control over the generated pipelines,
-and to iteratively refine them based their personal expertise and preference.
+and to iteratively refine them based on their personal expertise and preference.
 %
 More generally,
 this feature would allow for humans in the loop to be more involved in the model-selection process,
@@ -2301,7 +2294,7 @@ Finally,
 one minor conceptual limitation concerns the pipeline selection strategy.
 %
 In fact,
-\ourapproach currently enumerates the set of all admissible pipelines,
+\ourapproach{} currently enumerates the set of all admissible pipelines,
 and then samples this set randomly to account for budget constraints.
 %
 Along this line,
@@ -2325,12 +2318,12 @@ however it is still a point to be addressed because:
 
 Another technical aspect to be addressed is token usage.
 %
-During the development of this work we designed prompts to optimize effectiveness and correctness of generated pipelines,
-without optimizing for token efficiency.
+During the development of this work we designed prompts to optimise effectiveness and correctness of generated pipelines,
+without optimising for token efficiency.
 %
 Strategies for reducing token usage should be investigated,
 for instance by redesigning prompts to be more concise and structured,
-or by restructuring how conversations are organized to minimize redundant information.
+or by restructuring how conversations are organised to minimise redundant information.
 %
 Optimistically,
 tokens can be reduced without affecting the quality of generated pipelines.
@@ -2345,8 +2338,8 @@ while balancing execution time and computational costs as per their needs.
 
 \section*{Acknowledgement}
 
-Experiments have been enabled by our friend and colleague dr. Gianluca Aguzzi
-(currently employed at University of Bologna),
+Experiments have been enabled by our friend and colleague Dr.\ Gianluca Aguzzi
+(currently employed at the Università di Bologna),
 who kindly provided us with access to his credit for \acp{LLM} usage on Google AI studio,
 as provided by his Gemma Academic Program Award 2025.
 
