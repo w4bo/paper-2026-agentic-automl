@@ -2,7 +2,7 @@
 
 \usepackage{paper-2026-agentic-automl}
 \usepackage{xr}
-\externaldocument[main-paper:]{paper-2026-agentic-automl}
+\externaldocument[main-paper:]{paper-2026-agentic-automl-main}
 % \usepackage{mytodonotes}
 
 \begin{document}
@@ -868,9 +868,11 @@ a rule such as
 then \texttt{normalization} is required''
 becomes
 \[
-  (i_{\texttt{classification}} = 1 \wedge y_{\texttt{classification},\texttt{knn}} = 1)
-  \;\Rightarrow\;
-  (i_{\texttt{normalization}} = 1)
+\begin{array}{c}
+    (i_{\texttt{classification}} = 1 \wedge y_{\texttt{classification},\texttt{knn}} = 1)\\
+    \;\Downarrow \;\\
+    (i_{\texttt{normalization}} = 1)
+\end{array}
 \]
 
 \paragraph{\ac{CSP} solutions to admissible pipelines}
@@ -1019,10 +1021,6 @@ and reasoning performed by the \ac{LLM} during the code generation process.
     basicstyle=\ttfamily\small,
     columns=fullflexible,
     breaklines=true,
-    numbers=left,
-    % numberstyle=\tiny,
-    firstnumber=1,
-    numbersep=9pt,
     firstline=5,
     lastline=12,
     language=,
