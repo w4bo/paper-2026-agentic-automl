@@ -1447,16 +1447,27 @@ where the budget controls how many failed attempts may be tolerated before aband
 \paragraph{Test-set separation}
 \label{par:test-set-separation}
 Before any generated script is executed,
-the dataset is split into training and \emph{test} partitions.
+the dataset is partitioned once,
+and the partitions are frozen and hashed,
+so that all pipelines, runs, and system configurations use exactly the same rows.
 %
-This operation is performed once at the beginning of the execution phase,
-and the split ratio is provided as a configurable launch parameter.
+The implementation supports two protocols.
 %
-All executions of all generated scripts are then trained on the same training partition.
+Under the \emph{hold-out} protocol,
+a \emph{test} partition (20\% of the rows, stratified for classification) is separated first,
+and the remaining development data are split again into training and \emph{validation} partitions with the same ratio.
 %
-The held-out test partition is not accessed by executor agents during training;
-it is instead reserved for the evaluator agent,
-which later compares the trained models under a common experimental protocol.
+Under the \emph{cross-validation} protocol
+-- which we adopt in \Cref{sec:experimental-evaluation} to match the setup of HAMLET~\cite{FranciaGP23} --,
+the dataset is split into ten folds without shuffling
+(stratified for classification),
+and there is no separate test partition.
+%
+In both cases,
+executor agents fit candidate models on training data only
+(the training partition, or the training folds),
+and never access a test partition;
+the resulting scores are collected by the evaluator agent under a common experimental protocol.
 %
 This design avoids incomparable evaluations across pipelines,
 because differences in the final scores can be attributed to the generated workflows
@@ -1630,8 +1641,9 @@ as described in the next subsection.
 \subsection{Evaluation and Model Selection}
 \label{sec:evaluation-model-selection}
 
-\gcnote{The description below records the historical selection procedure, including its use of test scores.
-Reconcile it with the pinned implementation before submission; the revised evaluation protocol in \Cref{subsec:experimental-protocol} requires validation-only selection and an untouched final test partition.}
+% \gcnote{The description below records the historical selection procedure, including its use of test scores.
+% Reconcile it with the pinned implementation before submission; the revised evaluation protocol in \Cref{subsec:experimental-protocol} requires validation-only selection and an untouched final test partition.}
+%GC: rewrote this subsection and the "Test-set separation" paragraph to match the implementation used for the new campaigns (age-ml, protocol ageml-evaluation-v3): candidates are scored on validation data (or CV folds) only, selection is the best eligible candidate across all pipelines and is frozen before any test access, the selected model alone is evaluated once on the test partition (hold-out protocol, no refit), and under the CV protocol there is no test partition at all.
 
 The evaluator agent is responsible for selecting the final model,
 and therefore the best pipeline,
@@ -1655,21 +1667,30 @@ At the third level,
 % each logged entry corresponds to one concrete run of a generated pipeline script,
 % under a specific hyper-parameter assignment.
 % %
-the evaluator loads the trained model of each run,
-and computes its predictive performance on a validation set.
+each run corresponds to one \emph{candidate},
+i.e.\ a pipeline structure,
+a hyper-parameter assignment,
+and the generated code implementing them.
 %
-Such validation set is assumed to be split by executor agent,
-before any execution starts for the a given pipeline,
-by further splitting that pipeline's training data.
+Each candidate is fitted on the training partition
+and scored on the validation partition
+(cf. \Cref{par:test-set-separation}),
+which is shared by all candidates of all pipelines.
+%
+Under the cross-validation protocol,
+the candidate is instead fitted afresh on each training fold and scored on the corresponding held-out fold,
+and its validation score is the mean over folds.
 %
 In this way,
 the evaluator can compare
-different runs of the same pipeline
-on the same pipeline-specific validation set.
+all runs,
+of the same or of different pipelines,
+on the same validation data.
 %
-The first step in this process,
-is therefore assessing the performance of all runs of a given pipeline,
-updating their third-level entries with the corresponding validation scores.
+The first step in this process
+is therefore collecting the validation scores of all runs,
+together with the outcome of each fit,
+and updating the third-level entries accordingly.
 
 The evaluator then aggregates performance results at the pipeline level,
 by identifying the best model among all runs of the same pipeline,
@@ -1684,13 +1705,28 @@ and the achieved validation performance.
 Finally,
 for each second-level entry
 -- namely, for each admissible pipeline explored by the system --,
-the evaluator then identifies the (experiment-wise) best run among all pipeline-wise best ones.
+the evaluator then identifies the (experiment-wise) best run among all pipeline-wise best ones,
+again by validation score only.
 %
-To do so,
-it assesses these pipeline-wise best models on the held-out test set,
-which was separated initially
-(cf. \Cref{par:test-set-separation}),
-and updates the metadata of the first-level experiment entry accordingly.
+Runs whose fit failed,
+whose score is not finite,
+or which completed after the exploration deadline,
+are not eligible,
+and ties are broken deterministically.
+%
+The selection is frozen and logged
+before any test data are accessed.
+%
+Under the hold-out protocol,
+only the selected model is then evaluated,
+once,
+on the held-out test partition,
+with no refitting, repair, or substitution;
+under the cross-validation protocol,
+no test partition exists,
+and the reported performance is the cross-validated score that also drove the selection.
+%
+The metadata of the first-level experiment entry are updated accordingly.
 
 This bottom-up update of the logging hierarchy makes model selection explicit and inspectable.
 %
@@ -1779,27 +1815,31 @@ we specify the time and token budgets,
 the number of pipelines and parallel workers,
 and the maximum number of generation and repair attempts.
 
-\gcnote{Complete protocol details and results from the new campaigns.
-No empirical conclusions are drawn at this stage.}
+% \gcnote{Complete protocol details and results from the new campaigns.
+% No empirical conclusions are drawn at this stage.}
+%GC: protocol details, tables, and discussions now come from the two hamlet_cv campaigns of age-ml (branch results/gemini-run1: gemini25-flash-hamlet-cv-w8-storage and gemini31-flash-lite-hamlet-cv-w8-storage, 2 backbones x 6 conditions x 9 datasets x 5 repetitions); tables are generated by tables/generate_campaign_tables.py. MLZero results are still missing and remain tracked by the notes in that subsection.
 
 \begin{table}[t]
     \centering
-    \caption{Experimental settings and provenance.}
+    \caption{Experimental settings and provenance of the \ourapproach{} campaigns.}
     \label{tab:experimental-settings}
-    \gcnote{Complete the following fields from the experiment configurations.}
-    \begin{tabular}{p{0.36\linewidth}p{0.53\linewidth}}
+    % \gcnote{Complete the following fields from the experiment configurations.}
+    %GC: filled from campaign.json and protocol.json of both campaigns; hardware details (CPU, RAM) are not recorded there and remain to be added (see sidenote).
+    \footnotesize
+    \begin{tabular}{p{0.28\linewidth}p{0.62\linewidth}}
         \hline
         Item & Experimental setting \\
         \hline
-        Data and partitions & versions, folds, inner split, seeds \\
-        Quality measures & metric, direction, target scale \\
-        Resource limits & wall time, tokens, attempts, workers, pipelines \\
-        Models and software & exact model IDs, settings, revisions, prompts \\
-        Repetitions & independent runs per condition and fold \\
-        Execution environment & hardware, dependencies, dates, prices \\
+        Data and partitions & OpenML datasets (IDs in \Cref{tab:datasets}); 10 folds without shuffling, stratified for classification, frozen, hashed, and shared by all conditions and backbones; no inner validation split and no test partition; split seed 42 \\
+        Quality measures & Balanced accuracy (classification, higher is better); RMSE in target units (regression, lower is better); mean over the 10 folds of the selected candidate \\
+        Resource limits & 1-hour exploration deadline per run; 30 pipelines (1 without CSP); 8 parallel workers; 10 attempts per pipeline for each repair path; no token limit \\
+        Models and software & \texttt{gemini-2.5-flash}, \texttt{gemini-3.1-flash-lite} (Gemini API), temperature 0, requested seed 42; same model for all agents; \ourapproach{} 5.8.2 with an identical source hash in all runs, prompts of that revision; scikit-learn 1.9.1, imbalanced-learn 0.14.2, MLflow 3.17.2, Z3 4.16 \\
+        Repetitions & 5 full-system runs per dataset, condition, and backbone, with identical seeds; folds are aggregated within each run \\
+        Execution environment & Linux containers, Python 3.12.3; executed between 31 October and 10 November 2026; cost estimated by MLflow tracing from per-token list prices \\
         \hline
     \end{tabular}
 \end{table}
+\gcsidenote{Add CPU/RAM of the execution hosts: not recorded in the campaign manifests.}
 
 \subsubsection{Research questions}
 
@@ -1870,6 +1910,9 @@ It originates from the work of LeCun et al.~\cite{lecun1998mnist} and remains a 
 The \textit{Ames Housing} dataset is for a regression problem aimed at predicting house prices based on a rich set of features describing residential properties.
 %
 It includes both numerical and categorical variables and is an extended and more modern alternative to the Boston Housing dataset~\cite{decock2011ames}.
+%
+We use its OpenML version (ID 42165),
+i.e.\ the 1460 instances of the training set of the Kaggle \emph{House Prices} competition.
 
 The \textit{California Housing} is a regression dataset where the goal is to predict median house values in California districts using demographic and geographic features.
 %
@@ -1886,12 +1929,27 @@ The choice of datasets is intended to expose different workflow requirements:
 class imbalance in Wilt,
 feature selection in Madelon,
 high-dimensional numerical inputs in \ac{HAR} and MNIST\_784,
-and mixed numerical and categorical attributes in Adult and the regression tasks.
+and mixed numerical and categorical attributes in Adult, Ames Housing, and California Housing.
 %
 The suite primarily assesses tabular workflows:
 in particular, flattened MNIST does not demonstrate image-native processing.
 %
-\gcsidenote{Confirm dataset versions, preprocessing, and the subset shared with HAMLET for each study.}
+Datasets are retrieved from OpenML
+(identifiers in \Cref{tab:datasets})
+and passed to the system as they are:
+no preprocessing is applied outside the generated pipelines,
+which are responsible for imputation, encoding, scaling, and any other transformation.
+%
+The five datasets Wilt, Texture, Madelon, \ac{HAR}, and Adult
+are the ones evaluated by HAMLET~\cite{FranciaGP23},
+with the same OpenML identifiers;
+HAMLET does not report results for MNIST\_784,
+nor for regression tasks,
+which therefore do not enter that comparison
+(\Cref{subsubsec:hamlet-comparison}).
+%
+% \gcsidenote{Confirm dataset versions, preprocessing, and the subset shared with HAMLET for each study.}
+%GC: versions = OpenML IDs (checked against the campaign manifests and Table 3 of the HAMLET paper); no harness preprocessing (experiments/download_datasets.py dumps OpenML data as CSV); HAMLET subset = 5 classification datasets (HAMLET omits MNIST). Also fixed tables/datasets.tex against the loaded data: Ames is OpenML 42165 (1460 rows, not 2930), California Housing has 9 features (1 categorical), Auto MPG 7 numeric. The MLZero subset is still to be decided.
 
 \subsubsection{Language models and prompts}
 %
@@ -1929,26 +1987,72 @@ For each experiment,
 we record the exact model identifiers and generation settings,
 the software revision, specification files, and prompt versions.
 %
-\gcsidenote{Confirm model IDs and settings for both systems in each study.}
+\ourapproach{} accesses both backbones through the Gemini \ac{API},
+with model identifiers \texttt{gemini-2.5-flash} and \texttt{gemini-3.1-flash-lite},
+temperature 0, and requested seed 42;
+the provider does not guarantee deterministic outputs under these settings.
+%
+In each run,
+the same model serves all \ac{LLM}-based tasks,
+namely the verification of dataset-dependent conditions during planning,
+code generation, semantic validation, explanation, and,
+in the variant without \ac{CSP}, the proposal of the pipeline itself.
+%
+% \gcsidenote{Confirm model IDs and settings for both systems in each study.}
+%GC: AGE-ML side confirmed from campaign.json / protocol.json (effective_llm_configuration) and added above; the same settings hold in every study (effectiveness, variations, HAMLET). MLZero settings still missing.
+\gcsidenote{Add MLZero model IDs and settings once its runs exist.}
 
 \subsubsection{Evaluation protocol and measurements}
 
-The validation partition is shared across candidate pipelines,
-and preprocessing is fitted on the corresponding training data.
+All campaigns of \ourapproach{} use the cross-validation protocol described in \Cref{par:test-set-separation},
+mirroring the setup of HAMLET~\cite{FranciaGP23}:
+each dataset is split into ten folds without shuffling
+(stratified for classification),
+and the folds are shared by all candidate pipelines,
+all conditions,
+and both backbones.
 %
-The held-out test partition is excluded from planning, code generation, validation feedback, repair, and model selection.
+Each candidate is fitted afresh on each training fold
+-- preprocessing included --
+and scored on the corresponding held-out fold;
+its validation score is the mean over the ten folds,
+and the best eligible candidate is selected on that score
+(\Cref{sec:evaluation-model-selection}).
 %
-The test set is used only to assess the model already selected on validation data.
+This protocol has no untouched test partition:
+the reported score of each run is the cross-validated score of the selected candidate,
+computed on the same folds used for selection.
+%
+Such an estimate is optimistically biased with respect to unseen data,
+because it is the best of many scored candidates;
+it is nevertheless the same kind of figure reported by search-based \ac{AutoML} evaluations such as HAMLET's,
+and it is computed identically for all compared conditions.
+%
+The hold-out protocol,
+in which a validation-selected model is evaluated once on an untouched test partition,
+is supported by the implementation but not used in the campaigns reported here.
 
-We then report the predictive performance on the test set,
+We then report the predictive performance of the selected candidate,
 and the computational efficiency in terms of runtime and number of evaluated pipelines.
 %
 We also report input and output tokens,
 including unsuccessful generation and repair attempts,
-and monetary cost using the prices applicable at execution time.
+and monetary cost,
+estimated by MLflow tracing from per-token list prices at execution time.
 %
 Elapsed wall time is distinguished from summed component times,
 since parallel workers may overlap.
+%
+The one-hour limit is enforced as an exploration deadline:
+pipelines that have not returned by then are recorded as timed out,
+and candidates completed after it are not eligible for selection.
+%
+Planning counts against the deadline,
+whereas the collection of results and the final selection happen after it:
+hence,
+the elapsed wall time exceeds one hour on Madelon, \ac{HAR}, Adult, and MNIST\_784,
+by up to 53 minutes in a single run.
+\gcsidenote{Explain where post-deadline time goes (MNIST: 78 min on average with Gemini 3.1 Flash Lite).}
 %
 Classification and regression results are reported separately,
 with the metric, optimisation direction, and target scale explicitly stated.
@@ -1956,18 +2060,33 @@ with the metric, optimisation direction, and target scale explicitly stated.
 Repeated executions are used to estimate variability due to stochastic generation,
 pipeline sampling, and hyperparameter exploration.
 %
-For each dataset,
-we report the number of full-system repetitions,
-the distribution of outcomes,
-and paired differences between configurations with uncertainty estimates.
+For each dataset, condition, and backbone,
+we execute the whole system five times,
+from planning to selection.
 %
-Changing only an estimator seed is not treated as repeating the agentic process;
-outer folds and repeated runs are also distinguished in the aggregation.
+Seeds are identical across repetitions
+(split seed, planner and fit seed, and requested \ac{LLM} seed 42, at temperature 0),
+so that repetitions differ only by the non-determinism of the \ac{LLM} backend
+and by which executions complete before the deadline;
+changing only an estimator seed is not treated as repeating the agentic process.
+%
+The ten folds are aggregated within each run,
+as described above;
+across runs,
+we report the mean and standard deviation of the selected candidates' scores,
+together with the number of runs producing an eligible model.
 %
 Timeouts and executions producing no eligible model are retained in the completion and resource summaries;
 predictive summaries restricted to successful executions are labelled accordingly.
 %
-\gcnote{Confirm repetition counts, fold aggregation, and the uncertainty-estimation procedure.}
+Since outcomes turn out to be almost identical across repetitions
+(\Cref{subsubsec:effectiveness-results}),
+we compare configurations dataset by dataset,
+regarding a difference as meaningful only when it exceeds the larger of the two standard deviations,
+rather than applying significance tests to five nearly constant values.
+%
+% \gcnote{Confirm repetition counts, fold aggregation, and the uncertainty-estimation procedure.}
+%GC: confirmed from the campaign manifests (5 repetitions, identical seeds, temperature 0, 10-fold mean within each run) and described the aggregation (mean +/- sd over runs, n of runs with an eligible model) and the per-dataset comparison rule actually used in the tables.
 
 \subsection{Effectiveness analysis}
 \label{subsec:performance-analysis}
@@ -1983,36 +2102,42 @@ we let the system execute the full pipeline:
   \item parsing of the specification and generation of candidate pipelines via the pipeline planner,
   \item parallel execution of candidate pipelines,
   \item hyperparameter exploration within each pipeline,
-  \item selection of the best-performing model using validation data only, and
-  \item evaluation of the already selected model on a held-out test set.
+  \item selection of the best-performing candidate on its cross-validated score, and
+  \item logging of the selected model, its score, and the whole exploration trace.
 \end{inlinelist}
 %
+This is the \emph{reference configuration} of the variational analysis
+(\Cref{subsec:variation-studies}):
+general specification,
+\ac{CSP}-based planning,
+and both semantic and runtime retries enabled.
 
 The system is evaluated under a fixed computational budget defined in the experimental configuration, including:
 a maximum of 30 pipelines to explore,
 up to 8 parallel workers,
 a maximum of 10 generation attempts per pipeline,
-and a total time budget of 2 hours per run.
+and a one-hour exploration deadline per run.
 %
 The evaluation covers the six classification and three regression datasets from \Cref{tab:datasets},
-using an 80--20\% outer training--test split.
+using the ten-fold cross-validation protocol and five repetitions described above.
 %
 Balanced accuracy is used for classification,
 and RMSE for regression.
 
-\gcnote{Verify the partition construction, repetitions, and score-selection protocol underlying these tables against the common evaluation protocol.
-Recompute affected scores if needed.
-When regenerating the standalone tables, remove baseline columns and comparator-based emphasis; report baseline comparisons in \Cref{subsec:baseline-comparison}.}
+% \gcnote{Verify the partition construction, repetitions, and score-selection protocol underlying these tables against the common evaluation protocol.
+% Recompute affected scores if needed.
+% When regenerating the standalone tables, remove baseline columns and comparator-based emphasis; report baseline comparisons in \Cref{subsec:baseline-comparison}.}
+%GC: the old tables (80-20 split, 2h, single run, test-based selection) are replaced by tables/campaign-effectiveness.tex, recomputed from the "baseline" job of the two hamlet_cv campaigns (10 folds, 5 repetitions, validation-only selection, 1h deadline). No baseline columns or comparator-based emphasis: HAMLET values moved to tables/campaign-hamlet.tex. The old tables/gemini-*-table.tex files are no longer included but were left in place.
 
 \subsubsection{Results}
 \label{subsec:results}
 \label{subsubsec:effectiveness-results}
 
-\input{tables/gemini-3_1-flash-lite-table}
-\input{tables/gemini-2_5-flash-table}
+\input{tables/campaign-effectiveness}
 
 \begin{figure}[t]
     \centering
+    \gcnote{Figure still from the historical campaign (2 hours, hold-out split): regenerate from the new campaigns.}
 
     \begin{subfigure}{\linewidth}
         \centering
@@ -2034,20 +2159,36 @@ When regenerating the standalone tables, remove baseline columns and comparator-
     \label{fig:gemini-time-breakdown}
 \end{figure}
 
-\Cref{tab:gemini_3_1_flash_lite_results,tab:gemini_2_5_flash_results} report
-the results obtained with \textit{Gemini 3.1 Flash Lite} and \textit{Gemini 2.5 Flash},
-respectively,
+\Cref{tab:effectiveness} reports
+the results obtained with \textit{Gemini 2.5 Flash} and \textit{Gemini 3.1 Flash Lite}
 across the six classification and three regression datasets.
 %
-Both models generate and execute pipelines on all nine datasets.
+With both backbones,
+all 45 runs
+(nine datasets times five repetitions)
+produce an eligible model.
 %
-\textit{Gemini 3.1 Flash Lite} executes between 25 and 30 pipelines per dataset,
-while \textit{Gemini 2.5 Flash} executes between 11 and 30.
+On Wilt, Texture, and the three regression datasets,
+all or nearly all of the 30 planned pipelines complete before the deadline;
+on Madelon, \ac{HAR}, Adult, and especially MNIST\_784,
+the deadline interrupts part of the exploration,
+and on MNIST\_784 only 3--5 pipelines per run complete.
 %
-The tables also report predictive scores,
-elapsed and component times,
-token consumption,
-and estimated monetary cost.
+Scores are almost constant across repetitions:
+the standard deviation is zero to three decimal places on most datasets,
+and it reaches $0.003$ in balanced accuracy and 2769 in RMSE (Ames Housing, \textit{Gemini 2.5 Flash}) at most.
+%
+Moreover,
+the two backbones reach the same score on five of the nine datasets,
+and differ by at most $0.002$ in balanced accuracy on the other classification ones
+(Adult and MNIST\_784).
+%
+Resource profiles differ instead:
+on average,
+a run uses 0.58M tokens and costs \$0.14 with \textit{Gemini 2.5 Flash},
+against 1.74M tokens and \$0.26 with \textit{Gemini 3.1 Flash Lite},
+with similar wall times
+(37 and 34 minutes, respectively).
 %
 \Cref{fig:gemini-time-breakdown} provides a detailed breakdown of the runtime for both models across datasets,
 highlighting the differences in their computational profiles.
@@ -2076,21 +2217,41 @@ and the availability of retries after semantic rejection or runtime failure
 Each primary contrast changes one factor around a declared reference configuration,
 keeping the dataset partitions, backbone, and resource limits fixed.
 %
-\gcnote{Confirm the reference configuration and map the experiment settings to these contrasts.}
+The reference configuration is the one of the effectiveness analysis
+(\Cref{subsec:effectiveness-analysis}):
+general specification,
+\ac{CSP}-based planning,
+and both retries enabled.
+%
+Each of the five variants of \Cref{tab:variation-design} changes exactly one of these settings,
+and it is executed with both backbones,
+on the same folds,
+under the same budgets,
+and with the same five repetitions as the reference configuration:
+reference and variants together amount to 270 runs per backbone.
+%
+% \gcnote{Confirm the reference configuration and map the experiment settings to these contrasts.}
+%GC: reference = "baseline" job of the campaigns (resources/general-specification.yml, use_csp=True, both retries on); the five single-factor variants map to the campaign jobs specification-poor, specification-specific, no-csp, validation-no-semantic-retry, validation-no-execution-retry (see table).
 
 \begin{table}[t]
     \centering
-    \caption{Factors varied in the internal studies.}
+    \caption{Factors varied in the internal studies; the reference configuration is in bold.}
     \label{tab:variation-design}
-    \gcnote{Specify the exact specification files, retry settings, and reference configuration.}
-    \begin{tabular}{p{0.28\linewidth}p{0.61\linewidth}}
+    % \gcnote{Specify the exact specification files, retry settings, and reference configuration.}
+    %GC: filled from experiments/ablation/specifications (variant definitions and generator), ageml/planning/plain_llm.py (no-CSP planner), and ageml/execution/agent.py (retry flags).
+    \footnotesize
+    \begin{tabular}{p{0.22\linewidth}p{0.68\linewidth}}
         \hline
         Factor & Conditions \\
         \hline
-        Specification & Low, intermediate, high detail; document candidates, domains, ordering, and rules changed \\
-        CSP planning & Solver-based planning versus direct proposals from the same specification \\
-        Semantic retry & Feedback and regeneration enabled versus disabled after semantic rejection \\
-        Runtime retry & Repair enabled versus disabled after execution error \\
+        Specification &
+        \emph{Poor}: the general specification without the constraints that mention specific operators (per-algorithm rules and shared best practices);
+        \underline{\emph{general}}: the general-purpose specification used in all other studies;
+        \emph{specific}: one specification per dataset, derived from the general one by pruning operators according to deterministic rules on the dataset's meta-features (e.g.\ feature selection only above 20 features, rebalancing only above an imbalance ratio of 1.5), with dataset conditions resolved.
+        Budgets, hyper-parameter grids, and the relative ordering of the steps are identical in all levels \\
+        CSP planning & \textbf{Solver-based planning of up to 30 admissible pipelines} versus a single pipeline proposed by the \ac{LLM} from the same specification (budgets omitted), with no guarantee that its constraints are satisfied \\
+        Semantic retry & \textbf{Regeneration with the judge's feedback after a rejection, up to 10 attempts} versus execution of the rejected code as is; the judge still runs and its verdict is logged \\
+        Runtime retry & \textbf{Regeneration with the error as feedback after a failed execution, up to 10 attempts} versus abandoning the pipeline at its first execution error \\
         \hline
     \end{tabular}
 \end{table}
@@ -2107,9 +2268,17 @@ without expecting one level to be systematically better than the others.
 %
 For each level,
 we document the candidates, hyperparameter domains, ordering rules, and constraints that change,
-and whether the corresponding admissible spaces are nested.
+and whether the corresponding admissible spaces are nested
+(\Cref{tab:variation-design}).
 %
-A more detailed specification is described as expert-tuned only when it contains documented task-specific knowledge.
+Since the poor specification only removes constraints from the general one,
+its admissible space contains the general one;
+the specific specifications prune operators but also drop the dataset conditions they resolve,
+hence we do not claim that they are nested in the general one.
+%
+A more detailed specification is described as expert-tuned only when it contains documented task-specific knowledge:
+our specific specifications are derived mechanically from meta-features,
+hence they are \emph{dataset-specific} rather than expert-tuned.
 
 The analysis considers the size of the admissible space,
 the proportion of pipelines successfully generated and executed,
@@ -2124,19 +2293,32 @@ choosing the best level retrospectively on test data would not demonstrate a val
 
 \paragraph{Planning and repair (RQ2--RQ4)}
 Without \ac{CSP}-based planning,
-the \ac{LLM} receives the same specification and proposes pipelines directly.
+the \ac{LLM} receives the same specification
+(minus its budgets),
+together with a description of the dataset,
+and proposes a single pipeline directly.
+%
+Hence,
+this contrast changes both the planning mechanism and the number of explored structures
+(one instead of up to 30),
+and its effects cannot be attributed to the solver alone.
 %
 Without semantic retry,
 feedback-driven regeneration after rejection is disabled;
-this is distinguished from disabling the semantic check itself.
+this is distinguished from disabling the semantic check itself:
+the judge still runs,
+its verdict is logged,
+and the rejected script is executed as is.
 %
 Without runtime retry,
 execution errors are still observed,
-but no subsequent repair is attempted.
+but no subsequent repair is attempted,
+and the pipeline is abandoned at its first error.
 %
-The fate of rejected scripts,
-remaining attempt limits,
-and interactions between the two repair paths are documented for each configuration.
+The two repair paths have separate limits of 10 attempts per pipeline;
+code regenerated after a runtime error goes through semantic validation again,
+and, with semantic retry enabled,
+a pipeline whose code is still rejected after 10 attempts is abandoned.
 
 We assess whether these mechanisms help the system follow the specification and complete pipeline executions.
 %
@@ -2164,20 +2346,24 @@ but this study does not measure their usefulness to users or the benefits of int
 \subsubsection{Results}
 \label{subsubsec:variation-results}
 
-\Cref{tab:specification-variation,tab:component-variation} report the internal variation studies,
+\Cref{tab:specification-variation,tab:component-variation} report the predictive outcomes of the internal variation studies,
+\Cref{tab:variation-resources} reports completion, failures, semantic rejections, and resource consumption for all conditions,
 while \Cref{fig:specification-variation} shows the predictive effects of specification detail.
 %
-\gcnote{Populate the variation tables and figure with results for RQ1--RQ4,
-including repetitions, uncertainty, and unsuccessful executions.}
+% \gcnote{Populate the variation tables and figure with results for RQ1--RQ4,
+% including repetitions, uncertainty, and unsuccessful executions.}
+%GC: tables populated (tables/campaign-specification.tex, campaign-components.tex, campaign-resources.tex) from the 5 repetitions of every condition, with mean +/- sd, n of runs with an eligible model, and pipeline/run failure counts. The figure is left for later. Compliance is reported as the LLM judge's verdicts, since no independent audit exists yet.
 
-\begin{table}[t]
-    \centering
-    \caption{Effects of specification detail (RQ1).}
-    \label{tab:specification-variation}
-    \gcnote{Insert specification-variation results: one row per dataset, specification level, and backbone.
-    Report admissible-space size, completion and audited compliance rates, test quality with uncertainty, wall time, tokens, and cost.
-    No preferred detail level is assumed.}
-\end{table}
+% \begin{table}[t]
+%     \centering
+%     \caption{Effects of specification detail (RQ1).}
+%     \label{tab:specification-variation}
+%     \gcnote{Insert specification-variation results: one row per dataset, specification level, and backbone.
+%     Report admissible-space size, completion and audited compliance rates, test quality with uncertainty, wall time, tokens, and cost.
+%     No preferred detail level is assumed.}
+% \end{table}
+%GC: replaced by tables/campaign-specification.tex (one row per dataset and backbone, one column group per level: admissible-space size and score with uncertainty); completion, judge rejections, wall time, tokens, and cost per level are in tables/campaign-resources.tex. Audited compliance is not available: there is no test quality either, only CV selection scores (see protocol).
+\input{tables/campaign-specification}
 
 \begin{figure}[t]
     \centering
@@ -2187,20 +2373,116 @@ including repetitions, uncertainty, and unsuccessful executions.}
     \label{fig:specification-variation}
 \end{figure}
 
-\begin{table}[t]
-    \centering
-    \caption{Effects of CSP planning, semantic retry, and runtime retry (RQ2--RQ4).}
-    \label{tab:component-variation}
-    \gcnote{Insert reference versus each single-factor variant, per dataset and backbone.
-    Report attempted/completed counts, rejection and runtime-failure rates, recovery rates, audited compliance, test quality with uncertainty, time, tokens, and cost.}
-\end{table}
+% \begin{table}[t]
+%     \centering
+%     \caption{Effects of CSP planning, semantic retry, and runtime retry (RQ2--RQ4).}
+%     \label{tab:component-variation}
+%     \gcnote{Insert reference versus each single-factor variant, per dataset and backbone.
+%     Report attempted/completed counts, rejection and runtime-failure rates, recovery rates, audited compliance, test quality with uncertainty, time, tokens, and cost.}
+% \end{table}
+%GC: replaced by tables/campaign-components.tex (scores per dataset and backbone, reference vs each variant) and tables/campaign-resources.tex (per condition: runs with an eligible model, completed/failed/timed-out pipelines, judge rejections, pipelines executed despite rejection, eligible candidates, wall time, tokens, cost). Not available from the logs: per-attempt recovery rates and audited compliance.
+\input{tables/campaign-components}
+\input{tables/campaign-resources}
 
 \paragraph{Discussion}
 The analysis considers dataset-dependent effects of specification detail,
 and the benefits and costs of planning and repair under a fixed resource budget.
 %
-\gcnote{Discuss the observed quality, compliance, completion, and resource trade-offs,
-including null or adverse effects. Reserve the overall answers to RQ1--RQ4 for \Cref{subsec:overall-discussion}.}
+% \gcnote{Discuss the observed quality, compliance, completion, and resource trade-offs,
+% including null or adverse effects. Reserve the overall answers to RQ1--RQ4 for \Cref{subsec:overall-discussion}.}
+%GC: discussion written from the generated tables; per-dataset comparisons use the rule declared in the protocol (difference larger than the larger sd).
+
+\emph{Specification detail.}
+%
+Changing the level of detail changes the admissible space by more than an order of magnitude:
+the planner finds 1080--3915 admissible pipelines with the poor specification,
+272--815 with the general one,
+and 16--184 with the specific ones,
+while the budget of 30 pipelines per run stays the same.
+%
+No level dominates the others.
+%
+With respect to the general specification,
+the poor one is worse on five (\textit{Gemini 2.5 Flash}) or six (\textit{Gemini 3.1 Flash Lite}) datasets
+-- most markedly on \ac{HAR} and on MNIST\_784,
+where one run per backbone produces no eligible model and the others vary widely --,
+but better on California Housing with both backbones,
+on Ames Housing with \textit{Gemini 3.1 Flash Lite},
+and on Adult with \textit{Gemini 2.5 Flash}.
+%
+The specific specifications match or improve the general one on Wilt, Texture, Adult, California Housing, and Ames Housing,
+but lose 0.065 balanced accuracy on Madelon,
+where only 16 pipelines are admissible,
+and are slightly worse on \ac{HAR}, MNIST\_784, and Auto MPG.
+%
+The clearest effect of detail is on resources:
+specific specifications reduce the average wall time by 37--43\%
+and the number of timed-out pipelines by a factor of four to six,
+and,
+with \textit{Gemini 3.1 Flash Lite},
+they halve token consumption.
+
+\emph{CSP planning.}
+%
+Replacing the solver with a single \ac{LLM}-proposed pipeline reduces the estimated cost per run by a factor of 11--12,
+and it is worse than the reference on eight datasets with \textit{Gemini 2.5 Flash} and six with \textit{Gemini 3.1 Flash Lite},
+sometimes dramatically
+(e.g.\ an RMSE of 196844 instead of 33041 on Ames Housing with \textit{Gemini 2.5 Flash},
+and a balanced accuracy of 0.620 instead of 0.875 on Madelon with \textit{Gemini 3.1 Flash Lite}).
+%
+With \textit{Gemini 2.5 Flash},
+6 of the 45 runs produce no eligible model at all.
+%
+However,
+the single proposed pipeline is better than the reference on Adult, California Housing, and Ames Housing with \textit{Gemini 3.1 Flash Lite}.
+%
+Since this variant also explores one structure instead of up to 30,
+these results do not isolate the contribution of the solver to predictive quality.
+%
+Whether the proposed pipelines satisfy the specification has not been checked yet.
+\gcsidenote{Check offline whether the no-CSP pipelines violate the specification constraints (data available in the run artefacts).}
+
+\emph{Semantic retry.}
+%
+Disabling regeneration after semantic rejections leaves predictive quality unchanged:
+scores are within noise of the reference on eight datasets with both backbones,
+and slightly better on the ninth.
+%
+It does,
+however,
+reduce the estimated cost per run by 54\% (\textit{Gemini 2.5 Flash}) and 39\% (\textit{Gemini 3.1 Flash Lite}).
+%
+What retries buy is agreement with the judge:
+without them,
+269 of 1121 (24\%, \textit{Gemini 2.5 Flash}) and 211 of 1125 (19\%, \textit{Gemini 3.1 Flash Lite}) completed pipelines run code that the judge had rejected,
+and so do 6 of the 45 selected models with \textit{Gemini 2.5 Flash}
+(none with \textit{Gemini 3.1 Flash Lite}).
+%
+With retries enabled,
+every rejected script is regenerated until accepted,
+and no pipeline is abandoned for repeated rejections.
+%
+These figures reflect the judge's verdicts,
+not an independent assessment of compliance.
+
+\emph{Runtime retry.}
+%
+Runtime repair is the mechanism with the largest effect on completion.
+%
+Without it,
+1026 of 1350 pipelines (76\%) fail with \textit{Gemini 2.5 Flash},
+and 1235 of 1350 (91\%) with \textit{Gemini 3.1 Flash Lite},
+against none in the reference configuration;
+6 and 10 of the 45 runs,
+respectively,
+produce no eligible model
+(with \textit{Gemini 3.1 Flash Lite}, every run on Madelon and MNIST\_784),
+and scores are worse than the reference on five and six datasets,
+respectively,
+and never better.
+%
+The smaller backbone thus depends more heavily on repair,
+which is consistent with its higher token consumption in the reference configuration.
 
 \subsection{Comparison with baselines}
 \label{subsec:baseline-comparison}
@@ -2223,8 +2505,24 @@ running \ourapproach{} under the experimental setup described in that work.
 Matching datasets, partitions, metrics, and budgets enables comparison
 without re-executing HAMLET's implementation.
 %
-\gcnote{Verify the exact fold construction, inner validation split, and wall-clock limit
-against the published HAMLET protocol and experiment configurations.}
+% \gcnote{Verify the exact fold construction, inner validation split, and wall-clock limit
+% against the published HAMLET protocol and experiment configurations.}
+%GC: verified against the HAMLET paper (FGCS 2023, Sect. 5): same OpenML IDs (Table 3), balanced accuracy, one hour per dataset split into 4 runs of 900 s with knowledge augmentation in between (baseline: one 3600 s run), MNIST not reported. Our side: 10 folds without shuffling, no inner split, 1 h exploration deadline. The paper does not state HAMLET's fold construction: left as a sidenote below.
+\gcsidenote{HAMLET's paper does not state its fold construction: confirm from the HAMLET code that it matches our 10 unshuffled folds.}
+%
+HAMLET evaluates five classification datasets from OpenML
+-- Wilt, Texture, Madelon, \ac{HAR}, and Adult --
+using balanced accuracy,
+and grants each dataset one hour of optimisation,
+split into four runs of 15 minutes interleaved with knowledge augmentation;
+it also considers MNIST\_784,
+but does not report results for it.
+%
+Accordingly,
+we run \ourapproach{} on the same OpenML datasets,
+with ten-fold cross-validation,
+balanced accuracy as the selection metric,
+and a one-hour exploration deadline per run.
 %
 Only tasks with compatible datasets, partitions, metrics, and budgets enter this comparison.
 %
@@ -2234,18 +2532,38 @@ noting that matching the documented setup does not control differences in hardwa
 \paragraph{Results}
 \Cref{tab:hamlet-comparison} reports predictive performance under the HAMLET-compatible setup.
 
-\begin{table}[t]
-    \centering
-    \caption{Predictive performance of \ourapproach{} and HAMLET under compatible evaluation conditions.}
-    \label{tab:hamlet-comparison}
-    \gcnote{Insert published HAMLET scores and the corresponding \ourapproach{} measurements.
-    Include dataset, metric, partitions, budgets, repetitions, and uncertainty where available.
-    Identify any differences in protocol and keep published scores distinguishable from our measurements.}
-\end{table}
+% \begin{table}[t]
+%     \centering
+%     \caption{Predictive performance of \ourapproach{} and HAMLET under compatible evaluation conditions.}
+%     \label{tab:hamlet-comparison}
+%     \gcnote{Insert published HAMLET scores and the corresponding \ourapproach{} measurements.
+%     Include dataset, metric, partitions, budgets, repetitions, and uncertainty where available.
+%     Identify any differences in protocol and keep published scores distinguishable from our measurements.}
+% \end{table}
+%GC: replaced by tables/campaign-hamlet.tex: published HAMLET values in their own column, AGE-ML mean +/- sd over 5 repetitions for both backbones; protocol differences stated in the table note and in the text. HAMLET values come from age-ml resources/paper-analysis-reference.json (transcribed from our older draft): they coincide with the top ticks of Fig. 6 of the HAMLET paper, which publishes no table (see sidenote).
+\input{tables/campaign-hamlet}
+\gcsidenote{HAMLET scores are read off plots (Fig.~6 of the HAMLET paper, whose Fig.~7 shows slightly lower values): replace them with exact values from HAMLET's raw results.}
 
 \paragraph{Discussion}
-\gcnote{Discuss the observed predictive differences on compatible tasks,
-with the limits imposed by using published HAMLET scores.}
+% \gcnote{Discuss the observed predictive differences on compatible tasks,
+% with the limits imposed by using published HAMLET scores.}
+%GC: discussion written from tables/campaign-hamlet.tex.
+On four of the five datasets,
+\ourapproach{} is within $0.002$ balanced accuracy of the published HAMLET results with both backbones,
+matching them on Texture and Madelon;
+on Adult,
+it is higher by $0.015$--$0.017$.
+%
+We read these results as parity with a knowledge-guided \ac{AutoML} system under a comparable budget,
+rather than as an improvement:
+the differences are small,
+HAMLET's values are single published figures without uncertainty,
+taken as the best across its settings,
+and the two systems differ in search spaces, hardware, and software versions.
+%
+Moreover,
+our reported score is the cross-validated score that also drove the selection,
+and is therefore optimistic with respect to unseen data.
 
 \subsubsection{MLZero}
 \label{subsubsec:mlzero-comparison}
@@ -2307,28 +2625,113 @@ The standalone experiments show that both considered backbones generate and exec
 %
 This supports operational feasibility within the measured tasks and budgets.
 %
-\gcnote{Complete the answer to RQ0 with predictive quality, completion, and resource evidence from \Cref{subsec:effectiveness-analysis},
-after verifying the score-selection protocol. Scope the conclusion to the measured tasks.}
+All 90 runs of the reference configuration
+(nine datasets, two backbones, five repetitions)
+produce an eligible model,
+with cross-validated scores that are stable across repetitions
+and nearly identical across backbones,
+at an average estimated cost of \$0.14--\$0.26 per run.
+%
+The exploration is complete within the deadline on the smaller datasets,
+and is truncated on the larger ones,
+dramatically so on MNIST\_784.
+%
+These conclusions are scoped to the nine measured tasks,
+and to cross-validated selection scores rather than to performance on unseen data.
+%
+% \gcnote{Complete the answer to RQ0 with predictive quality, completion, and resource evidence from \Cref{subsec:effectiveness-analysis},
+% after verifying the score-selection protocol. Scope the conclusion to the measured tasks.}
+%GC: completed with completion, quality, and cost evidence from tables/campaign-effectiveness.tex; the score-selection protocol was verified (validation-only selection, no test partition under hamlet_cv) and the conclusion is scoped accordingly.
 
 \paragraph{RQ1: Specification detail}
-\gcnote{Answer whether specification detail affects the search and its outcomes,
-reporting the direction and uncertainty of dataset-specific differences without assuming that more detail is always better.}
+Yes:
+specification detail changes the admissible space by one to two orders of magnitude,
+and with it the predictive outcome on most datasets,
+but in a dataset-dependent direction.
+%
+Neither the poor nor the specific specifications are better than the general one across the board:
+the poor one mostly hurts classification but helps on some regression tasks,
+and the specific ones help on several datasets but are clearly worse on Madelon.
+%
+Their most consistent effect is on resources,
+since dataset-specific specifications reduce wall time, timeouts, and,
+with the smaller backbone,
+tokens.
+%
+Hence,
+the level of detail is an effective lever on the search,
+whose best setting depends on the task.
+%
+% \gcnote{Answer whether specification detail affects the search and its outcomes,
+% reporting the direction and uncertainty of dataset-specific differences without assuming that more detail is always better.}
+%GC: answered from tables/campaign-specification.tex and campaign-resources.tex, reporting directions per dataset group; uncertainty is the sd over 5 repetitions (mostly ~0), with the comparison rule declared in the protocol.
 
 \paragraph{RQ2: CSP-based planning}
-\gcnote{Answer whether symbolic planning improves compliance and reliability,
-and relate any benefits to predictive quality and resource overhead.}
+Planning with the solver makes the system more reliable:
+compared with a single pipeline proposed by the \ac{LLM},
+it yields an eligible model in all runs
+(whereas the proposed pipeline fails to do so in 6 of 45 runs with \textit{Gemini 2.5 Flash}),
+and better scores on most datasets,
+in exchange for an estimated cost 11--12 times higher.
+%
+However,
+the contrast also changes the number of explored structures,
+and occasionally the single proposed pipeline is better.
+%
+Whether symbolic planning improves \emph{compliance} remains to be measured,
+by checking the \ac{LLM}-proposed pipelines against the specification's constraints.
+%
+% \gcnote{Answer whether symbolic planning improves compliance and reliability,
+% and relate any benefits to predictive quality and resource overhead.}
+%GC: answered for reliability, quality, and cost from the no-csp runs; the compliance part stays open (see sidenote in the variation discussion).
 
 \paragraph{RQ3: Semantic retry}
-\gcnote{Answer whether retries after semantic rejection recover useful, compliant pipelines,
-and whether the benefits justify their time and token costs.}
+Retrying after semantic rejections does not affect predictive quality,
+but costs 39--54\% more per run.
+%
+Its benefit is that every executed script is accepted by the judge,
+whereas without retries about one fifth of the completed pipelines,
+and a few selected models,
+run code that the judge rejected.
+%
+Thus semantic retry is worth its cost when adherence to the specification matters,
+not as a way to improve scores;
+how far the judge's verdicts reflect actual compliance is not established by these experiments.
+%
+% \gcnote{Answer whether retries after semantic rejection recover useful, compliant pipelines,
+% and whether the benefits justify their time and token costs.}
+%GC: answered from tables/campaign-components.tex and campaign-resources.tex; "compliant" is stated in terms of judge verdicts only, as no independent audit exists.
 
 \paragraph{RQ4: Runtime retry}
-\gcnote{Answer whether retries after runtime errors improve completion and predictive outcomes,
-and at what time and token costs.}
+Retrying after runtime errors is essential:
+without it,
+76--91\% of the pipelines fail,
+up to 10 of 45 runs produce no eligible model,
+and scores never improve;
+the lower cost of this variant only reflects pipelines abandoned early.
+%
+The smaller backbone depends on repair the most.
+%
+% \gcnote{Answer whether retries after runtime errors improve completion and predictive outcomes,
+% and at what time and token costs.}
+%GC: answered from the no-execution-retry runs (tables/campaign-components.tex and campaign-resources.tex).
 
 \paragraph{RQ5: Comparison with baselines}
-\gcnote{Synthesise the comparisons with HAMLET and MLZero,
-covering predictive quality, resource consumption, and smaller-model resilience only where supported by compatible measurements.}
+Under a HAMLET-compatible setup,
+\ourapproach{} matches the published HAMLET results on four classification datasets
+and exceeds them slightly on Adult,
+with both backbones;
+we interpret this as parity.
+%
+Within \ourapproach{},
+the smaller \textit{Gemini 3.1 Flash Lite} reaches the same scores as \textit{Gemini 2.5 Flash},
+at about three times the tokens and twice the estimated cost,
+which suggests that the architecture sustains predictive quality with a smaller backbone by spending more on repair.
+%
+% \gcnote{Synthesise the comparisons with HAMLET and MLZero,
+% covering predictive quality, resource consumption, and smaller-model resilience only where supported by compatible measurements.}
+%GC: synthesised the HAMLET comparison and the AGE-ML-only backbone comparison; the MLZero part still needs its runs.
+\gcnote{Add the MLZero synthesis: quality, tokens, and smaller-model resilience across the same backbones.}
 
 A positive semantic judgement does not establish code correctness,
 and available explanations do not establish model-level explainability.
@@ -2372,6 +2775,13 @@ The dataset suite primarily covers tabular tasks,
 and the internal contrasts do not estimate all interactions among factors.
 %
 Provider changes, finite repetitions, and incomplete compliance audits further limit generalisation beyond the measured configurations.
+%
+In particular,
+reported scores are cross-validated selection scores,
+with no untouched test partition,
+and are therefore optimistic with respect to unseen data;
+and evidence on compliance is limited to the verdicts of the \ac{LLM} judge.
+%GC: sentence added to keep the limitations consistent with the protocol and compliance evidence described above.
 
 \section{Related Works}
 \label{sec:related}
@@ -2550,7 +2960,21 @@ The experimental evaluation investigates the effectiveness of pipeline construct
 the impact of specification detail, planning, and repair mechanisms,
 as well as predictive performance and resource consumption relative to other systems.
 %
-\gcnote{Complete the empirical conclusions from the answers to RQ0--RQ5 in \Cref{sec:experimental-evaluation}.}
+On nine benchmark datasets,
+\ourapproach{} produces a model in every run of its reference configuration,
+with stable cross-validated scores
+that are on par with those published for HAMLET under a comparable one-hour budget.
+%
+The variational studies show that the level of detail of the specification is an effective but task-dependent lever on the search,
+that \ac{CSP}-based planning and runtime repair are key to reliability,
+and that semantic retries trade cost for agreement with the judge rather than for predictive quality.
+%
+A smaller backbone reaches the same scores,
+at a higher token consumption.
+%
+% \gcnote{Complete the empirical conclusions from the answers to RQ0--RQ5 in \Cref{sec:experimental-evaluation}.}
+%GC: added the conclusions supported by RQ0--RQ4 and the HAMLET part of RQ5; the MLZero part is still missing.
+\gcnote{Add the MLZero conclusions once RQ5 is complete.}
 
 Summarising,
 the main contributions of this work are the following:
