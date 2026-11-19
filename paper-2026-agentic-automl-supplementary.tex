@@ -1036,6 +1036,76 @@ while the second (lines 7-8) is used to generate the description of the code gen
 Both prompts are enriched with the current conversation history,
 which is meant to provide the \ac{LLM} with the necessary context to generate accurate output.
 
+\section{Results of the originally submitted version}
+\label{sec:historical-campaign}
+%GC: historical campaign moved here from Sect. 6.2 of the main paper (tables/gemini-*-table.tex and figures/gemini-*/04_time_breakdown.pdf, unchanged), so that the main paper only reports the new campaigns while keeping the submitted results available for transparency.
+
+For transparency,
+this appendix reports the experimental results of the originally submitted version of this paper.
+%
+They are superseded by those of \Cref{main-paper:sec:experimental-evaluation} in the main paper,
+and they are not comparable with them,
+since they were obtained with a different protocol, budget, and software revision.
+
+In that campaign,
+\ourapproach{} was run once per dataset and backbone,
+with the Gemini models available at the time
+(\textit{Gemini 2.5 Flash} and \textit{Gemini 3.1 Flash Lite}),
+on the nine datasets of \Cref{main-paper:tab:datasets}.
+%
+Each dataset was split once into training and test partitions (80--20\%),
+and each run had a budget of 30 pipelines,
+8 parallel workers,
+10 generation attempts per pipeline,
+and 2 hours.
+%
+For each pipeline,
+the best hyper-parameter assignment was selected on validation data;
+then,
+the final model was selected by comparing these pipeline-wise winners on the test partition.
+%
+Hence,
+the reported test scores are not independent of model selection,
+and,
+having a single run per configuration,
+they carry no estimate of variability.
+%
+The \emph{Baseline} column reports published scores
+-- of HAMLET (cf.\ \Cref{main-paper:subsubsec:hamlet-comparison}) for classification, and of public Kaggle notebooks for regression --
+which were not obtained under a common protocol,
+and therefore do not constitute controlled comparisons.
+
+These are the reasons why the campaigns of the main paper replace this one:
+they select models on validation data only,
+repeat each configuration five times,
+and follow the setup of HAMLET for the comparison with it.
+
+\Cref{tab:gemini_3_1_flash_lite_results,tab:gemini_2_5_flash_results} report the results of the original campaign,
+while \Cref{fig:historical-time-breakdown} reports its time breakdown.
+
+\input{tables/gemini-3_1-flash-lite-table}
+\input{tables/gemini-2_5-flash-table}
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/gemini-3_1-flash-lite/04_time_breakdown}
+        \caption{\textit{Gemini 3.1 Flash Lite}}
+    \end{subfigure}
+
+    \vspace{0.5em}
+
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/gemini-2_5-flash/04_time_breakdown}
+        \caption{\textit{Gemini 2.5 Flash}}
+    \end{subfigure}
+
+    \caption{Time breakdown across datasets in the campaign of the originally submitted version.}
+    \label{fig:historical-time-breakdown}
+\end{figure}
+
 
 % \bibliography{bibliography}
 % \bibliographystyle{elsarticle-num}
