@@ -2049,11 +2049,21 @@ pipelines that have not returned by then are recorded as timed out,
 and candidates completed after it are not eligible for selection.
 %
 Planning counts against the deadline,
-whereas the collection of results and the final selection happen after it:
-hence,
-the elapsed wall time exceeds one hour on Madelon, \ac{HAR}, Adult, and MNIST\_784,
-by up to 53 minutes in a single run.
-\gcsidenote{Explain where post-deadline time goes (MNIST: 78 min on average with Gemini 3.1 Flash Lite).}
+whereas stopping the pipelines still in progress,
+collecting and verifying the results,
+and the final selection happen after it.
+%
+Hence,
+the elapsed wall time exceeds one hour
+only in runs where some pipelines are still in progress at the deadline
+(110 of the 170 such runs,
+on Madelon, \ac{HAR}, Adult, MNIST\_784, and once on Ames Housing).
+%
+The excess is usually small
+(a median of 0.4--1.8 minutes per dataset),
+but on MNIST\_784 it averages 7 minutes and reaches 53 minutes in a single run.
+% \gcsidenote{Explain where post-deadline time goes (MNIST: 78 min on average with Gemini 3.1 Flash Lite).}
+%GC: from the MLflow store (age-ml mlflow.db): the elapsed time of each run coincides with its exploration run; all overrunning runs have timed-out pipelines and no run without timeouts overruns; less than 0.4 min is spent after the selection is logged. The individual post-deadline steps are not timestamped (no application logs were kept), so the MNIST outliers cannot be attributed to a specific step.
 %
 Classification and regression results are reported separately,
 with the metric, optimisation direction, and target scale explicitly stated.
