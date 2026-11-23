@@ -1458,7 +1458,7 @@ a \emph{test} partition (20\% of the rows, stratified for classification) is sep
 and the remaining development data are split again into training and \emph{validation} partitions with the same ratio.
 %
 Under the \emph{cross-validation} protocol
--- which we adopt in \Cref{sec:experimental-evaluation} to match the setup of HAMLET~\cite{FranciaGP23} --,
+-- which we adopt in \Cref{sec:experimental-evaluation} to match the setup under which HAMLET, Auto-sklearn, and H2O are evaluated in~\cite{FranciaGP23} --,
 the dataset is split into ten folds without shuffling
 (stratified for classification),
 and there is no separate test partition.
@@ -1769,7 +1769,7 @@ both in \emph{absolute} terms
 and the impact of individual design choices on specification compliance and execution reliability --,
 and in \emph{relative} terms%
 ---by comparing the performance and resource consumption of \ourapproach{} against MLZero~\cite{DBLP:journals/corr/abs-2505-13941},
-and its predictive performance against published results from HAMLET~\cite{FranciaGP23}
+and its predictive performance against the results published in~\cite{FranciaGP23} for HAMLET, Auto-sklearn, and H2O
 (see \Cref{sec:related}).
 
 In particular,
@@ -1923,12 +1923,12 @@ no preprocessing is applied outside the generated pipelines,
 which are responsible for imputation, encoding, scaling, and any other transformation.
 %
 The five datasets Wilt, Texture, Madelon, \ac{HAR}, and Adult
-are the ones evaluated by HAMLET~\cite{FranciaGP23},
+are the ones on which HAMLET, Auto-sklearn, and H2O are evaluated in~\cite{FranciaGP23},
 with the same OpenML identifiers;
-HAMLET does not report results for MNIST\_784,
+that work does not report results for MNIST\_784,
 nor for regression tasks,
 which therefore do not enter that comparison
-(\Cref{subsubsec:hamlet-comparison}).
+(\Cref{subsubsec:automl-comparison}).
 %
 % \gcsidenote{Confirm dataset versions, preprocessing, and the subset shared with HAMLET for each study.}
 %GC: versions = OpenML IDs (checked against the campaign manifests and Table 3 of the HAMLET paper); no harness preprocessing (experiments/download_datasets.py dumps OpenML data as CSV); HAMLET subset = 5 classification datasets (HAMLET omits MNIST). Also fixed tables/datasets.tex against the loaded data: Ames is OpenML 42165 (1460 rows, not 2930), California Housing has 9 features (1 categorical), Auto MPG 7 numeric. MLZero runs on all nine datasets.
@@ -1991,7 +1991,7 @@ MLZero is run with the same model identifiers and settings
 \label{subsubsec:evaluation-protocol}
 
 All campaigns of \ourapproach{} use the cross-validation protocol described in \Cref{par:test-set-separation},
-mirroring the setup of HAMLET~\cite{FranciaGP23}:
+mirroring the setup of~\cite{FranciaGP23}:
 each dataset is split into ten folds without shuffling
 (stratified for classification),
 and the folds are shared by all candidate pipelines,
@@ -2011,7 +2011,7 @@ computed on the same folds used for selection.
 %
 Such an estimate is optimistically biased with respect to unseen data,
 because it is the best of many scored candidates;
-it is nevertheless the same kind of figure reported by search-based \ac{AutoML} evaluations such as HAMLET's,
+it is nevertheless the same kind of figure reported by search-based \ac{AutoML} evaluations such as those of~\cite{FranciaGP23},
 and it is computed identically for all compared conditions.
 %
 The hold-out protocol,
@@ -2756,65 +2756,80 @@ and it does not affect predictive quality.
 %
 Runtime retry is indispensable for completion, coverage, and quality alike.
 
-\subsection{Comparison with baselines}
+\subsection{Comparison with AutoML and agentic baselines}
 \label{subsec:baseline-comparison}
 
 To answer RQ5,
-we compare \ourapproach{} with HAMLET and MLZero,
+we compare \ourapproach{} with two kinds of baselines,
 considering predictive quality and resource consumption wherever comparable measurements are available.
 %
-HAMLET provides a reference for knowledge-guided \ac{AutoML},
-while MLZero provides an agentic comparator.
+Conventional \ac{AutoML} is represented by HAMLET, Auto-sklearn, and H2O AutoML,
+whose published results share a protocol we can reproduce;
+agentic, \ac{LLM}-based \ac{AutoML} is represented by MLZero,
+which we execute ourselves.
 %
 The protocols and results of the two comparisons are reported separately.
 
-\subsubsection{HAMLET}
-\label{subsubsec:hamlet-comparison}
-For the baseline,
-we use the published performance of HAMLET~\cite{FranciaGP23},
-running \ourapproach{} under the experimental setup described in that work.
+\subsubsection{HAMLET, Auto-sklearn, and H2O}
+\label{subsubsec:automl-comparison}
+HAMLET~\cite{FranciaGP23} is a knowledge-guided \ac{AutoML} system:
+it encodes the search space and user constraints in a logical knowledge base,
+explores it with Bayesian optimisation,
+and mines new constraints from the explored pipelines.
 %
-Matching datasets, partitions, metrics, and budgets enables comparison
-without re-executing HAMLET's implementation.
+The work introducing it also evaluates two established \ac{AutoML} systems under the same protocol:
+Auto-sklearn~\cite{DBLP:books/sp/19/FeurerKES0H19},
+which combines Bayesian optimisation with meta-learning and ensembling,
+and H2O AutoML~\cite{LeDellP20},
+which trains and tunes several model families.
+%
+Rather than re-executing the three systems,
+we use their published performance,
+and run \ourapproach{} under the experimental setup described in that work:
+matching datasets, partitions, metrics, and budgets enables comparison
+without re-executing their implementations.
 %
 % \gcnote{Verify the exact fold construction, inner validation split, and wall-clock limit
 % against the published HAMLET protocol and experiment configurations.}
 %GC: verified against the HAMLET paper (FGCS 2023, Sect. 5): same OpenML IDs (Table 3), balanced accuracy, one hour per dataset split into 4 runs of 900 s with knowledge augmentation in between (baseline: one 3600 s run), MNIST not reported. Our side: 10 folds without shuffling, no inner split, 1 h exploration deadline. The paper does not state HAMLET's fold construction: left as a sidenote below.
 % \gcsidenote{HAMLET's paper does not state its fold construction: confirm from the HAMLET code that it matches our 10 unshuffled folds.}
 %GC: confirmed from the HAMLET code (github.com/QueueInc/HAMLET, tag 1.0.0 used by the published experiments, automl/hamlet/objective.py): each candidate is scored with sklearn cross_validate(cv=10), i.e. StratifiedKFold(10, shuffle=False), with a 900 s timeout, on pre-downloaded CSVs (resources/datasets/<id>.csv) whose rows match the OpenML data row by row for all five datasets (checked); the reported best is the max mean CV score over the evaluated configurations (HAMLET-FGCS2022 automl/post_processor/summarizer.py). Runs: seed 42, single run; baseline/pkb 1x3600 s with at most 500 configurations, ika/pkb_ika 4x900 s with at most 125 each (scripts/run_experiments.sh).
+%GC: Auto-sklearn and H2O protocol from HAMLET-FGCS2022 automl/auto-sklearn/main.py (StratifiedKFold(n_splits=10) unshuffled, 3600 s, seed 42, best mean_test_score) and automl/h2o/main.py (fold column from StratifiedKFold(n_splits=10), max_runtime_secs 3600, seed 42, stacked ensembles excluded, mean per-fold balanced accuracy of the leader); values recovered from the vector source of the comparison figure of the HAMLET paper (comparison.pdf, github.com/w4bo/FGCS-2022---HAMLET @ 91f6926).
 %
-HAMLET evaluates five classification datasets from OpenML
+The shared protocol covers five classification datasets from OpenML
 -- Wilt, Texture, Madelon, \ac{HAR}, and Adult --
-using balanced accuracy,
-and grants each dataset one hour of optimisation,
-split into four runs of 15 minutes interleaved with knowledge augmentation;
-it also considers MNIST\_784,
-but does not report results for it.
+and uses balanced accuracy.
 %
-HAMLET's implementation~\cite{FranciaGP23} scores each candidate pipeline
-by its mean balanced accuracy over ten stratified, unshuffled folds of the whole dataset,
-and reports the best such score found within the budget,
-in a single run.
+Each system gets one hour per dataset, in a single run;
+HAMLET splits its hour into four runs of 15 minutes interleaved with knowledge augmentation,
+and is evaluated in several knowledge settings.
+%
+Each candidate pipeline is scored by its mean balanced accuracy over ten stratified, unshuffled folds of the whole dataset,
+and the best such score found within the budget is reported.
+%
+MNIST\_784 is also considered,
+but no results are reported for it.
 %
 Accordingly,
 we run \ourapproach{} on the same OpenML datasets,
 with the same ten folds%
-\footnote{The data files of the two systems hold the same rows in the same order, and both use scikit-learn's unshuffled stratified ten-fold splitter, hence the folds coincide.},
+\footnote{All systems use the OpenML data with the same rows in the same order, and scikit-learn's unshuffled stratified ten-fold splitter, hence the folds coincide.},
 balanced accuracy as the selection metric,
 and a one-hour exploration deadline per run.
 %
 Only tasks with compatible datasets, partitions, metrics, and budgets enter this comparison.
 %
-We report published HAMLET scores alongside our measurements,
+We report the published scores alongside our measurements,
 noting that matching the documented setup does not control differences in hardware, dependencies, or undocumented choices.
 
 \paragraph{Results}
-\Cref{tab:hamlet-comparison} reports predictive performance under the HAMLET-compatible setup.
+\Cref{tab:automl-comparison} reports predictive performance under this shared setup,
+for \ourapproach{} and for the three published systems.
 
 % \begin{table}[t]
 %     \centering
 %     \caption{Predictive performance of \ourapproach{} and HAMLET under compatible evaluation conditions.}
-%     \label{tab:hamlet-comparison}
+%     \label{tab:automl-comparison}
 %     \gcnote{Insert published HAMLET scores and the corresponding \ourapproach{} measurements.
 %     Include dataset, metric, partitions, budgets, repetitions, and uncertainty where available.
 %     Identify any differences in protocol and keep published scores distinguishable from our measurements.}
@@ -2829,22 +2844,37 @@ noting that matching the documented setup does not control differences in hardwa
 \paragraph{Highlights}
 % \gcnote{Discuss the observed predictive differences on compatible tasks,
 % with the limits imposed by using published HAMLET scores.}
-%GC: discussion written from tables/campaign-hamlet.tex.
-On four of the five datasets,
-\ourapproach{} is within $0.002$ balanced accuracy of the published HAMLET results with both backbones,
-matching them on Texture and Madelon;
-on Adult,
-it is higher by $0.015$--$0.017$.
+%GC: discussion written from tables/campaign-hamlet.tex; extended to Auto-sklearn and H2O.
+No system dominates the others,
+and the results of \ourapproach{} are consistent across the two backbones.
 %
-We read these results as parity with a knowledge-guided \ac{AutoML} system under a comparable budget,
+On Wilt, Texture, and \ac{HAR},
+all four systems are close:
+\ourapproach{} is within $0.002$ balanced accuracy of the best published score.
+%
+On Madelon,
+\ourapproach{} matches HAMLET
+and exceeds Auto-sklearn and H2O by about $0.03$.
+%
+On Adult,
+it exceeds HAMLET by $0.015$--$0.017$,
+but trails Auto-sklearn ($0.841$) and H2O ($0.831$) by $0.009$--$0.021$.
+%
+On Wilt and Texture,
+\ourapproach{} exhausts its plan and stops after 6--10 minutes,
+whereas the published systems run until their one-hour budget;
+differences in parallelism and hardware, however, prevent a direct comparison of times.
+%GC: wall times from tables/campaign-effectiveness.tex (6.0/7.3 min with Gemini 2.5 Flash, 6.3/9.9 min with Gemini 3.1 Flash Lite); Auto-sklearn time_left_for_this_task=3600, H2O max_runtime_secs=3600 (or 500 models), HAMLET 3600 s (or 500 configurations) per HAMLET-FGCS2022 code. AGE-ML uses 8 workers; HAMLET's hardware is not reported.
+%
+We read these results as parity with established \ac{AutoML} systems under a comparable budget,
 rather than as an improvement:
-the differences are small,
-HAMLET's values come from a single run per dataset, without uncertainty,
-taken as the best across its settings,
-and the two systems differ in search spaces, hardware, and software versions.
+the differences are small and go in both directions,
+the published values come from a single run per dataset, without uncertainty
+-- HAMLET's being the best across its settings --,
+and the systems differ in search spaces, hardware, and software versions.
 %
 Moreover,
-in both systems the reported score is the cross-validated score that also drove the selection,
+in all systems the reported score is the cross-validated score that also drove the selection,
 and is therefore optimistic with respect to unseen data.
 
 \subsubsection{MLZero}
@@ -2856,7 +2886,7 @@ guided by a Monte Carlo tree search over candidate solutions
 and by the retrieval of library documentation,
 notably of the AutoGluon \ac{AutoML} toolkit.
 %
-Unlike HAMLET,
+Unlike the systems above,
 it can be run under exactly the protocol of \ourapproach{}:
 we execute it on the same nine datasets,
 with the same data files, ten folds, and seed,
@@ -3150,9 +3180,10 @@ The smaller backbone depends on repair the most.
 %GC: answered from the no-execution-retry runs (tables/campaign-components.tex and campaign-resources.tex).
 
 \paragraph{RQ5: Comparison with baselines}
-Under a HAMLET-compatible setup,
-\ourapproach{} matches the published HAMLET results on four classification datasets
-and exceeds them slightly on Adult,
+Under the protocol of the published results for HAMLET, Auto-sklearn, and H2O,
+\ourapproach{} is close to the best of the three on Wilt, Texture, and \ac{HAR},
+better than Auto-sklearn and H2O on Madelon,
+and between HAMLET and the other two on Adult,
 with both backbones;
 we interpret this as parity.
 %
@@ -3225,7 +3256,7 @@ even under the same configuration.
 While experiment tracking mitigates this issue, it does not fully guarantee determinism.
 
 %
-The comparison with HAMLET relies on published scores rather than on a joint execution of both systems,
+The comparison with HAMLET, Auto-sklearn, and H2O relies on published scores rather than on a joint execution of the systems,
 and the comparison with MLZero concerns one selected agentic baseline rather than the entire state of the art.
 %
 Moreover,
@@ -3436,7 +3467,7 @@ as well as predictive performance and resource consumption relative to other sys
 On nine benchmark datasets,
 \ourapproach{} produces a model in every run of its reference configuration,
 with stable cross-validated scores
-that are on par with those published for HAMLET under a comparable one-hour budget.
+that are on par with those published for HAMLET, Auto-sklearn, and H2O under a comparable one-hour budget.
 %
 The variational studies show that the level of detail of the specification is an effective but task-dependent lever on the search,
 that \ac{CSP}-based planning and runtime repair are key to reliability,

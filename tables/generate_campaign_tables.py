@@ -159,11 +159,20 @@ def resources_body():
     return body[:-1]
 
 
+# Auto-sklearn and H2O as published in FranciaGP23 (comparison figure; same ten unshuffled stratified folds, 1 h, seed 42);
+# values recovered from the vector source of the figure (comparison.pdf, github.com/w4bo/FGCS-2022---HAMLET @ 91f6926).
+PUBLISHED_AUTOML = {
+    "wilt": (0.972019, 0.947297), "texture": (0.996545, 0.997818), "madelon": (0.843077, 0.846538),
+    "har": (0.955456, 0.957279), "adult": (0.841266, 0.830607),
+}
+
+
 def hamlet_body():
     refs = json.load(open(RESULTS.parents[1] / "resources/paper-analysis-reference.json"))["performance_references"]
     body = []
     for ds in ("wilt", "texture", "madelon", "har", "adult"):
-        body.append(f"{DATASETS[ds]} & {refs[ds]['score']:.3f} & " +
+        published = (refs[ds]["score"], *PUBLISHED_AUTOML[ds])
+        body.append(f"{DATASETS[ds]} & " + " & ".join(f"{v:.3f}" for v in published) + " & " +
                     " & ".join(score_cell(camp, "baseline", ds) for camp in BACKBONES) + " \\\\")
     return body
 
@@ -207,12 +216,14 @@ write("campaign-resources",
       "Eligible cand.: share of logged hyper-parameter candidates with a finite score. Wall time, LLM calls, and estimated tokens and cost are means per run. " + USAGE_NOTE)
 
 write("campaign-hamlet",
-      "Balanced accuracy of HAMLET (published) and \\ourapproach{} (reference configuration, this work) on the classification datasets shared with~\\cite{FranciaGP23}.",
-      "tab:hamlet-comparison", "lccc",
-      "Dataset & HAMLET (published) & \\ourapproach{} -- Gemini 2.5 Flash & \\ourapproach{} -- Gemini 3.1 Flash Lite",
+      "Balanced accuracy of HAMLET, Auto-sklearn, and H2O (published in~\\cite{FranciaGP23}) and of \\ourapproach{} (reference configuration, this work) on the classification datasets shared with~\\cite{FranciaGP23}.",
+      "tab:automl-comparison", "lccccc",
+      "& \\multicolumn{3}{c}{Published in~\\cite{FranciaGP23}} & \\multicolumn{2}{c}{\\ourapproach{} (this work)} \\\\\n"
+      "        Dataset & HAMLET & Auto-sklearn & H2O & Gemini 2.5 Flash & Gemini 3.1 Flash Lite",
       hamlet_body(),
-      "HAMLET values are the best balanced accuracy across its knowledge settings within one hour per dataset, as published in~\\cite{FranciaGP23} with three decimals; "
-      "no uncertainty is published. \\ourapproach{} values are means $\\pm$ standard deviations over five repetitions of the 10-fold cross-validated score "
+      "Published values come from a single run per dataset, within one hour, scored on the same ten folds as \\ourapproach{}; "
+      "HAMLET values are the best across its knowledge settings; no uncertainty is published. "
+      "\\ourapproach{} values are means $\\pm$ standard deviations over five repetitions of the 10-fold cross-validated score "
       "of the selected candidate. MNIST\\_784 is omitted because~\\cite{FranciaGP23} does not report it.",
       env="table")
 print("written:", sorted(p.name for p in OUT.glob("campaign-*.tex")))
