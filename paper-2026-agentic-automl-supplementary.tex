@@ -1242,6 +1242,45 @@ and its table of library defaults,
 are written by hand for the candidates of our specifications,
 and the audit is designed to fail on unsupported constructs rather than to guess.
 
+\section{Estimation of tokens and costs}
+\label{sec:token-estimation}
+%GC: details moved here from the "Evaluation protocol and measurements" subsection of the main paper. Call counts and per-call usage: tables/ageml-llm-calls.csv and tables/llm_usage.py.
+
+This appendix details how the tokens and monetary cost of \ourapproach{},
+introduced in \Cref{main-paper:subsubsec:evaluation-protocol} of the main paper,
+are estimated.
+
+\paragraph{Calls}
+The number of \ac{LLM} calls per run is exact:
+it is counted from the execution logs,
+and includes unsuccessful generation and repair attempts.
+
+\paragraph{Tokens}
+Tokens cannot be summed over the calls of a run,
+since token usage is recorded only for a sample of the calls.
+%
+Hence, tokens are estimated as the number of calls times the mean usage per call
+(input, cached input, and output tokens, reasoning included),
+measured on a sample of calls with recorded token usage:
+7.9k input tokens (95\% CI 7.2--8.6k), 83\% of them cached, and 1.1k output tokens per call with \textit{Gemini 2.5 Flash},
+from a small sample of 99 calls, all on regression datasets;
+24.1k input tokens (95\% CI 22.6--25.7k), 86\% of them cached, and 144 output tokens per call with \textit{Gemini 3.1 Flash Lite},
+from 1,304 calls.
+
+\paragraph{Costs}
+Costs use list prices
+(\$0.30 and \$2.50 per million input and output tokens for \textit{Gemini 2.5 Flash}, \$0.25 and \$1.50 for \textit{Gemini 3.1 Flash Lite}),
+billing the input tokens served from the provider's cache at 10\% of the list price,
+for an estimated \$0.0033 (95\% CI 0.0027--0.0040) and \$0.0016 (0.0015--0.0016) per call, respectively.
+
+\paragraph{Limitations}
+The estimates assume the same usage per call across datasets and configurations,
+and the sample is small for \textit{Gemini 2.5 Flash}.
+%
+For a given \ac{LLM},
+estimated tokens and cost are proportional to the number of calls,
+which is why the main paper compares configurations by their calls.
+
 
 % \bibliography{bibliography}
 % \bibliographystyle{elsarticle-num}

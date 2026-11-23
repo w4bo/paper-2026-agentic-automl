@@ -1421,6 +1421,7 @@ This validation can be formulated as a combination of
   to check that all necessary candidates appear in the code,
   and that no extraneous candidate is present.
 }
+\label{sec:llm-as-a-judge}
 %
 Whenever any of these checks fail,
 the feedback is injected back into the conversational context,
@@ -1854,8 +1855,8 @@ we address the following research questions:
     \item Can \ourapproach{} automatically construct and execute useful machine learning pipelines across the considered datasets?
     \item Does the level of detail of the specification affect the search process and its outcomes?
     \item Does \ac{CSP}-based planning improve specification compliance and execution reliability?
-    \item Is retrying after semantic validation useful, and at what resource cost?
-    \item Is retrying after runtime errors useful, and at what resource cost?
+    \item Is retrying after \emph{semantic} validation useful, and at what resource cost?
+    \item Is retrying after \emph{runtime} errors useful, and at what resource cost?
     \item How does \ourapproach{} compare with baseline systems in predictive performance and resource consumption, including stability across \acp{LLM} where applicable?
 \end{enumerate}
 %
@@ -1967,23 +1968,11 @@ which are used across experiments without task-specific fine-tuning.
 We deliberately consider small \acp{LLM} to investigate whether \ourapproach{} can operate without large-scale \acp{LLM},
 and to keep costs manageable.
 
-Our agents interact with a small set of task-specific system prompts,
-designed to enforce clear responsibilities.
-%
-In particular:
-\begin{inlinelist}
-  \item a code-generation prompt instructs the \ac{LLM} to produce executable Python code implementing a given pipeline with a fixed interface,
-  %
-  \item a semantic validation prompt frames the task as a compliance check between the intended pipeline and the generated code (LLM-as-a-judge), and
-  %
-  \item an explanation prompt requires the \ac{LLM} to produce a structured,
-human-readable description of the final pipeline and its design rationale.
-\end{inlinelist}
-
-Prompts are intentionally kept simple and consistent across experiments,
-relying on the surrounding agentic loop to check compliance and repair failures through iterative semantic validation, runtime checks, and feedback.
-%
-Full prompt definitions and implementation details are available on the repository\textsuperscript{\ref{url:repo}}
+The prompts of the agents
+(\Cref{sec:agentic-architecture-for-specification-driven-automl})
+are kept simple and identical across experiments,
+leaving compliance checks and repair to the agentic loop;
+their full definitions are available in the repository\textsuperscript{\ref{url:repo}}
 and in the supplementary materials.
 
 %
@@ -2040,6 +2029,7 @@ and it is computed identically for all compared configurations.
 The hold-out protocol,
 in which a validation-selected model is evaluated once on an untouched test partition,
 is supported by the implementation but not used in the experiments reported here.
+\gcsidenote{O diciamo perchè o caviamo la frase.}
 
 We then report the predictive performance of the selected model,
 and the resource consumption in terms of runtime and number of evaluated pipelines.
@@ -2047,25 +2037,28 @@ and the resource consumption in terms of runtime and number of evaluated pipelin
 We also report the number of \ac{LLM} calls per run,
 including unsuccessful generation and repair attempts,
 counted from the execution logs,
-and the corresponding tokens and monetary cost.
+as a measure of the \ac{LLM} effort required by each configuration.
 %
-These are estimated as the number of calls times the mean usage per call
-(input, cached input, and output tokens, reasoning included),
-measured on a sample of calls with recorded token usage:
-7.9k input tokens (95\% CI 7.2--8.6k), 83\% of them cached, and 1.1k output tokens per call with \textit{Gemini 2.5 Flash},
-from a small sample of 99 calls, all on regression datasets;
-24.1k input tokens (95\% CI 22.6--25.7k), 86\% of them cached, and 144 output tokens per call with \textit{Gemini 3.1 Flash Lite},
-from 1,304 calls.
+To compare this effort across \acp{LLM} and with other systems,
+we also consider the corresponding tokens and monetary cost.
 %
-Costs use list prices
-(\$0.30 and \$2.50 per million input and output tokens for \textit{Gemini 2.5 Flash}, \$0.25 and \$1.50 for \textit{Gemini 3.1 Flash Lite}),
-billing the input tokens served from the provider's cache at 10\% of the list price,
-for an estimated \$0.0033 (95\% CI 0.0027--0.0040) and \$0.0016 (0.0015--0.0016) per call, respectively.
+These must be estimated:
+the cost of a call depends on its tokens,
+which vary from call to call
+-- and are billed differently for input, cached input, and output --,
+but token usage is recorded only for a sample of the calls.
+%
+Intuitively,
+we multiply the number of calls by the average token usage per call,
+measured on that sample,
+and price the tokens at the provider's list prices.
 %
 For a given \ac{LLM},
 estimated tokens and cost are thus proportional to the number of calls,
-so we compare configurations by their calls.
+so we compare experimental configurations by their calls.
 %
+The supplementary materials detail the estimation.
+
 Elapsed wall time is distinguished from times summed over workers,
 since parallel workers may overlap.
 %
@@ -2079,10 +2072,10 @@ collecting and verifying the results,
 and the final selection happen after it.
 %
 Hence,
-the elapsed wall time exceeds one hour
-only in runs where some pipelines are still in progress at the deadline
-(110 of the 170 such runs,
-on Madelon, \ac{HAR}, Adult, MNIST\_784, and once on Ames Housing).
+the elapsed wall time may exceed one hour
+in runs where some pipelines are still in progress at the deadline.
+% (110 of the 170 such runs,
+% on Madelon, \ac{HAR}, Adult, MNIST\_784, and once on Ames Housing).
 %
 The excess is usually small
 (a median of 0.4--1.8 minutes per dataset),
@@ -2094,8 +2087,11 @@ Classification and regression results are reported separately,
 with the metric, optimisation direction, and target scale explicitly stated.
 
 \paragraph{Static audit of the generated code}
+As argued in \Cref{sec:llm-as-a-judge},
+\ourapproach{} relies on an \ac{LLM} to judge whether generated code complies with the specification.
+%
 The judge is itself an \ac{LLM},
-so its verdicts cannot certify compliance.
+so its verdicts are not guaranteed to be correct or consistent.
 %
 We therefore complement them with an independent, deterministic audit of all the generated code,
 which measures two properties.
@@ -2166,8 +2162,8 @@ predictive summaries restricted to runs with an eligible model are labelled acco
 Since outcomes turn out to be almost identical across repetitions
 (\Cref{subsubsec:effectiveness-results}),
 we compare configurations dataset by dataset,
-regarding a difference as meaningful only when it exceeds the larger of the two standard deviations,
-rather than applying significance tests to five nearly constant values.
+regarding a difference as meaningful only when it exceeds the larger of the two standard deviations.
+% rather than applying significance tests to five nearly constant values.
 %
 % \gcnote{Confirm repetition counts, fold aggregation, and the uncertainty-estimation procedure.}
 %GC: confirmed from the campaign manifests (5 repetitions, identical seeds, temperature 0, 10-fold mean within each run) and described the aggregation (mean +/- sd over runs, n of runs with an eligible model) and the per-dataset comparison rule actually used in the tables.
@@ -2190,7 +2186,7 @@ we let the system execute the whole process end to end:
   \item logging of the selected model, its score, and the whole exploration trace.
 \end{inlinelist}
 %
-This is the \emph{reference configuration} of the variation study
+This is also the \emph{reference configuration} of the variation study
 (\Cref{subsec:variation-studies}):
 general specification,
 \ac{CSP}-based planning,
@@ -2200,10 +2196,10 @@ The system is evaluated under a fixed computational budget defined in the experi
 a maximum of 30 pipelines to explore,
 up to 8 parallel workers,
 a maximum of 10 generation attempts per pipeline,
-and a one-hour exploration deadline per run.
+and a 1-hour exploration deadline per run.
 %
-The evaluation covers the six classification and three regression datasets from \Cref{tab:datasets},
-using the ten-fold cross-validation protocol and five repetitions described above.
+The evaluation covers the 6 classification and 3 regression datasets from \Cref{tab:datasets},
+using the 10-fold cross-validation protocol and five repetitions described above.
 %
 Balanced accuracy is used for classification,
 and RMSE for regression.
@@ -2214,11 +2210,12 @@ and RMSE for regression.
 %GC: the old tables (80-20 split, 2h, single run, test-based selection) are replaced by tables/campaign-effectiveness.tex, recomputed from the "baseline" job of the two hamlet_cv campaigns (10 folds, 5 repetitions, validation-only selection, 1h deadline). No baseline columns or comparator-based emphasis: HAMLET values moved to tables/campaign-hamlet.tex. The old tables/gemini-*-table.tex files are no longer included but were left in place.
 %GC: the old tables and time-breakdown figure are now reported in Appendix D of the supplementary material, labelled as the campaign of the submitted version; the sentence below points there.
 
-These results supersede those of the originally submitted version of this paper,
-whose protocol also used the test partition to select the model,
-and relied on a single run per configuration;
-for transparency,
-the original results are reported in Appendix~D of the supplementary material.
+\gcsidenote{Questo volendo si può togliere}
+These results supersede those of the originally submitted version of this paper.
+% whose protocol also used the test partition to select the model,
+% and relied on a single run per configuration;
+For transparency,
+the original results are reported in the supplementary material.
 
 \subsubsection{Results}
 \label{subsec:results}
@@ -2406,7 +2403,7 @@ while a more detailed one may guide the search towards suitable workflows.
 We therefore investigate whether changing detail produces meaningful differences within each dataset,
 without expecting one level to be systematically better than the others.
 %
-For each level,
+For each level (poor, general, specific),
 we document the candidates, hyper-parameter domains, ordering rules, and constraints that change,
 and whether the corresponding admissible spaces are nested
 (\Cref{tab:variation-design}).
@@ -2416,17 +2413,19 @@ its admissible space contains the general one;
 the specific specifications prune operators but also drop the dataset conditions they resolve,
 hence we do not claim that they are nested in the general one.
 %
-A more detailed specification is described as expert-tuned only when it contains documented task-specific knowledge:
-our specific specifications are derived mechanically from meta-features,
-hence they are \emph{dataset-specific} rather than expert-tuned.
+% A more detailed specification is described as expert-tuned only when it contains documented task-specific knowledge:
+% our specific specifications are derived mechanically from meta-features,
+% hence they are \emph{dataset-specific} rather than expert-tuned.
 
 The analysis considers the size of the admissible space,
 the proportion of pipelines successfully generated and executed,
 predictive performance,
 and time and monetary cost.
 %
-Structural plans are distinguished from hyper-parameter assignments;
-where space size cannot be measured, the limitation is reported explicitly.
+The size of the admissible space is measured in pipeline structures,
+as enumerated by the planner,
+rather than in hyper-parameter assignments,
+which are explored within each structure during execution.
 %
 Improvements and degradations are reported for all three levels:
 choosing the best level retrospectively on the same data would not demonstrate a valid selection policy.
@@ -2475,24 +2474,37 @@ since checking and repair compete with further exploration under the same budget
 Compliance is assessed separately from execution success and from the judge's verdicts,
 through the static audit described in \Cref{subsubsec:evaluation-protocol}.
 %
-For the configurations that plan with the solver,
-we measure the plan fidelity of the generated code;
-for the variant without the solver,
-whose plans are not guaranteed to be admissible,
-we measure compliance of the plans and of the implemented pipelines with the specification,
-and report the same measure for all other configurations for comparison.
+For every configuration,
+the audit measures both properties.
+%
+Specification compliance is checked,
+with the specification checker of \ourapproach{},
+on the planned pipelines and on the pipeline implemented by each selected model,
+and is reported as the number of runs violating at least one rule of the specification;
+plan fidelity is reported as the share of code versions deviating from their plan.
+%
+Compliance matters most without \ac{CSP} planning,
+where the plan is proposed by the \ac{LLM},
+hence not guaranteed to be admissible.
+%GC: addressed the note on how compliance is measured: binary per pipeline (any violated rule), counted per run / selected model, as in tables/audit-conditions.tex; not a count of violated rules.
 %
 The variant without semantic retry also allows us to relate the judge's verdicts to the audit,
 since there the rejected code is executed and registered.
 %
-Since that variant also changes the number of explored structures,
-we additionally measure search coverage,
-as the number of distinct structures and of hyper-parameter assignments fitted per run.
+Finally,
+since the variants without \ac{CSP} planning and without runtime retry
+also change how many pipelines are actually fitted,
+we measure search coverage,
+as the number of distinct pipeline structures
+(i.e.\ combinations of components and their order, regardless of hyper-parameters)
+and of hyper-parameter assignments with at least one successful fit per run.
+%GC: addressed the note on "explored structures": distinct structures with >=1 successful fit per run, as in tables/audit-conditions.tex and fig. plan-fidelity; "that variant" wrongly pointed to no-semantic-retry.
 % \gcsidenote{Specify the compliance rubric, audit sample, and coverage.}
 %GC: rubric, population, and coverage of the audit are described in the protocol subsection (static audit paragraph); every registered code version is audited, not a sample.
 %
 Logged explanations support inspection,
 but this study does not measure their usefulness to users or the benefits of interactive human refinement.
+\gcsidenote{Alternativamente, possiamo recuperare l'analisi che facemmo nella precedente versione del paper.}
 
 \subsubsection{Results}
 \label{subsubsec:variation-results}
@@ -2644,6 +2656,7 @@ out of 272--815 admissible structures.
 Repetitions do not increase this number:
 \textit{Gemini 3.1 Flash Lite} proposes the same pipeline in all five repetitions on every dataset,
 and \textit{Gemini 2.5 Flash} at most two different ones.
+\gcsidenote{Non capisco perchè succede... forse un effetto di qualche cache?}
 %
 Hence,
 these results do not isolate the contribution of the solver to predictive performance.
@@ -2670,8 +2683,8 @@ against 15 of 45.
 %
 A capable \ac{LLM} may thus comply with the specification when it is given in the prompt,
 whereas a less capable one disregards some of its constraints,
-which the solver rules out by construction
--- up to the dataset conditions it delegates to the \ac{LLM}.
+which the solver rules out by construction%
+---up to the dataset conditions it delegates to the \ac{LLM}.
 %
 Plan fidelity,
 instead,
@@ -2915,7 +2928,7 @@ it can be run under exactly the protocol of \ourapproach{}:
 we execute it on the same nine datasets,
 with the same data files, ten folds, and seed,
 the same two \acp{LLM} and generation settings
-(temperature 0, requested seed 42, the same \ac{LLM} for every agent),
+(temperature 0, random seed 42, the same \ac{LLM} for every agent),
 a one-hour deadline per run,
 in the same container,
 and five times per dataset and \ac{LLM}.
