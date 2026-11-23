@@ -55,6 +55,13 @@ run them systematically,
 and
 trace the decisions taken throughout the process.
 %
+An evaluation on nine benchmark datasets with two \acp{LLM} shows that \ourapproach{} produces a model in every run,
+with cross-validated performance on par with the published results of established \ac{AutoML} systems,
+and more reliably other similar agentic system for \ac{AutoML}, although at a higher \ac{LLM} cost.
+%
+It also shows that symbolic planning and runtime repair are key to reliability,
+whereas the level of detail of the specification steers the search in a task-dependent way.
+%
 The resulting perspective repositions automation from black-box optimisation toward controlled, knowledge-guided workflow construction.
 %
 By treating the specification as the primary artefact,
@@ -117,7 +124,7 @@ rather than low-level coding,
 repetitive experimentation,
 and manual orchestration of workflow components;
 all of which are tasks that could be automated by coding frameworks
-(such as \texttt{MLflow}~\cite{zaharia2018accelerating} and \texttt{auto-scikit-learn}~\cite{DBLP:journals/jmlr/FeurerEFLH22} pipelines).
+(such as \texttt{MLflow}~\cite{zaharia2018accelerating} and \texttt{auto-sklearn}~\cite{DBLP:journals/jmlr/FeurerEFLH22} pipelines).
 %
 Automation should act as an amplifier of expertise,
 handling execution and optimisation while preserving meaningful human control over the structure and logic of the pipeline.
@@ -144,7 +151,7 @@ In this paper we propose \ourapproach{}, an \emph{agentic} approach to automatic
 Thanks to \ac{LLM}-based intelligent agents, it
 \begin{inlinelist}
     \item enables structured integration of expert knowledge into automated processes
-    (e.g., via natural language),
+    (via a declarative, human-editable specification),
     %
     \item it reduces operational load for data scientists
     (by automating generation and execution of low-level coding and tuning tasks),
@@ -205,14 +212,23 @@ This paradigm combines automated optimisation of AutoML with guided expertise,
 aiming to produce pipelines that are performant, inspectable, adaptable,
 and aligned with domain requirements.
 %
-The research questions in \Cref{sec:experimental-evaluation} assess the effects of specification detail, planning, and repair,
-and the trade-offs between predictive performance and resource consumption.
+The experiments in \Cref{sec:experimental-evaluation} assess whether \ourapproach{} constructs and executes useful pipelines,
+how specification detail, symbolic planning, and repair affect the search,
+and how \ourapproach{} compares with conventional and agentic \ac{AutoML} baselines
+in predictive performance and resource consumption.
+%
+On nine benchmark datasets and with two \acp{LLM},
+\ourapproach{} produces a model in every run,
+with cross-validated scores on par with those published for HAMLET, Auto-sklearn, and H2O on the shared datasets;
+it is more reliable than the agentic system MLZero,
+which is however cheaper and more accurate on some datasets;
+and symbolic planning and runtime repair prove key to its reliability.
 
 The remainder of the paper is organised as follows.
 \Cref{sec:background-and-motivation} provides background on data-centric \ac{AI}, \ac{AutoML}, and agentic \ac{AI}.
 \Cref{sec:problem-statement-and-assumptions} defines the problem and the research line overview.
 \Cref{sec:specification-language} describes the specification language and constraints.
-\Cref{sec:agentic-architecture-for-specification-driven-automl} introduces the architecture of \ourapproach{} and \Cref{sec:experimental-evaluation} evaluates it also against state-of-the-art approaches.
+\Cref{sec:agentic-architecture-for-specification-driven-automl} introduces the architecture of \ourapproach{} and \Cref{sec:experimental-evaluation} evaluates it, also against conventional and agentic \ac{AutoML} baselines.
 \Cref{sec:related} discusses related work and \Cref{sec:conclusion} concludes the paper also with a discussion on future works.
 
 \section{Background and Motivation}
@@ -2015,6 +2031,7 @@ This protocol has no untouched test partition:
 the reported score of each run is the cross-validated score of the selected model,
 computed on the same folds used for selection.
 %
+\gcsidenote{Questa frase probabilmente la vogliamo omettere?}
 Such an estimate is optimistically biased with respect to unseen data,
 because it is the best of many scored trials;
 it is nevertheless the same kind of figure reported by search-based \ac{AutoML} evaluations such as those of~\cite{FranciaGP23},
@@ -2879,6 +2896,7 @@ the published values come from a single run per dataset, without uncertainty
 -- HAMLET's being the best across its settings --,
 and the systems differ in search spaces, hardware, and software versions.
 %
+\gcsidenote{Questo probabilmente lo vogliamo omettere?}
 Moreover,
 in all systems the reported score is the cross-validated score that also drove the selection,
 and is therefore optimistic with respect to unseen data.
@@ -3285,6 +3303,7 @@ and the variation study does not estimate all interactions among factors.
 %
 Provider changes, finite repetitions, and the scope of the static audit further limit generalisation beyond the measured configurations.
 %
+\gcsidenote{Questo probabilmente lo vogliamo omettere?}
 In particular,
 reported scores are cross-validated selection scores,
 with no untouched test partition,
@@ -3461,10 +3480,10 @@ that focuses on inspectable, specification-driven process automation from a \ac{
 \ourapproach{} allows practitioners to design and guide entire pipeline explorations through a high-level specification language,
 designed specifically to capture custom constraints and \ac{ML} best-practices.
 %
-Given a time and costs budget,
+Within the budgets declared in the specification,
 \ourapproach{} enumerates and explores the search space of admissible pipelines,
 implicitly defined by the user through the specification,
-in order to obtain the best-performing pipeline (and model) for the task at hand.
+and selects the best-performing pipeline (and model) for the task at hand on validation data.
 %
 The experimental evaluation investigates the effectiveness of pipeline construction and execution,
 the impact of specification detail, planning, and repair mechanisms,
@@ -3472,15 +3491,24 @@ as well as predictive performance and resource consumption relative to other sys
 %
 On nine benchmark datasets,
 \ourapproach{} produces a model in every run of its reference configuration,
-with stable cross-validated scores
-that are on par with those published for HAMLET, Auto-sklearn, and H2O under a comparable one-hour budget.
+with stable cross-validated scores;
+on the five datasets shared with the published results of HAMLET, Auto-sklearn, and H2O,
+these scores are on par with them under a comparable one-hour budget.
+%
+A static audit shows that the generated code mostly implements its plan,
+with deviations
+-- chiefly categorical encoders that the specification deliberately omits --
+in 20--41\% of the code versions.
 %
 The variation study shows that the level of detail of the specification controls the search, in a task-dependent way,
-that \ac{CSP}-based planning and runtime repair are key to reliability,
-and that semantic retries trade cost for acceptance by the judge rather than for predictive performance.
+that \ac{CSP}-based planning and runtime repair are key to reliability
+-- the former also to compliance with the specification, with the less capable \ac{LLM} --,
+and that semantic retries trade \ac{LLM} calls for acceptance by the judge,
+and only partially for plan fidelity,
+rather than for predictive performance.
 %
 A less capable \ac{LLM} reaches the same scores,
-at the price of more \ac{LLM} calls.
+with more \ac{LLM} calls but at a lower estimated cost.
 %
 % \gcnote{Complete the empirical conclusions from the answers to RQ0--RQ5 in \Cref{sec:experimental-evaluation}.}
 %GC: added the conclusions supported by RQ0--RQ4 and the HAMLET part of RQ5.
@@ -3494,6 +3522,11 @@ thanks to the richer learners of the AutoGluon toolkit,
 which a specification could equally admit,
 and is cheaper,
 whereas \ourapproach{} spends more \ac{LLM} calls on a broader and fully traced exploration.
+%
+\gcsidenote{Questo probabilmente lo vogliamo omettere?}
+These findings are limited to the measured tasks,
+and to cross-validated selection scores,
+which are optimistic with respect to unseen data.
 
 Summarising,
 the main contributions of this work are the following:
@@ -3552,16 +3585,21 @@ and then samples this set randomly to account for budget constraints.
 Along this line,
 we plan to explore smarter and more efficient search strategies for pipeline selection,
 possibly relying on heuristic methods,
-to enhance the variability of explored pipelines.
+to enhance the variability of explored pipelines,
+and to prioritise promising ones when the deadline truncates the exploration,
+as it does on the larger datasets of our experiments.
 
 \paragraph{Technical improvements}
 
 On the empirical side,
 a single provider (Google) and few models (\emph{Gemini 2.5 Flash} and \emph{Gemini 3.1 Flash Lite}) have been used.
 %
-This is a minor limitation,
-since the integration of newer models and providers is straightforward in the current implementation,
-however it is still a point to be addressed because:
+The integration of newer models and providers is straightforward in the current implementation,
+and it is worth addressing,
+since our results show that the choice of the \ac{LLM} affects reliance on repair and compliance with the specification,
+even when scores do not change.
+%
+In particular:
 \begin{inlinelist}
     \item it would allow for a wider evaluation of the system's capabilities across different \acp{LLM},
     and
@@ -3571,7 +3609,11 @@ however it is still a point to be addressed because:
 Another technical aspect to be addressed is token usage.
 %
 During the development of this work we designed prompts to optimise effectiveness and correctness of generated pipelines,
-without optimising for token efficiency.
+without optimising for token efficiency:
+indeed,
+\ourapproach{} consumes considerably more tokens than MLZero
+(\Cref{subsubsec:mlzero-comparison}),
+although most of its input is served from the provider's cache.
 %
 Strategies for reducing token usage should be investigated,
 for instance by redesigning prompts to be more concise and structured,
@@ -3580,13 +3622,26 @@ or by restructuring how conversations are organised to minimise redundant inform
 Optimistically,
 tokens can be reduced without affecting the quality of generated pipelines.
 
-Finally,
-we intend to include \emph{configurable} cross-validation in the pipeline execution phase,
-so that each run of a pipeline is evaluated on multiple folds of the data,
-instead of a single train-validation split.
+Our experiments also point to specific improvements of the pipeline executor and of the planner:
+a stricter semantic judge,
+to turn plan fidelity into a guarantee (\Cref{subsec:overall-discussion});
+and a deterministic check of the dataset conditions that the planner currently delegates to the \ac{LLM},
+which occasionally misjudges them.
 %
-This would allow data scientists to finely control the robustness of their automated model-selection processes,
-while balancing execution time and computational costs as per their needs.
+Likewise,
+richer candidate learners,
+such as gradient boosting and ensembles,
+can be added to the specification to close the gap with toolkit-based systems such as MLZero on some datasets.
+
+\gcsidenote{Questo probabilmente lo vogliamo omettere?}
+Finally,
+the scores reported in this paper are cross-validated selection scores,
+optimistic with respect to unseen data.
+%
+We intend to complement them with estimates on untouched data,
+either via the hold-out protocol already supported by the implementation
+or via nested cross-validation,
+balancing the robustness of the estimates with execution time and computational costs.
 
 \section*{Acknowledgement}
 
