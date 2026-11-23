@@ -15,6 +15,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from llm_usage import calls as llm_calls, estimate
+
 RESULTS = Path(sys.argv[1])
 OUT = Path(__file__).parent
 BACKBONES = {  # campaign directory -> label
@@ -44,7 +46,7 @@ def secs(t):
 
 
 def load():
-    rows = []
+    rows, ncalls = [], llm_calls()
     for camp in BACKBONES:
         for cond in CONDITIONS:
             for run in sorted((RESULTS / camp / cond).glob("run-*")):
@@ -60,11 +62,13 @@ def load():
                             cands["n"] += 1
                             cands["ok"] += c["eligible"] == "True"
                     score = r[SCORE]
+                    n = ncalls[(camp, cond, run.name, r["Dataset"])]
+                    tokens, cost = estimate(camp, n)
                     rows.append(dict(
                         camp=camp, cond=cond, ds=r["Dataset"], reg=r["Problem"] == "regression",
                         ok=r["Status"] == "completed", score=float(score) if score else None,
                         found=int(r["Pipelines Found"] or 0), semfail=int(r["Semantic Validation Failures"] or 0),
-                        tokens=int(r["Total Tokens"] or 0), cost=float(r["Putative Cost ($)"] or 0),
+                        calls=n, tokens=tokens, cost=cost,
                         wall=secs(r["Actual Time"]), llm=secs(r["LLM Inference Time"]),
                         train=secs(r["ML Training Time"]), pipes=pipes, cands=cands, flagged=flagged))
     return rows
@@ -123,7 +127,7 @@ def effectiveness_row(camp, ds):
     metric = "RMSE $\\downarrow$" if g[0]["reg"] else "BA $\\uparrow$"
     return (f"{DATASETS[ds]} & {metric} & {score_cell(camp, 'baseline', ds)} & {sum(r['ok'] for r in g)}/{len(g)} & "
             f"{p['COMPLETED'] / len(g):.1f} & {p['TIMED_OUT'] / len(g):.1f} & {st.mean(r['wall'] for r in g) / 60:.1f} & "
-            f"{st.mean(r['tokens'] for r in g) / 1e6:.2f} & {st.mean(r['cost'] for r in g):.3f} \\\\")
+            f"{st.mean(r['calls'] for r in g):.0f} & {st.mean(r['tokens'] for r in g) / 1e6:.2f} & {st.mean(r['cost'] for r in g):.3f} \\\\")
 
 
 def specification_row(camp, ds):
@@ -141,7 +145,7 @@ def component_row(camp, ds):
 def resources_body():
     body = []
     for camp, label in BACKBONES.items():
-        body.append(f"\\multicolumn{{10}}{{l}}{{\\textit{{{label}}}}} \\\\")
+        body.append(f"\\multicolumn{{11}}{{l}}{{\\textit{{{label}}}}} \\\\")
         for cond, name in CONDITIONS.items():
             g = sel(camp, cond)
             p = sum((r["pipes"] for r in g), Counter())
@@ -150,7 +154,7 @@ def resources_body():
                 f"{name} & {sum(r['ok'] for r in g)}/{len(g)} & {p['COMPLETED']} & {p['FAILED']} & {p['TIMED_OUT']} & "
                 f"{st.mean(r['semfail'] for r in g):.1f} & {sum(r['flagged'] for r in g)} & "
                 f"{100 * c['ok'] / max(c['n'], 1):.0f} & {st.mean(r['wall'] for r in g) / 60:.1f} & "
-                f"{st.mean(r['tokens'] for r in g) / 1e6:.2f} / {st.mean(r['cost'] for r in g):.3f} \\\\")
+                f"{st.mean(r['calls'] for r in g):.0f} & {st.mean(r['tokens'] for r in g) / 1e6:.2f} / {st.mean(r['cost'] for r in g):.2f} \\\\")
         body.append("\\hline")
     return body[:-1]
 
@@ -169,12 +173,15 @@ SCORE_NOTE = ("Scores are means $\\pm$ standard deviations over the repetitions 
               "BA: balanced accuracy (higher is better); RMSE: root mean squared error in target units (lower is better). "
               "All scores are 10-fold cross-validated scores of the selected candidate, i.e.\\ the same folds used for selection.")
 
+USAGE_NOTE = ("LLM calls are counted exactly from the execution logs; tokens and cost are estimated as calls times the mean per-call usage "
+              "of a sample of traced calls, at list prices with cached input billed at 10\\%.")
+
 write("campaign-effectiveness",
       "Effectiveness of \\ourapproach{} with the reference configuration (RQ0), per dataset and backbone, over five repetitions.",
-      "tab:effectiveness", "llccccccc",
-      "Dataset & Metric & Score & Done & Compl.\\ pipes & Timed-out pipes & Wall (min) & Tokens (M) & Cost (\\$)",
-      blocks(effectiveness_row, 9),
-      SCORE_NOTE + " Done: repetitions producing an eligible model. Pipeline counts, wall time, tokens, and estimated cost are means per repetition.")
+      "tab:effectiveness", "llcccccccc",
+      "Dataset & Metric & Score & Done & Compl.\\ pipes & Timed-out pipes & Wall (min) & LLM calls & Tokens (M) & Cost (\\$)",
+      blocks(effectiveness_row, 10),
+      SCORE_NOTE + " Done: repetitions producing an eligible model. Pipeline counts, wall time, LLM calls, and estimated tokens and cost are means per repetition. " + USAGE_NOTE)
 
 write("campaign-specification",
       "Effects of specification detail (RQ1): admissible pipelines found by the planner ($|P|$, median over repetitions) and predictive scores, per dataset, backbone, and specification level.",
@@ -190,14 +197,14 @@ write("campaign-components",
 
 write("campaign-resources",
       "Completion, failures, semantic rejections, and resource consumption per condition and backbone (RQ1--RQ4), aggregated over nine datasets and five repetitions (45 runs per row).",
-      "tab:variation-resources", "lccccccccc",
-      "Condition & Done & Compl. & Failed & Timed out & Rej./run & Exec.\\ despite rej. & Eligible cand.\\ (\\%) & Wall (min) & Tokens (M) / Cost (\\$)",
+      "tab:variation-resources", "lcccccccccc",
+      "Condition & Done & Compl. & Failed & Timed out & Rej./run & Exec.\\ despite rej. & Eligible cand.\\ (\\%) & Wall (min) & LLM calls & Tokens (M) / Cost (\\$)",
       resources_body(),
       "Done: runs producing an eligible model. Compl./Failed/Timed out: pipeline totals by final status. "
       "Rej./run: semantic rejections by the LLM judge per run, including rejections later repaired. "
       "Exec.\\ despite rej.: completed pipelines with at least one rejection; with semantic retry enabled these were regenerated until accepted, "
       "without it the rejected code was executed as is. Rejections are the judge's verdicts, not independently audited compliance. "
-      "Eligible cand.: share of logged hyper-parameter candidates with a finite score. Wall time, tokens, and estimated cost are means per run.")
+      "Eligible cand.: share of logged hyper-parameter candidates with a finite score. Wall time, LLM calls, and estimated tokens and cost are means per run. " + USAGE_NOTE)
 
 write("campaign-hamlet",
       "Balanced accuracy of HAMLET (published) and \\ourapproach{} (reference configuration, this work) on the classification datasets shared with~\\cite{FranciaGP23}.",

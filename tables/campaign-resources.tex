@@ -5,27 +5,27 @@
     \caption{Completion, failures, semantic rejections, and resource consumption per condition and backbone (RQ1--RQ4), aggregated over nine datasets and five repetitions (45 runs per row).}
     \label{tab:variation-resources}
     \resizebox{\linewidth}{!}{
-    \begin{tabular}{lccccccccc}
+    \begin{tabular}{lcccccccccc}
         \hline
-        Condition & Done & Compl. & Failed & Timed out & Rej./run & Exec.\ despite rej. & Eligible cand.\ (\%) & Wall (min) & Tokens (M) / Cost (\$) \\
+        Condition & Done & Compl. & Failed & Timed out & Rej./run & Exec.\ despite rej. & Eligible cand.\ (\%) & Wall (min) & LLM calls & Tokens (M) / Cost (\$) \\
         \hline
-        \multicolumn{10}{l}{\textit{Gemini 2.5 Flash}} \\
-        Reference & 45/45 & 1134 & 0 & 216 & 31.9 & 285 & 62 & 36.6 & 0.58 / 0.138 \\
-        Poor specification & 44/45 & 1052 & 0 & 298 & 26.4 & 253 & 55 & 33.8 & 0.63 / 0.139 \\
-        Specific specification & 45/45 & 1102 & 0 & 38 & 29.2 & 268 & 52 & 23.2 & 0.42 / 0.121 \\
-        No CSP & 39/45 & 42 & 1 & 1 & 0.8 & 3 & 74 & 9.9 & 0.10 / 0.012 \\
-        No semantic retry & 45/45 & 1121 & 0 & 229 & 9.0 & 269 & 68 & 32.8 & 0.35 / 0.063 \\
-        No runtime retry & 39/45 & 230 & 1026 & 64 & 1.9 & 8 & 49 & 22.6 & 0.28 / 0.068 \\
+        \multicolumn{11}{l}{\textit{Gemini 2.5 Flash}} \\
+        Reference & 45/45 & 1134 & 0 & 216 & 31.9 & 285 & 62 & 36.6 & 287 & 2.57 / 0.95 \\
+        Poor specification & 44/45 & 1052 & 0 & 298 & 26.4 & 253 & 55 & 33.8 & 276 & 2.47 / 0.91 \\
+        Specific specification & 45/45 & 1102 & 0 & 38 & 29.2 & 268 & 52 & 23.2 & 264 & 2.37 / 0.88 \\
+        No CSP & 39/45 & 42 & 1 & 1 & 0.8 & 3 & 74 & 9.9 & 10 & 0.09 / 0.03 \\
+        No semantic retry & 45/45 & 1121 & 0 & 229 & 9.0 & 269 & 68 & 32.8 & 202 & 1.81 / 0.67 \\
+        No runtime retry & 39/45 & 230 & 1026 & 64 & 1.9 & 8 & 49 & 22.6 & 75 & 0.67 / 0.25 \\
         \hline
-        \multicolumn{10}{l}{\textit{Gemini 3.1 Flash Lite}} \\
-        Reference & 45/45 & 1151 & 0 & 199 & 38.9 & 220 & 49 & 34.3 & 1.74 / 0.256 \\
-        Poor specification & 44/45 & 1086 & 4 & 260 & 32.6 & 212 & 47 & 34.0 & 2.01 / 0.272 \\
-        Specific specification & 45/45 & 1089 & 0 & 51 & 30.6 & 199 & 50 & 19.4 & 0.82 / 0.191 \\
-        No CSP & 45/45 & 40 & 0 & 5 & 0.0 & 0 & 66 & 16.1 & 0.22 / 0.021 \\
-        No semantic retry & 45/45 & 1125 & 1 & 224 & 17.0 & 211 & 48 & 32.9 & 1.60 / 0.155 \\
-        No runtime retry & 35/45 & 100 & 1235 & 15 & 1.9 & 0 & 24 & 14.9 & 0.33 / 0.061 \\
+        \multicolumn{11}{l}{\textit{Gemini 3.1 Flash Lite}} \\
+        Reference & 45/45 & 1151 & 0 & 199 & 38.9 & 220 & 49 & 34.3 & 381 & 9.24 / 0.60 \\
+        Poor specification & 44/45 & 1086 & 4 & 260 & 32.6 & 212 & 47 & 34.0 & 353 & 8.56 / 0.55 \\
+        Specific specification & 45/45 & 1089 & 0 & 51 & 30.6 & 199 & 50 & 19.4 & 294 & 7.14 / 0.46 \\
+        No CSP & 45/45 & 40 & 0 & 5 & 0.0 & 0 & 66 & 16.1 & 10 & 0.24 / 0.02 \\
+        No semantic retry & 45/45 & 1125 & 1 & 224 & 17.0 & 211 & 48 & 32.9 & 313 & 7.58 / 0.49 \\
+        No runtime retry & 35/45 & 100 & 1235 & 15 & 1.9 & 0 & 24 & 14.9 & 70 & 1.70 / 0.11 \\
         \hline
     \end{tabular}
     }
-    \par\smallskip\footnotesize Done: runs producing an eligible model. Compl./Failed/Timed out: pipeline totals by final status. Rej./run: semantic rejections by the LLM judge per run, including rejections later repaired. Exec.\ despite rej.: completed pipelines with at least one rejection; with semantic retry enabled these were regenerated until accepted, without it the rejected code was executed as is. Rejections are the judge's verdicts, not independently audited compliance. Eligible cand.: share of logged hyper-parameter candidates with a finite score. Wall time, tokens, and estimated cost are means per run.
+    \par\smallskip\footnotesize Done: runs producing an eligible model. Compl./Failed/Timed out: pipeline totals by final status. Rej./run: semantic rejections by the LLM judge per run, including rejections later repaired. Exec.\ despite rej.: completed pipelines with at least one rejection; with semantic retry enabled these were regenerated until accepted, without it the rejected code was executed as is. Rejections are the judge's verdicts, not independently audited compliance. Eligible cand.: share of logged hyper-parameter candidates with a finite score. Wall time, LLM calls, and estimated tokens and cost are means per run. LLM calls are counted exactly from the execution logs; tokens and cost are estimated as calls times the mean per-call usage of a sample of traced calls, at list prices with cached input billed at 10\%.
 \end{table*}

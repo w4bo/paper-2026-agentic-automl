@@ -5,33 +5,33 @@
     \caption{Effectiveness of \ourapproach{} with the reference configuration (RQ0), per dataset and backbone, over five repetitions.}
     \label{tab:effectiveness}
     \resizebox{\linewidth}{!}{
-    \begin{tabular}{llccccccc}
+    \begin{tabular}{llcccccccc}
         \hline
-        Dataset & Metric & Score & Done & Compl.\ pipes & Timed-out pipes & Wall (min) & Tokens (M) & Cost (\$) \\
+        Dataset & Metric & Score & Done & Compl.\ pipes & Timed-out pipes & Wall (min) & LLM calls & Tokens (M) & Cost (\$) \\
         \hline
-        \multicolumn{9}{l}{\textit{Gemini 2.5 Flash}} \\
-        Wilt & BA $\uparrow$ & 0.973 $\pm$ 0.000 & 5/5 & 30.0 & 0.0 & 6.0 & 0.05 & 0.054 \\
-        Texture & BA $\uparrow$ & 0.997 $\pm$ 0.001 & 5/5 & 30.0 & 0.0 & 7.3 & 0.09 & 0.049 \\
-        Madelon & BA $\uparrow$ & 0.875 $\pm$ 0.000 & 5/5 & 26.2 & 3.8 & 62.2 & 0.65 & 0.048 \\
-        HAR & BA $\uparrow$ & 0.957 $\pm$ 0.000 & 5/5 & 19.0 & 11.0 & 60.6 & 0.95 & 0.053 \\
-        Adult & BA $\uparrow$ & 0.820 $\pm$ 0.003 & 5/5 & 27.6 & 2.4 & 60.4 & 0.56 & 0.291 \\
-        MNIST\_784 & BA $\uparrow$ & 0.973 $\pm$ 0.002 & 5/5 & 4.6 & 25.4 & 63.5 & 1.52 & 0.098 \\
-        California Housing & RMSE $\downarrow$ & 70644 $\pm$ 799 & 5/5 & 29.8 & 0.2 & 29.7 & 0.41 & 0.265 \\
-        Ames Housing & RMSE $\downarrow$ & 33041 $\pm$ 2769 & 5/5 & 29.6 & 0.4 & 34.5 & 0.60 & 0.212 \\
-        Auto MPG & RMSE $\downarrow$ & 2.615 $\pm$ 0.000 & 5/5 & 30.0 & 0.0 & 5.6 & 0.36 & 0.176 \\
+        \multicolumn{10}{l}{\textit{Gemini 2.5 Flash}} \\
+        Wilt & BA $\uparrow$ & 0.973 $\pm$ 0.000 & 5/5 & 30.0 & 0.0 & 6.0 & 206 & 1.84 & 0.681 \\
+        Texture & BA $\uparrow$ & 0.997 $\pm$ 0.001 & 5/5 & 30.0 & 0.0 & 7.3 & 187 & 1.67 & 0.619 \\
+        Madelon & BA $\uparrow$ & 0.875 $\pm$ 0.000 & 5/5 & 26.2 & 3.8 & 62.2 & 200 & 1.79 & 0.664 \\
+        HAR & BA $\uparrow$ & 0.957 $\pm$ 0.000 & 5/5 & 19.0 & 11.0 & 60.6 & 148 & 1.33 & 0.492 \\
+        Adult & BA $\uparrow$ & 0.820 $\pm$ 0.003 & 5/5 & 27.6 & 2.4 & 60.4 & 407 & 3.64 & 1.348 \\
+        MNIST\_784 & BA $\uparrow$ & 0.973 $\pm$ 0.002 & 5/5 & 4.6 & 25.4 & 63.5 & 66 & 0.59 & 0.219 \\
+        California Housing & RMSE $\downarrow$ & 70644 $\pm$ 799 & 5/5 & 29.8 & 0.2 & 29.7 & 429 & 3.84 & 1.421 \\
+        Ames Housing & RMSE $\downarrow$ & 33041 $\pm$ 2769 & 5/5 & 29.6 & 0.4 & 34.5 & 470 & 4.20 & 1.556 \\
+        Auto MPG & RMSE $\downarrow$ & 2.615 $\pm$ 0.000 & 5/5 & 30.0 & 0.0 & 5.6 & 472 & 4.22 & 1.563 \\
         \hline
-        \multicolumn{9}{l}{\textit{Gemini 3.1 Flash Lite}} \\
-        Wilt & BA $\uparrow$ & 0.973 $\pm$ 0.000 & 5/5 & 30.0 & 0.0 & 6.3 & 0.26 & 0.185 \\
-        Texture & BA $\uparrow$ & 0.997 $\pm$ 0.000 & 5/5 & 30.0 & 0.0 & 9.9 & 0.16 & 0.065 \\
-        Madelon & BA $\uparrow$ & 0.875 $\pm$ 0.000 & 5/5 & 29.0 & 1.0 & 61.4 & 5.02 & 0.267 \\
-        HAR & BA $\uparrow$ & 0.957 $\pm$ 0.000 & 5/5 & 24.0 & 6.0 & 61.2 & 3.89 & 0.190 \\
-        Adult & BA $\uparrow$ & 0.822 $\pm$ 0.000 & 5/5 & 24.2 & 5.8 & 60.9 & 0.90 & 0.300 \\
-        MNIST\_784 & BA $\uparrow$ & 0.972 $\pm$ 0.002 & 5/5 & 3.0 & 27.0 & 78.2 & 1.63 & 0.059 \\
-        California Housing & RMSE $\downarrow$ & 70224 $\pm$ 0 & 5/5 & 30.0 & 0.0 & 17.8 & 0.51 & 0.138 \\
-        Ames Housing & RMSE $\downarrow$ & 33820 $\pm$ 0 & 5/5 & 30.0 & 0.0 & 9.1 & 1.64 & 0.459 \\
-        Auto MPG & RMSE $\downarrow$ & 2.615 $\pm$ 0.000 & 5/5 & 30.0 & 0.0 & 3.8 & 1.64 & 0.644 \\
+        \multicolumn{10}{l}{\textit{Gemini 3.1 Flash Lite}} \\
+        Wilt & BA $\uparrow$ & 0.973 $\pm$ 0.000 & 5/5 & 30.0 & 0.0 & 6.3 & 274 & 6.65 & 0.428 \\
+        Texture & BA $\uparrow$ & 0.997 $\pm$ 0.000 & 5/5 & 30.0 & 0.0 & 9.9 & 230 & 5.58 & 0.359 \\
+        Madelon & BA $\uparrow$ & 0.875 $\pm$ 0.000 & 5/5 & 29.0 & 1.0 & 61.4 & 406 & 9.85 & 0.634 \\
+        HAR & BA $\uparrow$ & 0.957 $\pm$ 0.000 & 5/5 & 24.0 & 6.0 & 61.2 & 326 & 7.91 & 0.509 \\
+        Adult & BA $\uparrow$ & 0.822 $\pm$ 0.000 & 5/5 & 24.2 & 5.8 & 60.9 & 445 & 10.79 & 0.695 \\
+        MNIST\_784 & BA $\uparrow$ & 0.972 $\pm$ 0.002 & 5/5 & 3.0 & 27.0 & 78.2 & 98 & 2.39 & 0.154 \\
+        California Housing & RMSE $\downarrow$ & 70224 $\pm$ 0 & 5/5 & 30.0 & 0.0 & 17.8 & 322 & 7.81 & 0.503 \\
+        Ames Housing & RMSE $\downarrow$ & 33820 $\pm$ 0 & 5/5 & 30.0 & 0.0 & 9.1 & 660 & 16.01 & 1.031 \\
+        Auto MPG & RMSE $\downarrow$ & 2.615 $\pm$ 0.000 & 5/5 & 30.0 & 0.0 & 3.8 & 668 & 16.20 & 1.044 \\
         \hline
     \end{tabular}
     }
-    \par\smallskip\footnotesize Scores are means $\pm$ standard deviations over the repetitions that produced an eligible model; the number of such repetitions is given in parentheses when lower than five, and -- marks none. BA: balanced accuracy (higher is better); RMSE: root mean squared error in target units (lower is better). All scores are 10-fold cross-validated scores of the selected candidate, i.e.\ the same folds used for selection. Done: repetitions producing an eligible model. Pipeline counts, wall time, tokens, and estimated cost are means per repetition.
+    \par\smallskip\footnotesize Scores are means $\pm$ standard deviations over the repetitions that produced an eligible model; the number of such repetitions is given in parentheses when lower than five, and -- marks none. BA: balanced accuracy (higher is better); RMSE: root mean squared error in target units (lower is better). All scores are 10-fold cross-validated scores of the selected candidate, i.e.\ the same folds used for selection. Done: repetitions producing an eligible model. Pipeline counts, wall time, LLM calls, and estimated tokens and cost are means per repetition. LLM calls are counted exactly from the execution logs; tokens and cost are estimated as calls times the mean per-call usage of a sample of traced calls, at list prices with cached input billed at 10\%.
 \end{table*}

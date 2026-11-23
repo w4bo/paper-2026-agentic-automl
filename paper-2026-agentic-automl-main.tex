@@ -1835,7 +1835,7 @@ and the maximum number of generation and repair attempts.
         Resource limits & 1-hour exploration deadline per run; 30 pipelines (1 without CSP); 8 parallel workers; 10 attempts per pipeline for each repair path; no token limit \\
         Models and software & \texttt{gemini-2.5-flash}, \texttt{gemini-3.1-flash-lite} (Gemini API), temperature 0, requested seed 42; same model for all agents; \ourapproach{} 5.8.2 with an identical source hash in all runs, prompts of that revision; scikit-learn 1.9.1, imbalanced-learn 0.14.2, MLflow 3.17.2, Z3 4.16 \\
         Repetitions & 5 full-system runs per dataset, condition, and backbone, with identical seeds; folds are aggregated within each run \\
-        Execution environment & One Linux container with 16 CPUs and 64~GiB of RAM, used for all campaigns of \ourapproach{} and MLZero; Python 3.12.3; executed between 31 October and 10 November 2026; cost estimated by MLflow tracing from per-token list prices \\
+        Execution environment & One Linux container with 16 CPUs and 64~GiB of RAM, used for all campaigns of \ourapproach{} and MLZero; Python 3.12.3; executed between 31 October and 10 November 2026; \ac{LLM} calls counted from the execution logs, tokens and cost estimated from sampled per-call usage and list prices \\
         \hline
     \end{tabular}
 \end{table}
@@ -2040,11 +2040,27 @@ is supported by the implementation but not used in the campaigns reported here.
 We then report the predictive performance of the selected candidate,
 and the computational efficiency in terms of runtime and number of evaluated pipelines.
 %
-We also report input and output tokens,
+We also report the number of \ac{LLM} calls per run,
 including unsuccessful generation and repair attempts,
-and monetary cost,
-estimated by MLflow tracing from per-token list prices at execution time,
-which bill the input tokens served from the provider's cache at 10\% of the list price.
+counted from the execution logs,
+and the corresponding tokens and monetary cost.
+%
+These are estimated as the number of calls times the mean usage per call
+(input, cached input, and output tokens, reasoning included),
+measured on a sample of traced calls:
+7.9k input tokens (95\% CI 7.2--8.6k), 83\% of them cached, and 1.1k output tokens per call with \textit{Gemini 2.5 Flash},
+from a small sample of 99 calls, all on regression datasets;
+24.1k input tokens (95\% CI 22.6--25.7k), 86\% of them cached, and 144 output tokens per call with \textit{Gemini 3.1 Flash Lite},
+from 1,304 calls.
+%
+Costs use list prices
+(\$0.30 and \$2.50 per million input and output tokens for \textit{Gemini 2.5 Flash}, \$0.25 and \$1.50 for \textit{Gemini 3.1 Flash Lite}),
+billing the input tokens served from the provider's cache at 10\% of the list price,
+for an estimated \$0.0033 (95\% CI 0.0027--0.0040) and \$0.0016 (0.0015--0.0016) per call, respectively.
+%
+Within a backbone,
+estimated tokens and cost are thus proportional to the number of calls,
+so we compare conditions by their calls.
 %
 Elapsed wall time is distinguished from summed component times,
 since parallel workers may overlap.
@@ -2260,9 +2276,11 @@ and differ by at most $0.002$ in balanced accuracy on the other classification o
 %
 Resource profiles differ instead:
 on average,
-a run uses 0.58M tokens and costs \$0.14 with \textit{Gemini 2.5 Flash},
-against 1.74M tokens and \$0.26 with \textit{Gemini 3.1 Flash Lite},
-with similar wall times
+a run makes 287 \ac{LLM} calls with \textit{Gemini 2.5 Flash}
+and 381 with \textit{Gemini 3.1 Flash Lite},
+for an estimated 2.6M tokens and \$0.95 against 9.2M tokens and \$0.60,
+since the calls of the smaller backbone are longer but cheaper per token;
+wall times are similar
 (37 and 34 minutes, respectively).
 %
 \Cref{fig:gemini-time-breakdown} provides a detailed breakdown of the runtime for both models across datasets,
@@ -2323,7 +2341,7 @@ and none of them is selected.
 \ourapproach{} constructs and executes pipelines across all the considered tasks:
 every run of the reference configuration yields an eligible model,
 with scores that are stable across repetitions and nearly identical across backbones,
-at an estimated cost of \$0.14--\$0.26 per run.
+at an estimated cost of \$0.60--\$0.95 per run.
 %
 It is not flawless:
 the generated code deviates from its plan in 20--41\% of the code versions,
@@ -2591,11 +2609,9 @@ where only 16 pipelines are admissible,
 and are slightly worse on \ac{HAR}, MNIST\_784, and Auto MPG.
 %
 The clearest effect of detail is on resources:
-specific specifications reduce the average wall time by 37--43\%
-and the number of timed-out pipelines by a factor of four to six,
-and,
-with \textit{Gemini 3.1 Flash Lite},
-they halve token consumption.
+specific specifications reduce the average wall time by 37--43\%,
+the number of timed-out pipelines by a factor of four to six,
+and the number of \ac{LLM} calls by 8\% (\textit{Gemini 2.5 Flash}) and 23\% (\textit{Gemini 3.1 Flash Lite}).
 %
 Detail barely affects plan fidelity:
 20\% of the code versions deviate from their plan at all three levels with \textit{Gemini 2.5 Flash},
@@ -2609,7 +2625,7 @@ they also remove the classifiers that \textit{Gemini 3.1 Flash Lite} admits for 
 
 \emph{CSP planning.}
 %
-Replacing the solver with a single \ac{LLM}-proposed pipeline reduces the estimated cost per run by a factor of 11--12,
+Replacing the solver with a single \ac{LLM}-proposed pipeline reduces the \ac{LLM} calls per run, and hence the estimated cost, by a factor of 29--38,
 and it is worse than the reference on eight datasets with \textit{Gemini 2.5 Flash} and six with \textit{Gemini 3.1 Flash Lite},
 sometimes dramatically
 (e.g.\ an RMSE of 196844 instead of 33041 on Ames Housing with \textit{Gemini 2.5 Flash},
@@ -2676,7 +2692,7 @@ and slightly better on the ninth.
 %
 It does,
 however,
-reduce the estimated cost per run by 54\% (\textit{Gemini 2.5 Flash}) and 39\% (\textit{Gemini 3.1 Flash Lite}).
+reduce the \ac{LLM} calls per run by 29\% (\textit{Gemini 2.5 Flash}) and 18\% (\textit{Gemini 3.1 Flash Lite}).
 %
 What retries buy is agreement with the judge:
 without them,
@@ -2734,7 +2750,8 @@ respectively,
 and never better.
 %
 The smaller backbone thus depends more heavily on repair,
-which is consistent with its higher token consumption in the reference configuration.
+which is consistent with its larger number of \ac{LLM} calls in the reference configuration
+(381 against 287 per run).
 %
 Abandoned pipelines also shrink the explored space,
 to 5.4 (\textit{Gemini 2.5 Flash}) and 2.2 (\textit{Gemini 3.1 Flash Lite}) fitted structures per run,
@@ -2748,7 +2765,7 @@ The code that survives without repair deviates from its plan no more often than 
 \paragraph{Highlights}
 %GC: new paragraph, replacing the former "Discussion" heading of this subsection.
 No level of specification detail dominates in predictive quality;
-the dataset-specific specifications mainly save time and tokens,
+the dataset-specific specifications mainly save time and \ac{LLM} calls,
 and slightly improve plan fidelity.
 %
 The solver guarantees admissible plans
@@ -2888,13 +2905,14 @@ A run succeeds when it selects a solution with a complete ten-fold evaluation be
 \paragraph{Results}
 % \gcnote{Insert per-dataset and per-backbone results for both systems. ...}
 % \gcnote{Insert test quality versus token consumption for AGE-ML and MLZero, per dataset and backbone. ...}
-%GC: table and figure generated by tables/generate_mlzero_tables.py from the benchmark's paired_cv_scores.csv and the AGE-ML reference runs; "better" uses the rule declared in the protocol (difference larger than the larger sd). Token/cost figures are subject to the accounting check in notes-token-accounting.md (untracked).
+%GC: table and figure generated by tables/generate_mlzero_tables.py from the benchmark's paired_cv_scores.csv and the AGE-ML reference runs; "better" uses the rule declared in the protocol (difference larger than the larger sd). AGE-ML tokens/cost are estimated from exact call counts (tables/ageml-llm-calls.csv, tables/llm_usage.py).
 \input{tables/mlzero-comparison}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/campaign/mlzero-quality-tokens}
-    \caption{Cross-validated score of the selected model versus tokens consumed,
+    \caption{Cross-validated score of the selected model versus tokens consumed
+    (estimated for \ourapproach{}),
     for each run of \ourapproach{} and MLZero,
     per dataset (columns) and backbone (rows).
     The vertical axis is inverted for RMSE, so that higher points are better in every panel;
@@ -2950,21 +2968,26 @@ whereas \ourapproach{} stops once its planned pipelines are explored,
 after 34--37 minutes on average.
 %
 With \textit{Gemini 2.5 Flash},
-\ourapproach{} consumes more tokens than MLZero
-(0.58M against 0.42M per run)
-but costs about a quarter as much
-(\$0.14 against \$0.51):
+\ourapproach{} makes five times as many \ac{LLM} calls as MLZero
+(287 against 53 per run)
+and consumes about six times the tokens
+(an estimated 2.6M against 0.42M),
+but costs less than twice as much
+(\$0.95 against \$0.51):
 most of MLZero's cost comes from its output tokens, mainly reasoning,
 which are the most expensive,
-whereas most of \ourapproach{}'s input is served from the provider's cache,
+whereas most of \ourapproach{}'s input is served from the provider's cache
+(83\%, against 9\% for MLZero),
 because its prompts share long common prefixes.
 %
 With \textit{Gemini 3.1 Flash Lite},
 which reasons less,
-MLZero consumes about a tenth of the tokens of \ourapproach{}
-(0.15M against 1.74M)
-and a fifth of the cost
-(\$0.05 against \$0.26).
+the gap widens:
+\ourapproach{} makes ten times as many calls
+(381 against 39),
+for an estimated 60 times the tokens
+and 13 times the cost
+(\$0.60 against \$0.05).
 %
 These tokens buy different amounts of exploration:
 with \textit{Gemini 2.5 Flash},
@@ -3004,10 +3027,10 @@ such learners can be added to the specification,
 with the same guarantees of admissibility and traceability.
 %
 Finally,
-neither system is uniformly cheaper:
-\ourapproach{} spends fewer dollars with the reasoning backbone,
-MLZero fewer tokens with the smaller one,
-and \ourapproach{}'s tokens buy a much broader and fully traced exploration.
+MLZero is cheaper,
+by a factor of about two with the reasoning backbone and thirteen with the smaller one;
+\ourapproach{} still costs less than a dollar per run,
+and its calls buy a much broader and fully traced exploration.
 
 \subsection{Overall discussion}
 \label{subsec:overall-discussion}
@@ -3029,7 +3052,7 @@ All 90 runs of the reference configuration
 produce an eligible model,
 with cross-validated scores that are stable across repetitions
 and nearly identical across backbones,
-at an average estimated cost of \$0.14--\$0.26 per run.
+at an average estimated cost of \$0.60--\$0.95 per run.
 %
 The exploration is complete within the deadline on the smaller datasets,
 and is truncated on the larger ones,
@@ -3064,7 +3087,7 @@ and the specific ones help on several datasets but are clearly worse on Madelon.
 Their most consistent effect is on resources,
 since dataset-specific specifications reduce wall time, timeouts, and,
 with the smaller backbone,
-tokens.
+\ac{LLM} calls.
 %
 Hence,
 the level of detail is an effective lever on the search,
@@ -3080,7 +3103,7 @@ compared with a single pipeline proposed by the \ac{LLM},
 it yields an eligible model in all runs
 (whereas the proposed pipeline fails to do so in 6 of 45 runs with \textit{Gemini 2.5 Flash}),
 and better scores on most datasets,
-in exchange for an estimated cost 11--12 times higher.
+in exchange for 29--38 times as many \ac{LLM} calls, and hence estimated cost.
 %
 Part of this advantage comes from exploration breadth,
 since the solver lets the system fit about twenty times more structures per run,
@@ -3102,7 +3125,7 @@ which the smaller backbone misjudges on one dataset.
 
 \paragraph{RQ3: Semantic retry}
 Retrying after semantic rejections does not affect predictive quality,
-but costs 39--54\% more per run.
+but requires 22--42\% more \ac{LLM} calls per run.
 %
 Its benefit is that every executed script is accepted by the judge,
 whereas without retries about one fifth of the completed pipelines,
@@ -3169,14 +3192,14 @@ MLZero is better on the two housing datasets
 and, with \textit{Gemini 3.1 Flash Lite}, slightly better on four classification datasets,
 gains that we attribute to the learners of the AutoGluon toolkit rather than to the agentic architecture.
 %
-Neither system is uniformly cheaper:
-\ourapproach{} costs about a quarter as much with \textit{Gemini 2.5 Flash},
-MLZero about a fifth as much with \textit{Gemini 3.1 Flash Lite},
+MLZero is cheaper,
+by a factor of about two with \textit{Gemini 2.5 Flash} and thirteen with \textit{Gemini 3.1 Flash Lite},
 while exploring far fewer candidates.
 %
 Within \ourapproach{},
 the smaller backbone reaches the same scores as the larger one,
-at about three times the tokens and twice the estimated cost,
+with a third more \ac{LLM} calls,
+although at a lower estimated cost given its lower prices,
 which suggests that the architecture sustains predictive quality with a smaller backbone by spending more on repair.
 
 A positive semantic judgement does not establish code correctness,
@@ -3228,6 +3251,9 @@ MLZero receives no specification,
 so its compliance with one is not assessed;
 MLZero had to be adapted to the common evaluation protocol;
 and only its \textit{Gemini 2.5 Flash} runs were independently audited.
+%
+The tokens and cost of \ourapproach{} are estimated from exact call counts and a sample of traced calls,
+which is small for \textit{Gemini 2.5 Flash} and does not capture differences in usage per call across datasets and conditions.
 %
 Five repetitions with shared seeds and folds do not support significance tests,
 so we report differences only when they exceed the variability across repetitions.
@@ -3432,7 +3458,7 @@ that \ac{CSP}-based planning and runtime repair are key to reliability,
 and that semantic retries trade cost for agreement with the judge rather than for predictive quality.
 %
 A smaller backbone reaches the same scores,
-at a higher token consumption.
+at the price of more \ac{LLM} calls.
 %
 % \gcnote{Complete the empirical conclusions from the answers to RQ0--RQ5 in \Cref{sec:experimental-evaluation}.}
 %GC: added the conclusions supported by RQ0--RQ4 and the HAMLET part of RQ5.
@@ -3443,7 +3469,9 @@ Compared with MLZero under the same protocol and backbones,
 while MLZero reaches better scores on some datasets,
 chiefly the regression ones,
 thanks to the richer learners of the AutoGluon toolkit,
-which a specification could equally admit.
+which a specification could equally admit,
+and is cheaper,
+whereas \ourapproach{} spends more \ac{LLM} calls on a broader and fully traced exploration.
 
 Summarising,
 the main contributions of this work are the following:
