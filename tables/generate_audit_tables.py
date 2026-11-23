@@ -301,7 +301,7 @@ import matplotlib.ticker  # noqa: E402
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-BLUE, ORANGE, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#e4e3df"  # validated on white
+PURPLE, GREEN, INK, MUTED, GRID = "#414487", "#35b779", "#0b0b0b", "#52514e", "#e4e3df"  # viridis(0.2), viridis(0.7)
 plt.rcParams.update({
     "font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 8,
     "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
@@ -310,7 +310,7 @@ plt.rcParams.update({
 fig, (a, b) = plt.subplots(1, 2, figsize=(3.4, 2.3), sharey=True, gridspec_kw={"wspace": 0.12})
 ys = list(range(len(CONDITIONS)))[::-1]
 for i, (key, (_, label)) in enumerate(BACKBONES.items()):
-    colour, off = (BLUE, 0.18) if i == 0 else (ORANGE, -0.18)
+    colour, off = (PURPLE, 0.18) if i == 0 else (GREEN, -0.18)
     for y, cond in zip(ys, CONDITIONS):
         r = DATA[key][cond]
         a.barh(y + off, 100 * r["deviating"] / r["versions"], height=0.34, color=colour, edgecolor="white", linewidth=1,

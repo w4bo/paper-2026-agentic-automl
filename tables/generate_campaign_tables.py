@@ -228,7 +228,7 @@ from matplotlib.lines import Line2D  # noqa: E402
 
 FIGURES = OUT.parent / "figures" / "campaign"
 FIGURES.mkdir(parents=True, exist_ok=True)
-BLUE, ORANGE, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#e4e3df"  # validated on white
+PURPLE, GREEN, INK, MUTED, GRID = "#414487", "#35b779", "#0b0b0b", "#52514e", "#e4e3df"  # viridis(0.2), viridis(0.7)
 plt.rcParams.update({
     "font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 8,
     "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
@@ -250,8 +250,8 @@ def time_breakdown(camp):
     for y, ds in zip(ys, DATASETS):
         g = sel(camp, "baseline", ds)
         llm, train, wall = (st.mean(r[k] for r in g) / 60 for k in ("llm", "train", "wall"))
-        ax.barh(y, llm, height=0.6, color=BLUE, edgecolor="white", linewidth=1)
-        ax.barh(y, train, left=llm, height=0.6, color=ORANGE, edgecolor="white", linewidth=1)
+        ax.barh(y, llm, height=0.6, color=PURPLE, edgecolor="white", linewidth=1)
+        ax.barh(y, train, left=llm, height=0.6, color=GREEN, edgecolor="white", linewidth=1)
         ax.plot(wall, y, marker="D", markersize=4.5, color=INK, markeredgecolor="white", markeredgewidth=0.8)
     ax.set_yticks(list(ys), [NAMES[d] for d in DATASETS])
     ax.set_xlabel("Minutes (mean over 5 runs)")
@@ -260,8 +260,8 @@ def time_breakdown(camp):
     ax.xaxis.grid(True, color=GRID, linewidth=0.6)
     ax.set_axisbelow(True)
     ax.legend(handles=[
-        plt.Rectangle((0, 0), 1, 1, color=BLUE, label="LLM inference (summed over workers)"),
-        plt.Rectangle((0, 0), 1, 1, color=ORANGE, label="ML training (summed over workers)"),
+        plt.Rectangle((0, 0), 1, 1, color=PURPLE, label="LLM inference (summed over workers)"),
+        plt.Rectangle((0, 0), 1, 1, color=GREEN, label="ML training (summed over workers)"),
         Line2D([], [], marker="D", linestyle="", color=INK, markersize=4.5, label="Wall time"),
     ], loc="lower center", bbox_to_anchor=(0.4, 1.0), ncol=2, fontsize=7, handlelength=1.2, columnspacing=1)
     name = f"time-breakdown-{camp.split('-hamlet')[0]}.pdf"
@@ -272,7 +272,7 @@ def time_breakdown(camp):
 
 def specification_effects():
     """Improvement over the general specification: Δ balanced accuracy, or relative RMSE reduction (%)."""
-    variants = [("specification-poor", "Poor", BLUE), ("specification-specific", "Specific", ORANGE)]
+    variants = [("specification-poor", "Poor", PURPLE), ("specification-specific", "Specific", GREEN)]
     markers = dict(zip(BACKBONES, ("o", "^")))
     panels = [(CLASSIFICATION, "Δ balanced accuracy vs. general", (-0.10, 0.03)),
               (REGRESSION, "RMSE reduction vs. general (%)", None)]
@@ -310,8 +310,8 @@ def specification_effects():
         if xlim:
             ax.set_xlim(*xlim)
     axes[0].legend(handles=[
-        Line2D([], [], marker="s", linestyle="", color=BLUE, label="Poor specification"),
-        Line2D([], [], marker="s", linestyle="", color=ORANGE, label="Specific specification"),
+        Line2D([], [], marker="s", linestyle="", color=PURPLE, label="Poor specification"),
+        Line2D([], [], marker="s", linestyle="", color=GREEN, label="Specific specification"),
         Line2D([], [], marker="o", linestyle="", color=MUTED, label=BACKBONES[next(iter(BACKBONES))]),
         Line2D([], [], marker="^", linestyle="", color=MUTED, label=list(BACKBONES.values())[1]),
     ], loc="lower center", bbox_to_anchor=(0.4, 1.0), ncol=2, fontsize=7, handlelength=1, columnspacing=1)

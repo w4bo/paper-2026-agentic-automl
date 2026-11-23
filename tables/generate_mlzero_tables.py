@@ -163,7 +163,7 @@ def report():
 def figure():
     import matplotlib.pyplot as plt
 
-    BLUE, ORANGE, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#e4e3df"  # validated on white
+    PURPLE, GREEN, INK, MUTED, GRID = "#414487", "#35b779", "#0b0b0b", "#52514e", "#e4e3df"  # viridis(0.2), viridis(0.7)
     plt.rcParams.update({
         "font.family": "serif", "font.serif": ["STIX Two Text", "STIXGeneral", "DejaVu Serif"], "mathtext.fontset": "stix",
         "font.size": 7, "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
@@ -171,7 +171,7 @@ def figure():
     })
     bbs = list(BACKBONES)
     fig, axes = plt.subplots(len(bbs), len(DATASETS), figsize=(7.2, 2.9), sharex=True, sharey="col")
-    style = {"AGE-ML": (BLUE, "o", "AGE-ML"), "MLZero": (ORANGE, "s", "MLZero")}
+    style = {"AGE-ML": (PURPLE, "o", "AGE-ML"), "MLZero": (GREEN, "s", "MLZero")}
     for j, (ds, name) in enumerate(DATASETS.items()):
         for i, bb in enumerate(bbs):
             ax = axes[i, j]
@@ -191,7 +191,7 @@ def figure():
             ax = axes[i, j]
             lo = ax.get_ylim()[0]
             failed = [r for r in sel(bb, "MLZero", ds) if r["score"] is None]
-            ax.scatter([r["tokens"] / 1e6 for r in failed], [lo] * len(failed), s=16, marker="x", color=ORANGE,
+            ax.scatter([r["tokens"] / 1e6 for r in failed], [lo] * len(failed), s=16, marker="x", color=GREEN,
                        linewidth=0.8, clip_on=False, zorder=4)
     for i, bb in enumerate(bbs):
         axes[i, 0].set_ylabel(bb, fontsize=7)
@@ -201,9 +201,9 @@ def figure():
         ax.set_xticks([0.1, 10]); ax.set_xticklabels(["0.1", "10"])
         ax.xaxis.set_minor_formatter(plt.NullFormatter())
     from matplotlib.lines import Line2D
-    fig.legend(handles=[Line2D([], [], marker="o", linestyle="", color=BLUE, label="AGE-ML"),
-                        Line2D([], [], marker="s", linestyle="", color=ORANGE, label="MLZero"),
-                        Line2D([], [], marker="x", linestyle="", color=ORANGE, label="MLZero, no valid model")],
+    fig.legend(handles=[Line2D([], [], marker="o", linestyle="", color=PURPLE, label="AGE-ML"),
+                        Line2D([], [], marker="s", linestyle="", color=GREEN, label="MLZero"),
+                        Line2D([], [], marker="x", linestyle="", color=GREEN, label="MLZero, no valid model")],
                loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.05), fontsize=7)
     fig.tight_layout(w_pad=0.3, h_pad=0.6)
     fig.savefig(FIGURES / "mlzero-quality-tokens.pdf", bbox_inches="tight")
