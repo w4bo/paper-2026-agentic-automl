@@ -249,7 +249,8 @@ write("audit-reference",
            "Dev.: code versions with at least one deviation, among the distinct versions registered and resolved by the audit. "
            "Unpl.: versions containing a component absent from the plan. Hyp.: versions passing a hyper-parameter value other than the planned one. "
            "No version reorders the planned steps; the other kinds of deviation "
-           "(planned learner of the wrong task, planned component missing from the code) occur only with \\textit{Gemini 3.1 Flash Lite} on Ames Housing.")
+           "(planned learner of the wrong task, planned component missing from the code) occur only with \\textit{Gemini 3.1 Flash Lite} on Ames Housing.",
+      resize=False)
 
 # All conditions: specification compliance, plan fidelity, and coverage (variational analysis).
 body = []
@@ -271,8 +272,7 @@ write("audit-conditions",
            "Sel.\\ viol.\\ spec: selected models whose implemented pipeline (planned components, minus missing ones, plus unplanned ones) violates it. "
            "Sel.\\ dev.\\ plan: selected models with at least one detected deviation from their plan; the denominators count runs with a selected model. "
            "Versions dev.\\ plan: share of the distinct audited code versions deviating from their plan. "
-           "Structures and configurations: distinct pipeline structures and (structure, hyper-parameter) assignments with at least one successful fit, per run.",
-      resize=False)
+           "Structures and configurations: distinct pipeline structures and (structure, hyper-parameter) assignments with at least one successful fit, per run.")
 
 # Judge verdicts vs audit, without semantic retry.
 body = []

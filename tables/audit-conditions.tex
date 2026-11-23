@@ -4,7 +4,7 @@
     \centering
     \caption{Specification compliance, plan fidelity, and search coverage per condition and backbone (RQ1--RQ4), from the static audit of the generated code, over nine datasets and five repetitions (45 runs per row).}
     \label{tab:audit-conditions}
-    % \resizebox{\linewidth}{!}{
+    \resizebox{\linewidth}{!}{
     \begin{tabular}{lcccccc}
         \hline
         Condition & Plan viol.\ spec & Sel.\ viol.\ spec & Sel.\ dev.\ plan & Versions dev.\ plan (\%) & Structures/run & Configurations/run \\
@@ -26,6 +26,6 @@
         No runtime retry & 5/45 & 15/35 & 15/35 & 36 & 2.2 & 8.8 \\
         \hline
     \end{tabular}
-    % }
+    }
     \par\smallskip\footnotesize Plan viol.\ spec: runs in which at least one planned pipeline violates the condition's specification. Sel.\ viol.\ spec: selected models whose implemented pipeline (planned components, minus missing ones, plus unplanned ones) violates it. Sel.\ dev.\ plan: selected models with at least one detected deviation from their plan; the denominators count runs with a selected model. Versions dev.\ plan: share of the distinct audited code versions deviating from their plan. Structures and configurations: distinct pipeline structures and (structure, hyper-parameter) assignments with at least one successful fit, per run.
 \end{table*}
