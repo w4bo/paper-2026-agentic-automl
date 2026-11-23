@@ -2780,7 +2780,8 @@ without re-executing HAMLET's implementation.
 % \gcnote{Verify the exact fold construction, inner validation split, and wall-clock limit
 % against the published HAMLET protocol and experiment configurations.}
 %GC: verified against the HAMLET paper (FGCS 2023, Sect. 5): same OpenML IDs (Table 3), balanced accuracy, one hour per dataset split into 4 runs of 900 s with knowledge augmentation in between (baseline: one 3600 s run), MNIST not reported. Our side: 10 folds without shuffling, no inner split, 1 h exploration deadline. The paper does not state HAMLET's fold construction: left as a sidenote below.
-\gcsidenote{HAMLET's paper does not state its fold construction: confirm from the HAMLET code that it matches our 10 unshuffled folds.}
+% \gcsidenote{HAMLET's paper does not state its fold construction: confirm from the HAMLET code that it matches our 10 unshuffled folds.}
+%GC: confirmed from the HAMLET code (github.com/QueueInc/HAMLET, tag 1.0.0 used by the published experiments, automl/hamlet/objective.py): each candidate is scored with sklearn cross_validate(cv=10), i.e. StratifiedKFold(10, shuffle=False), with a 900 s timeout, on pre-downloaded CSVs (resources/datasets/<id>.csv) whose rows match the OpenML data row by row for all five datasets (checked); the reported best is the max mean CV score over the evaluated configurations (HAMLET-FGCS2022 automl/post_processor/summarizer.py). Runs: seed 42, single run; baseline/pkb 1x3600 s with at most 500 configurations, ika/pkb_ika 4x900 s with at most 125 each (scripts/run_experiments.sh).
 %
 HAMLET evaluates five classification datasets from OpenML
 -- Wilt, Texture, Madelon, \ac{HAR}, and Adult --
@@ -2790,9 +2791,15 @@ split into four runs of 15 minutes interleaved with knowledge augmentation;
 it also considers MNIST\_784,
 but does not report results for it.
 %
+HAMLET's implementation~\cite{FranciaGP23} scores each candidate pipeline
+by its mean balanced accuracy over ten stratified, unshuffled folds of the whole dataset,
+and reports the best such score found within the budget,
+in a single run.
+%
 Accordingly,
 we run \ourapproach{} on the same OpenML datasets,
-with ten-fold cross-validation,
+with the same ten folds%
+\footnote{The data files of the two systems hold the same rows in the same order, and both use scikit-learn's unshuffled stratified ten-fold splitter, hence the folds coincide.},
 balanced accuracy as the selection metric,
 and a one-hour exploration deadline per run.
 %
@@ -2814,27 +2821,30 @@ noting that matching the documented setup does not control differences in hardwa
 % \end{table}
 %GC: replaced by tables/campaign-hamlet.tex: published HAMLET values in their own column, AGE-ML mean +/- sd over 5 repetitions for both backbones; protocol differences stated in the table note and in the text. HAMLET values come from age-ml resources/paper-analysis-reference.json (transcribed from our older draft): they coincide with the top ticks of Fig. 6 of the HAMLET paper, which publishes no table (see sidenote).
 \input{tables/campaign-hamlet}
-\gcsidenote{HAMLET scores are read off plots (Fig.~6 of the HAMLET paper, whose Fig.~7 shows slightly lower values): replace them with exact values from HAMLET's raw results.}
+% \gcsidenote{HAMLET scores are read off plots (Fig.~6 of the HAMLET paper, whose Fig.~7 shows slightly lower values): replace them with exact values from HAMLET's raw results.}
+%GC: raw HAMLET results are not available (not released in either HAMLET repository); the table note, the highlights, and the limitations now state that HAMLET values are read from the published plots and are approximate, and the discussion no longer relies on differences below the plots' resolution.
+\gcsidenote{@Francia: if better details on HAMLET's runs become available (exact best balanced accuracy per dataset and knowledge setting, or the runs' output files), we can replace the values read from the plots of~\cite{FranciaGP23}.}
 
 \paragraph{Highlights}
 % \gcnote{Discuss the observed predictive differences on compatible tasks,
 % with the limits imposed by using published HAMLET scores.}
 %GC: discussion written from tables/campaign-hamlet.tex.
 On four of the five datasets,
-\ourapproach{} is within $0.002$ balanced accuracy of the published HAMLET results with both backbones,
-matching them on Texture and Madelon;
+\ourapproach{} reaches the published HAMLET results with both backbones,
+within the precision with which they can be read from the published plots;
 on Adult,
-it is higher by $0.015$--$0.017$.
+it is higher by about $0.015$.
 %
 We read these results as parity with a knowledge-guided \ac{AutoML} system under a comparable budget,
 rather than as an improvement:
 the differences are small,
-HAMLET's values are single published figures without uncertainty,
+HAMLET's values are approximate readings of published plots,
+from a single run per dataset and without uncertainty,
 taken as the best across its settings,
 and the two systems differ in search spaces, hardware, and software versions.
 %
 Moreover,
-our reported score is the cross-validated score that also drove the selection,
+in both systems the reported score is the cross-validated score that also drove the selection,
 and is therefore optimistic with respect to unseen data.
 
 \subsubsection{MLZero}
@@ -3215,7 +3225,7 @@ even under the same configuration.
 While experiment tracking mitigates this issue, it does not fully guarantee determinism.
 
 %
-The comparison with HAMLET relies on published scores rather than a joint execution of both systems,
+The comparison with HAMLET relies on scores read from its published plots rather than on a joint execution of both systems,
 and the comparison with MLZero concerns one selected agentic baseline rather than the entire state of the art.
 %
 Moreover,
