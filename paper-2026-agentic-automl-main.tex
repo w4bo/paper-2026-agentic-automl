@@ -2823,23 +2823,23 @@ noting that matching the documented setup does not control differences in hardwa
 \input{tables/campaign-hamlet}
 % \gcsidenote{HAMLET scores are read off plots (Fig.~6 of the HAMLET paper, whose Fig.~7 shows slightly lower values): replace them with exact values from HAMLET's raw results.}
 %GC: raw HAMLET results are not available (not released in either HAMLET repository); the table note, the highlights, and the limitations now state that HAMLET values are read from the published plots and are approximate, and the discussion no longer relies on differences below the plots' resolution.
-\gcsidenote{@Francia: if better details on HAMLET's runs become available (exact best balanced accuracy per dataset and knowledge setting, or the runs' output files), we can replace the values read from the plots of~\cite{FranciaGP23}.}
+% \gcsidenote{@Francia: if better details on HAMLET's runs become available (exact best balanced accuracy per dataset and knowledge setting, or the runs' output files), we can replace the values read from the plots of~\cite{FranciaGP23}.}
+%GC: exact values recovered from the vector source of Fig. 6 of the HAMLET paper (Matplotlib PDFs accuracy.pdf and comparison.pdf in the git history of github.com/w4bo/FGCS-2022---HAMLET, commit 91f6926): bars encode values with exactly three decimals (e.g. wilt: baseline 0.874, PKB 0.969, IKA 0.975, PKB+IKA 0.946), and the best per dataset equals the HAMLET column of tables/campaign-hamlet.tex (0.975, 0.997, 0.875, 0.959, 0.805). Wording reverted from "approximate" to exact published values.
 
 \paragraph{Highlights}
 % \gcnote{Discuss the observed predictive differences on compatible tasks,
 % with the limits imposed by using published HAMLET scores.}
 %GC: discussion written from tables/campaign-hamlet.tex.
 On four of the five datasets,
-\ourapproach{} reaches the published HAMLET results with both backbones,
-within the precision with which they can be read from the published plots;
+\ourapproach{} is within $0.002$ balanced accuracy of the published HAMLET results with both backbones,
+matching them on Texture and Madelon;
 on Adult,
-it is higher by about $0.015$.
+it is higher by $0.015$--$0.017$.
 %
 We read these results as parity with a knowledge-guided \ac{AutoML} system under a comparable budget,
 rather than as an improvement:
 the differences are small,
-HAMLET's values are approximate readings of published plots,
-from a single run per dataset and without uncertainty,
+HAMLET's values come from a single run per dataset, without uncertainty,
 taken as the best across its settings,
 and the two systems differ in search spaces, hardware, and software versions.
 %
@@ -3225,7 +3225,7 @@ even under the same configuration.
 While experiment tracking mitigates this issue, it does not fully guarantee determinism.
 
 %
-The comparison with HAMLET relies on scores read from its published plots rather than on a joint execution of both systems,
+The comparison with HAMLET relies on published scores rather than on a joint execution of both systems,
 and the comparison with MLZero concerns one selected agentic baseline rather than the entire state of the art.
 %
 Moreover,

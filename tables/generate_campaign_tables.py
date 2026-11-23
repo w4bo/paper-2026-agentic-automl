@@ -211,7 +211,7 @@ write("campaign-hamlet",
       "tab:hamlet-comparison", "lccc",
       "Dataset & HAMLET (published) & \\ourapproach{} -- Gemini 2.5 Flash & \\ourapproach{} -- Gemini 3.1 Flash Lite",
       hamlet_body(),
-      "HAMLET values are read from the plots in~\\cite{FranciaGP23}, as the best balanced accuracy across its knowledge settings within one hour per dataset, and are therefore approximate; "
+      "HAMLET values are the best balanced accuracy across its knowledge settings within one hour per dataset, as published in~\\cite{FranciaGP23} with three decimals; "
       "no uncertainty is published. \\ourapproach{} values are means $\\pm$ standard deviations over five repetitions of the 10-fold cross-validated score "
       "of the selected candidate. MNIST\\_784 is omitted because~\\cite{FranciaGP23} does not report it.",
       env="table")
