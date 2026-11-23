@@ -228,7 +228,7 @@ from matplotlib.lines import Line2D  # noqa: E402
 
 FIGURES = OUT.parent / "figures" / "campaign"
 FIGURES.mkdir(parents=True, exist_ok=True)
-PURPLE, GREEN, INK, MUTED, GRID = "#414487", "#35b779", "#0b0b0b", "#52514e", "#e4e3df"  # viridis(0.2), viridis(0.7)
+PURPLE, TEAL, GREEN, INK, MUTED, GRID = "#414487", "#2a788e", "#35b779", "#0b0b0b", "#52514e", "#e4e3df"  # viridis(0.2, 0.45, 0.7)
 plt.rcParams.update({
     "font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 8,
     "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
@@ -270,55 +270,64 @@ def time_breakdown(camp):
     return name
 
 
-def specification_effects():
-    """Improvement over the general specification: Δ balanced accuracy, or relative RMSE reduction (%)."""
-    variants = [("specification-poor", "Poor", PURPLE), ("specification-specific", "Specific", GREEN)]
+def effects(name, reference, ref_name, variants, xlims, size):
+    """Improvement over the reference: Δ balanced accuracy, or relative RMSE reduction (%).
+
+    Values beyond the axis are arrows with their value; conditions without any eligible model are crosses at the edge."""
     markers = dict(zip(BACKBONES, ("o", "^")))
-    panels = [(CLASSIFICATION, "Δ balanced accuracy vs. general", (-0.10, 0.03)),
-              (REGRESSION, "RMSE reduction vs. general (%)", None)]
-    fig, axes = plt.subplots(2, 1, figsize=(3.4, 4.4), gridspec_kw=dict(height_ratios=[len(CLASSIFICATION), len(REGRESSION)]))
+    panels = [(CLASSIFICATION, f"Δ balanced accuracy vs. {ref_name}", xlims[0]),
+              (REGRESSION, f"RMSE reduction vs. {ref_name} (%)", xlims[1])]
+    step = 0.6 / (len(variants) * len(BACKBONES) - 1)
+    fig, axes = plt.subplots(2, 1, figsize=size, gridspec_kw=dict(height_ratios=[len(CLASSIFICATION), len(REGRESSION)]))
     for ax, (datasets, label, xlim) in zip(axes, panels):
         ys = range(len(datasets))[::-1]
         for y, ds in zip(ys, datasets):
-            offset = -0.3
+            offset = 0.3
             for cond, _, color in variants:
                 for camp in BACKBONES:
-                    v, g = scores(camp, cond, ds), scores(camp, "baseline", ds)
-                    if not v:
-                        offset += 0.2
+                    v, g = scores(camp, cond, ds), scores(camp, reference, ds)
+                    yy = y + offset
+                    offset -= step
+                    if not v:  # no eligible model in any repetition
+                        ax.plot(xlim[0], yy, marker="x", color=color, markersize=4, markeredgewidth=1, clip_on=False)
                         continue
                     sd = (st.pstdev(v) ** 2 + st.pstdev(g) ** 2) ** 0.5 if len(v) > 1 else 0
-                    if ds in REGRESSION:  # positive = better, as a percentage of the general RMSE
+                    if ds in REGRESSION:  # positive = better, as a percentage of the reference RMSE
                         x, sd = 100 * (st.mean(g) - st.mean(v)) / st.mean(g), 100 * sd / st.mean(g)
                     else:
                         x = st.mean(v) - st.mean(g)
-                    yy = y + offset
-                    if xlim and x < xlim[0]:  # out of range: arrow at the edge, value as text
-                        ax.plot(xlim[0], yy, marker="<", color=color, markersize=5)
-                        ax.annotate(f"{x:+.2f}".replace("-", "\u2212"), (xlim[0], yy), xytext=(5, 0), textcoords="offset points",
-                                    fontsize=6, color=MUTED, va="center")
+                    if x < xlim[0]:  # out of range: arrow at the edge, value as text
+                        ax.plot(xlim[0], yy, marker="<", color=color, markersize=4)
+                        ax.annotate((f"{x:+.0f}%" if ds in REGRESSION else f"{x:+.2f}").replace("-", "\u2212"), (xlim[0], yy),
+                                    xytext=(4, 0), textcoords="offset points", fontsize=5.5, color=MUTED, va="center")
                     else:
-                        ax.errorbar(x, yy, xerr=sd, fmt=markers[camp], color=color, markersize=4,
-                                    elinewidth=0.8, capsize=0, markeredgecolor="white", markeredgewidth=0.6)
-                    offset += 0.2
+                        ax.errorbar(x, yy, xerr=sd, fmt=markers[camp], color=color, markersize=3.5,
+                                    elinewidth=0.8, capsize=0, markeredgecolor="white", markeredgewidth=0.5)
         ax.axvline(0, color=MUTED, linewidth=0.8)
         ax.set_yticks(list(ys), [NAMES[d] for d in datasets])
-        ax.set_ylim(-0.6, len(datasets) - 0.4)
+        ax.set_ylim(-0.5, len(datasets) - 0.5)
         ax.set_xlabel(label)
         ax.xaxis.grid(True, color=GRID, linewidth=0.6)
         ax.set_axisbelow(True)
-        if xlim:
-            ax.set_xlim(*xlim)
-    axes[0].legend(handles=[
-        Line2D([], [], marker="s", linestyle="", color=PURPLE, label="Poor specification"),
-        Line2D([], [], marker="s", linestyle="", color=GREEN, label="Specific specification"),
-        Line2D([], [], marker="o", linestyle="", color=MUTED, label=BACKBONES[next(iter(BACKBONES))]),
-        Line2D([], [], marker="^", linestyle="", color=MUTED, label=list(BACKBONES.values())[1]),
-    ], loc="lower center", bbox_to_anchor=(0.4, 1.0), ncol=2, fontsize=7, handlelength=1, columnspacing=1)
+        ax.set_xlim(*xlim)
+    handles = [Line2D([], [], marker="s", linestyle="", color=c, label=l) for _, l, c in variants]
+    handles += [Line2D([], [], marker=m, linestyle="", color=MUTED, label=b) for b, m in zip(BACKBONES.values(), ("o", "^"))]
+    if any(not scores(camp, cond, ds) for cond, _, _ in variants for camp in BACKBONES for ds in DATASETS):
+        handles.append(Line2D([], [], marker="x", linestyle="", color=MUTED, label="No eligible model"))
+    axes[0].legend(handles=handles, loc="lower center", bbox_to_anchor=(0.4, 1.0), ncol=2, fontsize=7,
+                   handlelength=1, columnspacing=1)
     fig.tight_layout(h_pad=1.2)
-    fig.savefig(FIGURES / "specification-effects.pdf", bbox_inches="tight")
+    fig.savefig(FIGURES / name, bbox_inches="tight")
     plt.close(fig)
-    return "specification-effects.pdf"
+    return name
 
 
-print("written:", [time_breakdown(c) for c in BACKBONES] + [specification_effects()])
+print("written:", [time_breakdown(c) for c in BACKBONES] + [
+    effects("specification-effects.pdf", "baseline", "general",
+            [("specification-poor", "Poor specification", PURPLE), ("specification-specific", "Specific specification", GREEN)],
+            ((-0.10, 0.03), (-6, 20)), (3.4, 4.4)),
+    effects("component-effects.pdf", "baseline", "reference",
+            [("no-csp", "No CSP", PURPLE), ("validation-no-semantic-retry", "No semantic retry", TEAL),
+             ("validation-no-execution-retry", "No runtime retry", GREEN)],
+            ((-0.28, 0.03), (-40, 15)), (3.4, 5.2)),
+])

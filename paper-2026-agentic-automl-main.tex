@@ -2474,9 +2474,9 @@ but this study does not measure their usefulness to users or the benefits of int
 \subsubsection{Results}
 \label{subsubsec:variation-results}
 
-\Cref{tab:specification-variation,tab:component-variation} report the predictive outcomes of the internal variation studies,
-\Cref{tab:variation-resources} reports completion, failures, semantic rejections, and resource consumption for all conditions,
-while \Cref{fig:specification-variation} shows the predictive effects of specification detail.
+\Cref{tab:specification-variation,fig:specification-variation} report the predictive outcomes of specification detail,
+and \Cref{fig:component-variation} those of the other single-factor variants,
+while \Cref{tab:variation-resources} reports completion, failures, semantic rejections, and resource consumption for all conditions.
 %
 \Cref{tab:audit-conditions} and \Cref{fig:plan-fidelity} report the outcomes of the static audit and the search coverage for all conditions,
 and \Cref{tab:audit-judge} relates the judge's verdicts to the audit.
@@ -2522,7 +2522,22 @@ and \Cref{tab:audit-judge} relates the judge's verdicts to the audit.
 %     Report attempted/completed counts, rejection and runtime-failure rates, recovery rates, audited compliance, test quality with uncertainty, time, tokens, and cost.}
 % \end{table}
 %GC: replaced by tables/campaign-components.tex (scores per dataset and backbone, reference vs each variant) and tables/campaign-resources.tex (per condition: runs with an eligible model, completed/failed/timed-out pipelines, judge rejections, pipelines executed despite rejection, eligible candidates, wall time, tokens, cost). Not available from the logs: per-attempt recovery rates and audited compliance.
-\input{tables/campaign-components}
+% \input{tables/campaign-components}
+%GC: table converted into fig. component-variation (figures/campaign/component-effects.pdf, same generator); the table file is kept.
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/campaign/component-effects}
+    \caption{Predictive effects of CSP planning, semantic retry, and runtime retry (RQ2--RQ4):
+    difference between each single-factor variant and the reference configuration,
+    per dataset and backbone,
+    as balanced accuracy difference (top) and relative RMSE reduction (bottom),
+    so that positive values are improvements in both panels.
+    Points are means over the runs with an eligible model,
+    bars span the combined standard deviation of the two compared conditions;
+    crosses mark variants with no eligible model in any run,
+    and the arrow marks a value beyond the axis.}
+    \label{fig:component-variation}
+\end{figure}
 \input{tables/campaign-resources}
 \input{tables/audit-conditions}
 \input{tables/audit-judge}
