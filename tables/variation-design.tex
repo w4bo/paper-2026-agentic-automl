@@ -12,7 +12,7 @@
         \hline
         Specification &
         \emph{Poor}: the general specification without the constraints that mention specific operators (per-algorithm rules and shared best practices);
-        \textbf{\emph{general}}: the general-purpose specification used in all other studies;
+        \underline{\emph{general}}: the general-purpose specification used in all other studies;
         \emph{specific}: one specification per dataset, derived from the general one by pruning operators according to deterministic rules on the dataset's meta-features (e.g.\ feature selection only above 20 features, rebalancing only above an imbalance ratio of 1.5), with dataset conditions resolved.
         Budgets, hyper-parameter grids, and the relative ordering of the steps are identical in all levels \\
         CSP planning & \textbf{Solver-based planning of up to 30 admissible pipelines} versus a single pipeline proposed by the \ac{LLM} from the same specification (budgets omitted), with no guarantee that its constraints are satisfied \\
