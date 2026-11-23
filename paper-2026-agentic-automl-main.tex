@@ -28,7 +28,7 @@
 %% Abstract
 \begin{abstract}
 Current \ac{AutoML} systems are largely model-centric:
-they mainly automate algorithm selection and hyperparameter optimisation,
+they mainly automate algorithm selection and hyper-parameter optimisation,
 while treating data-centric choices, workflow knowledge, and decision rationale as external to the automation process.
 %
 This creates a gap between the practical needs of \ac{MLOps} and the principles of data-centric \ac{AI},
@@ -94,7 +94,7 @@ LLMs
 Data-centric \ac{AI} emphasises the improvement of data quality and curation as the primary driver of the performance of machine learning models~\cite{zha2025data}.
 %
 In this paradigm,
-the role of the data scientist extends beyond model selection and hyperparameter tuning to the design of effective data preprocessing, feature engineering, and validation.
+the role of the data scientist extends beyond model selection and hyper-parameter tuning to the design of effective data preprocessing, feature engineering, and validation.
 %
 Injecting domain and a-priori experience into \ac{ML} pipelines is therefore essential.
 %
@@ -124,7 +124,7 @@ handling execution and optimisation while preserving meaningful human control ov
 %
 Despite their empirical effectiveness, many \ac{AutoML} systems~\cite{zha2025data} exhibit a mismatch with data-centric \ac{AI} principles.
 %
-Traditional \ac{AutoML} approaches primarily concentrate on model selection and hyperparameter optimisation,
+Traditional \ac{AutoML} approaches primarily concentrate on model selection and hyper-parameter optimisation,
 often treating the dataset as fixed and immutable.
 %
 While this strategy can yield strong benchmark results,
@@ -234,7 +234,7 @@ than by insufficient model complexity.
 \emph{Data}-centric is opposed to \emph{model}-centric,
 the former focussing on improving the data
 (e.g. via preprocessing),
-rather than merely focussing on hyperparameter tuning and model selection.
+rather than merely focussing on hyper-parameter tuning and model selection.
 
 For example,
 consider a classification task predicting loan approval/denial.
@@ -246,7 +246,7 @@ if the \ac{DT} yields unsatisfactory accuracy,
 we might increase its depth,
 try random forests,
 switch to gradient boosting,
-or tune hyperparameters,
+or tune hyper-parameters,
 so to increase accuracy.
 %
 In a \emph{data}-centric approach,
@@ -300,7 +300,7 @@ remain reproducible and inspectable.
 Most \ac{AutoML} approaches emphasise \ac{HPO} and model selection.
 %
 They mainly improve performance by exploring large spaces of model families,
-preprocessing choices, and validating hyperparameters.
+preprocessing choices, and validating hyper-parameters.
 %
 Although this strategy can achieve strong predictive performance,
 it remains predominantly model-centric:
@@ -664,7 +664,7 @@ data cleaning and transformation,
 augmentation,
 feature engineering,
 model selection,
-hyperparameter tuning, and
+hyper-parameter tuning, and
 cross-validation.
 %, and sometimes ensembling.
 %
@@ -684,7 +684,7 @@ This limits
   \item reproducibility, because the process that produced a model is difficult to reconstruct.
 \end{inlinelist}
 %
-Although \ac{AutoML} has substantially advanced algorithm selection and hyperparameter tuning,
+Although \ac{AutoML} has substantially advanced algorithm selection and hyper-parameter tuning,
 and \ac{MLOps} has improved orchestration, traceability, and lifecycle management,
 neither perspective fully supports the explicit representation, execution, and explanation of data-science knowledge across the whole workflow.
 %
@@ -710,7 +710,7 @@ Such a language should let practitioners specify and revise:
     \item the algorithms or procedures implementing each step,
     e.g., missing-value imputation, one-hot encoding, or model families;
     %
-    \item the corresponding hyperparameters,
+    \item the corresponding hyper-parameters,
     e.g., imputation strategy or the value of $k$ in $k$-NN;
     %
     \item the conditions under which choices are required, forbidden, or preferable,
@@ -723,7 +723,7 @@ Problem \ref{prob:workflow-automation} concerns the execution of workflows defin
 Given a dataset and a predictive goal,
 the system should determine which steps to perform,
 which algorithms to instantiate,
-and which hyperparameters to select.
+and which hyper-parameters to select.
 %
 Operationally,
 the workflow is a computational process that takes an \ac{ML} problem instance as input and returns a trained model together with the artefacts required for evaluation and deployment.
@@ -772,7 +772,7 @@ Problem \ref{prob:workflow-automation} is addressed by operationalising the spec
 %
 The agent parses the specification,
 adapts it to the current \ac{ML} task,
-uses symbolic reasoning to select admissible steps, algorithms, and hyperparameters,
+uses symbolic reasoning to select admissible steps, algorithms, and hyper-parameters,
 and relies on \ac{LLM}-based reasoning to generate executable \ac{ML} pipeline code.
 %
 The generated code is then executed to train, evaluate, and select models.
@@ -897,7 +897,7 @@ $<\ \subseteq \mathcal{S} \times \mathcal{S}$,
 where $s_i < s_j$ means that $s_i$ must precede $s_j$ whenever both steps occur in the same pipeline.
 %
 At execution time,
-the system generates candidate pipelines compatible with $<$ and with the remaining constraints.
+the system generates pipelines compatible with $<$ and with the remaining constraints.
 
 The \texttt{ordering} section provides two equivalent syntactic forms:
 \begin{inlinelist}
@@ -960,7 +960,7 @@ In concrete syntax,
 constraints are YAML blocks of the form
 \texttt{\{if: $k_c$, require: $k_r$, forbid: $k_f$\}} (see \Cref{lst:spec-constraints}).
 
-Conditions may refer either to the candidate pipeline or to the dataset.
+Conditions may refer either to the pipeline or to the dataset.
 %
 Pipeline-level conditions include step names and step--candidate pairs,
 such as \texttt{\{step: classification\}} or \texttt{\{step: \{classification: knn\}\}}.
@@ -988,7 +988,7 @@ choosing \texttt{knn} for \texttt{classification} may require \texttt{normalisat
 while choosing a neural model may forbid \texttt{discretisation}.
 %
 Thus,
-constraints provide the main interface for injecting domain knowledge into the generation and pruning of candidate pipelines.
+constraints provide the main interface for injecting domain knowledge into the generation and pruning of pipelines.
 %
 % GC: If the final version needs to save space, examples of concrete constraints can be moved to an appendix while keeping the formal definition here.
 %
@@ -1024,12 +1024,12 @@ Reaching any budget bound terminates the corresponding execution phase and retur
 
 \Cref{lst:spec-ordering} describes the execution order of steps.
 It specifies that the pipeline must first perform \textit{imputation} to handle missing data, then apply \textit{normalisation} to scale the features, and afterward execute the \textit{features} step for feature engineering or feature selection.
-The configuration also enforces that the \textit{features} step must occur before either a \textit{classification} or a \textit{regression} model is applied.
+The specification also enforces that the \textit{features} step must occur before either a \textit{classification} or a \textit{regression} model is applied.
 \Cref{lst:spec-constraints} defines the constraints for constructing pipelines.
 The first rule states that if a \textit{classification} step is present, then a \textit{regression} step is forbidden, ensuring that the pipeline performs only one predictive task type.
 The second rule specifies that when the classification algorithm is \textit{KNN}, the pipeline must include both \textit{normalisation} and \textit{features} steps, since KNN is sensitive to feature scaling and often benefits from feature preparation.
 The last two remaining rules define dataset-driven constraints: if the dataset contains a target feature whose name resembles \textit{class} or \textit{target} and whose data type is categorical or integer, then the pipeline must use \textit{classification}.
-Finally, \Cref{lst:spec-budgets} defines execution budgets and resource limits for an automated search process, such as that at most five candidate pipelines may be evaluated and 10 number of attempts can be used to generate valid pipeline configurations.
+Finally, \Cref{lst:spec-budgets} defines execution budgets and resource limits for an automated search process, such as that at most five pipelines may be evaluated and 10 number of attempts can be used to generate valid pipeline configurations.
 
 \section{Agentic Architecture for Specification-Driven AutoML}
 \label{sec:agentic-architecture-for-specification-driven-automl}
@@ -1072,7 +1072,7 @@ by logging the decisions, scripts, metrics, and explanations produced during the
 The architecture consists of three agent types and one reactive component:
 %
 The \textbf{pipeline planner} agent parses the specification,
-resolves dataset-dependent conditions,
+resolves dataset conditions,
 and generates admissible pipeline plans.
 %
 The \textbf{pipeline executor} agent turns each plan into executable code,
@@ -1098,7 +1098,7 @@ thereby supporting budgeted exploration of multiple admissible pipelines.
 \subsection{Pipeline Planning}
 \label{subsec:pipeline-planning}
 
-Pipeline planning is the phase in which the system turns a specification into a set of admissible candidate pipelines.
+Pipeline planning is the phase in which the system turns a specification into a set of admissible pipelines.
 %
 Intuitively,
 the planner agent reads the specification,
@@ -1218,7 +1218,7 @@ and attaching to each step its selected candidate.
 The resulting sequence is then passed to the pipeline executor,
 which generates and runs the corresponding code.
 
-\paragraph{Dataset-related conditions, \acp{LLM}, and \acs{CSP}}
+\paragraph{Dataset conditions, \acp{LLM}, and \acs{CSP}}
 
 Dataset-dependent constraints are especially relevant in our setting,
 because they are the point where the planner agent actively inspects the input data rather than merely compiling static rules.
@@ -1343,7 +1343,7 @@ and
 The figure highlights that code generation is not treated as a single-shot translation problem,
 but rather as an iterative synthesis procedure in which generation,
 semantic validation,
-runtime validation,
+runtime checks,
 and explanation are tightly coupled.
 
 The generation process starts by collecting the information needed to condition the synthesis task.
@@ -1449,7 +1449,7 @@ where the budget controls how many failed attempts may be tolerated before aband
 Before any generated script is executed,
 the dataset is partitioned once,
 and the partitions are frozen and hashed,
-so that all pipelines, runs, and system configurations use exactly the same rows.
+so that all trials, runs, and configurations use exactly the same rows.
 %
 The implementation supports two protocols.
 %
@@ -1458,13 +1458,13 @@ a \emph{test} partition (20\% of the rows, stratified for classification) is sep
 and the remaining development data are split again into training and \emph{validation} partitions with the same ratio.
 %
 Under the \emph{cross-validation} protocol
--- which we adopt in \Cref{sec:experimental-evaluation} to match the setup under which HAMLET, Auto-sklearn, and H2O are evaluated in~\cite{FranciaGP23} --,
+-- which we adopt in \Cref{sec:experimental-evaluation} to match the protocol under which HAMLET, Auto-sklearn, and H2O are evaluated in~\cite{FranciaGP23} --,
 the dataset is split into ten folds without shuffling
 (stratified for classification),
 and there is no separate test partition.
 %
 In both cases,
-executor agents fit candidate models on training data only
+executor agents fit models on training data only
 (the training partition, or the training folds),
 and never access a test partition;
 the resulting scores are collected by the evaluator agent under a common experimental protocol.
@@ -1526,7 +1526,7 @@ within the limits imposed by the computational budget.
 %
 Consequently,
 code generation,
-validation,
+semantic validation,
 runtime repair,
 and execution may proceed concurrently for different pipelines.
 %
@@ -1548,7 +1548,7 @@ issues may arise at any stage of the process.
 When this happens,
 if retries are still available,
 the executor agent may attempt to fix the issue by generating a new version of the code,
-possibly conditioned on the error message or the failed validation feedback.
+possibly conditioned on the error message or the judge's feedback.
 %
 Any successful execution of a pipeline is therefore the result of a sequence of generation attempts,
 some of which may have persuaded the agent to structure the code differently.
@@ -1561,7 +1561,7 @@ In doing so,
 the agent steers the \ac{LLM} to summarise whole conversational context,
 including the initial pipeline specification,
 the generated code,
-the validation feedback (in case of failed validation),
+the semantic validation feedback (in case of rejection),
 the execution feedback (in case of failed execution),
 and the variations across generation attempts.
 
@@ -1602,7 +1602,7 @@ The logged structure mirrors the 3-level hierarchy of the exploration process,
 as shown in \Cref{fig:logging-hierarchy}.
 %
 At the first level,
-one experiment corresponds to the \ac{AutoML} problem instance,
+one \emph{experiment entry} corresponds to the \ac{AutoML} problem instance,
 namely:
 user-provided specification plus input dataset;
 %
@@ -1617,7 +1617,8 @@ as well as
 their generated code and explanation.
 %
 At the third level,
-there is one entry for each run of each pipeline script,
+there is one entry for each \emph{trial},
+i.e.\ each execution of a pipeline script under a specific hyper-parameter assignment,
 where metadata include hyper-parameter values,
 trained model artefacts,
 and their training statistics and performance.
@@ -1651,7 +1652,7 @@ among those actually generated and executed by the executor agents.
 %
 This selection is empirical:
 the chosen solution is the one that performs best
-w.r.t. the runs completed for the current \ac{AutoML} problem instance%,
+w.r.t. the trials completed for the current \ac{AutoML} problem instance%,
 % rather than with respect to the entire space of theoretically admissible pipelines.
 ---in compliance with budget limitations.
 
@@ -1659,7 +1660,7 @@ To this end,
 the evaluator traverses the aforementioned hierarchy of logged artefacts
 (see \Cref{fig:logging-hierarchy})
 from the leaves to the root,
-assessing the performance metrics of the trained models and propagating the best values up to the experiment level.
+assessing the performance metrics of the trained models and propagating the best values up to the experiment entry.
 %
 The particular performance metric to be optimised is specified as a launch parameter of the system.
 
@@ -1667,48 +1668,48 @@ At the third level,
 % each logged entry corresponds to one concrete run of a generated pipeline script,
 % under a specific hyper-parameter assignment.
 % %
-each run corresponds to one \emph{candidate},
+each entry corresponds to one trial,
 i.e.\ a pipeline structure,
 a hyper-parameter assignment,
 and the generated code implementing them.
 %
-Each candidate is fitted on the training partition
+Each trial is fitted on the training partition
 and scored on the validation partition
 (cf. \Cref{par:test-set-separation}),
-which is shared by all candidates of all pipelines.
+which is shared by all trials of all pipelines.
 %
 Under the cross-validation protocol,
-the candidate is instead fitted afresh on each training fold and scored on the corresponding held-out fold,
+the trial is instead fitted afresh on each training fold and scored on the corresponding held-out fold,
 and its validation score is the mean over folds.
 %
 In this way,
 the evaluator can compare
-all runs,
+all trials,
 of the same or of different pipelines,
 on the same validation data.
 %
 The first step in this process
-is therefore collecting the validation scores of all runs,
+is therefore collecting the validation scores of all trials,
 together with the outcome of each fit,
 and updating the third-level entries accordingly.
 
 The evaluator then aggregates performance results at the pipeline level,
-by identifying the best model among all runs of the same pipeline,
-and therefore the best run.
+by identifying the best model among all trials of the same pipeline,
+and therefore the best trial.
 %
 Accordingly,
 each second-level entry is enriched with summary metadata,
-including the identifier of the -- pipeline-wise -- best run,
+including the identifier of the -- pipeline-wise -- best trial,
 the associated best model and its hyper-parameters,
 and the achieved validation performance.
 
 Finally,
 for each second-level entry
 -- namely, for each admissible pipeline explored by the system --,
-the evaluator then identifies the (experiment-wise) best run among all pipeline-wise best ones,
+the evaluator then identifies the (problem-wise) best trial among all pipeline-wise best ones,
 again by validation score only.
 %
-Runs whose fit failed,
+Trials whose fit failed,
 whose score is not finite,
 or which completed after the exploration deadline,
 are not eligible,
@@ -1734,7 +1735,7 @@ At the end of the process,
 the experiment-level entry contains the final outcome of the \ac{AutoML} process,
 % \malasidenote{falso, ma si può implementare}
 % GC: allora implementiamolo
-while pipeline-level entries preserve the best empirical configuration found for each explored workflow.
+while pipeline-level entries preserve the best hyper-parameter assignment found for each explored workflow.
 %
 At the same time,
 all intermediate evaluations remain available in the data catalog
@@ -1752,9 +1753,9 @@ and manually override the automatic selection when domain-specific consideration
     \includegraphics[width=\linewidth]{figures/mlflow/nested-runs.png}
     \caption{
         MLflow interface showing the hierarchical structure of nested runs with associated metadata.
-        At the top level, one experiment corresponds to one \ac{AutoML} problem instance.
+        At the top level, one MLflow experiment corresponds to one \ac{AutoML} problem instance.
         At the second level, one entry corresponds to one admissible pipeline selected by the planner.
-        At the third level, one entry corresponds to one run of a generated pipeline script under a specific hyper-parameter assignment.
+        At the third level, one entry corresponds to one trial, i.e.\ one execution of a generated pipeline script under a specific hyper-parameter assignment.
     }
     \label{fig:mlflow-nested-runs}
 \end{figure}
@@ -1791,7 +1792,7 @@ under an open-source license.
 \label{subsec:experimental-design}
 \label{subsec:experimental-protocol}
 
-Our experimental evaluation is designed to assess the effectiveness of \ourapproach{} along three complementary axes:
+Our experimental evaluation is designed to evaluate \ourapproach{} along three complementary axes:
 \begin{inlinelist}
     \item the ability to construct and execute useful pipelines across datasets,
     \item the impact of specification detail, symbolic planning, and repair mechanisms on the generated pipelines, and
@@ -1799,19 +1800,24 @@ Our experimental evaluation is designed to assess the effectiveness of \ourappro
 \end{inlinelist}
 %
 To this end,
-we perform an effectiveness analysis, internal variation studies, and external comparisons on the datasets described in \Cref{subsubsec:datasets}.
+we perform an effectiveness study, a variation study, and baseline comparisons on the datasets described in \Cref{subsubsec:datasets}.
+Throughout,
+a \emph{run} is one end-to-end execution of \ourapproach{} on a dataset,
+from planning to selection,
+logged as one experiment entry of the data catalog
+(\Cref{fig:logging-hierarchy}).
 %
 Within each study,
-compared conditions share dataset partitions, evaluation metrics, and resource limits;
+compared configurations share dataset partitions, evaluation metrics, and budgets;
 differences between study protocols are reported explicitly.
 %
-All executions are fully tracked using a data catalog (based on MLflow in the implementation),
+All runs are fully tracked using a data catalog (based on MLflow in the implementation),
 enabling reproducibility and post-hoc analysis of both predictive outcomes and explanation artefacts.
 %
 \Cref{tab:experimental-settings} records the experimental settings.
 %
 For each study,
-we specify the time and token budgets,
+we specify the time budget,
 the number of pipelines and parallel workers,
 and the maximum number of generation and repair attempts.
 
@@ -1834,12 +1840,12 @@ we address the following research questions:
     \item Does \ac{CSP}-based planning improve specification compliance and execution reliability?
     \item Is retrying after semantic validation useful, and at what resource cost?
     \item Is retrying after runtime errors useful, and at what resource cost?
-    \item How does \ourapproach{} compare with baseline systems in predictive performance and resource consumption, including resilience with smaller models where applicable?
+    \item How does \ourapproach{} compare with baseline systems in predictive performance and resource consumption, including stability across \acp{LLM} where applicable?
 \end{enumerate}
 %
-These questions distinguish predictive quality from compliance and reliability:
-a pipeline may execute successfully without following the specification,
-and following the specification does not guarantee better predictions.
+These questions distinguish predictive performance from compliance and reliability:
+a pipeline may execute successfully without complying with the specification,
+and compliance with the specification does not guarantee better predictions.
 
 \subsubsection{Datasets}
 \label{subsubsec:datasets}
@@ -1935,48 +1941,48 @@ which therefore do not enter that comparison
 
 \subsubsection{Language models and prompts}
 %
-The experimental evaluation relies on \acp{LLM} to support code generation, validation, and explanation within the executor agents.
+The experimental evaluation relies on \acp{LLM} to support code generation, semantic validation, and explanation within the executor agents.
 %
 In particular,
-we employ two models from the Gemini family,
+we employ two \acp{LLM} from the Gemini family,
 namely \textit{Gemini 2.5 Flash} and \textit{Gemini 3.1 Flash Lite},
 which are used across experiments without task-specific fine-tuning.
 %
-We deliberately consider small models to investigate whether \ourapproach{} can operate effectively without large-scale \acp{LLM},
-and to keep the financial budget manageable.
+We deliberately consider small \acp{LLM} to investigate whether \ourapproach{} can operate without large-scale \acp{LLM},
+and to keep costs manageable.
 
 Our agents interact with a small set of task-specific system prompts,
 designed to enforce clear responsibilities.
 %
 In particular:
 \begin{inlinelist}
-  \item a code-generation prompt instructs the model to produce executable Python code implementing a given pipeline with a fixed interface,
+  \item a code-generation prompt instructs the \ac{LLM} to produce executable Python code implementing a given pipeline with a fixed interface,
   %
-  \item a validation prompt frames the task as a compliance check between the intended pipeline and the generated code (LLM-as-a-judge), and
+  \item a semantic validation prompt frames the task as a compliance check between the intended pipeline and the generated code (LLM-as-a-judge), and
   %
-  \item an explanation prompt requires the model to produce a structured,
+  \item an explanation prompt requires the \ac{LLM} to produce a structured,
 human-readable description of the final pipeline and its design rationale.
 \end{inlinelist}
 
 Prompts are intentionally kept simple and consistent across experiments,
-relying on the surrounding agentic loop to check compliance and repair failures through iterative validation and feedback.
+relying on the surrounding agentic loop to check compliance and repair failures through iterative semantic validation, runtime checks, and feedback.
 %
 Full prompt definitions and implementation details are available on the repository\textsuperscript{\ref{url:repo}}
 and in the supplementary materials.
 
 %
 For each experiment,
-we record the exact model identifiers and generation settings,
+we record the exact \ac{LLM} identifiers and generation settings,
 the software revision, specification files, and prompt versions.
 %
-\ourapproach{} accesses both backbones through the Gemini \ac{API},
-with model identifiers \texttt{gemini-2.5-flash} and \texttt{gemini-3.1-flash-lite},
+\ourapproach{} accesses both \acp{LLM} through the Gemini \ac{API},
+with identifiers \texttt{gemini-2.5-flash} and \texttt{gemini-3.1-flash-lite},
 temperature 0, and requested seed 42;
 the provider does not guarantee deterministic outputs under these settings.
 %
 In each run,
-the same model serves all \ac{LLM}-based tasks,
-namely the verification of dataset-dependent conditions during planning,
+the same \ac{LLM} serves all the tasks that require one,
+namely the verification of dataset conditions during planning,
 code generation, semantic validation, explanation, and,
 in the variant without \ac{CSP}, the proposal of the pipeline itself.
 %
@@ -1984,42 +1990,42 @@ in the variant without \ac{CSP}, the proposal of the pipeline itself.
 %GC: AGE-ML side confirmed from campaign.json / protocol.json (effective_llm_configuration) and added above; the same settings hold in every study (effectiveness, variations, HAMLET).
 % \gcsidenote{Add MLZero model IDs and settings once its runs exist.}
 %GC: MLZero settings taken from the benchmark repository (configs/gemini*-hamlet-cv-local-factory-v5.yml, runs' llm_settings_verified = True in all 90 runs).
-MLZero is run with the same model identifiers and settings
+MLZero is run with the same \acp{LLM} and generation settings
 (\Cref{subsubsec:mlzero-comparison}).
 
 \subsubsection{Evaluation protocol and measurements}
 \label{subsubsec:evaluation-protocol}
 
-All campaigns of \ourapproach{} use the cross-validation protocol described in \Cref{par:test-set-separation},
-mirroring the setup of~\cite{FranciaGP23}:
+All experiments of \ourapproach{} use the cross-validation protocol described in \Cref{par:test-set-separation},
+mirroring the protocol of~\cite{FranciaGP23}:
 each dataset is split into ten folds without shuffling
 (stratified for classification),
-and the folds are shared by all candidate pipelines,
-all conditions,
-and both backbones.
+and the folds are shared by all trials,
+all configurations,
+and both \acp{LLM}.
 %
-Each candidate is fitted afresh on each training fold
+Each trial is fitted afresh on each training fold
 -- preprocessing included --
 and scored on the corresponding held-out fold;
 its validation score is the mean over the ten folds,
-and the best eligible candidate is selected on that score
+and the best eligible trial is selected on that score
 (\Cref{sec:evaluation-model-selection}).
 %
 This protocol has no untouched test partition:
-the reported score of each run is the cross-validated score of the selected candidate,
+the reported score of each run is the cross-validated score of the selected model,
 computed on the same folds used for selection.
 %
 Such an estimate is optimistically biased with respect to unseen data,
-because it is the best of many scored candidates;
+because it is the best of many scored trials;
 it is nevertheless the same kind of figure reported by search-based \ac{AutoML} evaluations such as those of~\cite{FranciaGP23},
-and it is computed identically for all compared conditions.
+and it is computed identically for all compared configurations.
 %
 The hold-out protocol,
 in which a validation-selected model is evaluated once on an untouched test partition,
-is supported by the implementation but not used in the campaigns reported here.
+is supported by the implementation but not used in the experiments reported here.
 
-We then report the predictive performance of the selected candidate,
-and the computational efficiency in terms of runtime and number of evaluated pipelines.
+We then report the predictive performance of the selected model,
+and the resource consumption in terms of runtime and number of evaluated pipelines.
 %
 We also report the number of \ac{LLM} calls per run,
 including unsuccessful generation and repair attempts,
@@ -2028,7 +2034,7 @@ and the corresponding tokens and monetary cost.
 %
 These are estimated as the number of calls times the mean usage per call
 (input, cached input, and output tokens, reasoning included),
-measured on a sample of traced calls:
+measured on a sample of calls with recorded token usage:
 7.9k input tokens (95\% CI 7.2--8.6k), 83\% of them cached, and 1.1k output tokens per call with \textit{Gemini 2.5 Flash},
 from a small sample of 99 calls, all on regression datasets;
 24.1k input tokens (95\% CI 22.6--25.7k), 86\% of them cached, and 144 output tokens per call with \textit{Gemini 3.1 Flash Lite},
@@ -2039,16 +2045,16 @@ Costs use list prices
 billing the input tokens served from the provider's cache at 10\% of the list price,
 for an estimated \$0.0033 (95\% CI 0.0027--0.0040) and \$0.0016 (0.0015--0.0016) per call, respectively.
 %
-Within a backbone,
+For a given \ac{LLM},
 estimated tokens and cost are thus proportional to the number of calls,
-so we compare conditions by their calls.
+so we compare configurations by their calls.
 %
-Elapsed wall time is distinguished from summed component times,
+Elapsed wall time is distinguished from times summed over workers,
 since parallel workers may overlap.
 %
-The one-hour limit is enforced as an exploration deadline:
+The one-hour deadline applies to exploration:
 pipelines that have not returned by then are recorded as timed out,
-and candidates completed after it are not eligible for selection.
+and trials completed after it are not eligible for selection.
 %
 Planning counts against the deadline,
 whereas stopping the pipelines still in progress,
@@ -2071,7 +2077,7 @@ Classification and regression results are reported separately,
 with the metric, optimisation direction, and target scale explicitly stated.
 
 \paragraph{Static audit of the generated code}
-The semantic judge is itself an \ac{LLM},
+The judge is itself an \ac{LLM},
 so its verdicts cannot certify compliance.
 %
 We therefore complement them with an independent, deterministic audit of all the generated code,
@@ -2095,10 +2101,10 @@ or for scripts that deviate from their plan.
 Intuitively,
 the audit reads each generated script without executing it,
 reconstructs the pipeline the script would build
--- its components, their order, and their hyperparameter values --
+-- its components, their order, and their hyper-parameter values --
 and compares it with the plan the script was generated for;
 both the plan and the reconstructed pipeline are then checked against the specification
-with the same validator used by \ourapproach{}.
+with the same specification checker used by \ourapproach{}.
 %
 The audit covers \emph{every} registered script,
 reports results per code version and per selected model,
@@ -2116,29 +2122,29 @@ the absence of detected deviations does not prove that a script is correct.
 The interested reader can find the audit procedure and its implementation detail in the supplementary material.
 %GC: condensed; procedure details moved to Appendix E of the supplementary material (sec:static-audit). Implementation: age-ml scripts/compliance_audit.py (outputs in gpt-analysis/) plus ageml SpecificationValidator; tables and figure by tables/generate_audit_tables.py. max_iter mismatches caused by the flat hyperparameter names (age-ml issue #258) are not counted.
 
-\paragraph{Robustness and repetitions}
+\paragraph{Repetitions and variability}
 
-Repeated executions are used to estimate variability due to stochastic generation,
-pipeline sampling, and hyperparameter exploration.
+Repeated runs are used to estimate variability due to stochastic generation,
+pipeline sampling, and hyper-parameter exploration.
 %
-For each dataset, condition, and backbone,
+For each dataset, configuration, and \ac{LLM},
 we execute the whole system five times,
 from planning to selection.
 %
 Seeds are identical across repetitions
 (split seed, planner and fit seed, and requested \ac{LLM} seed 42, at temperature 0),
-so that repetitions differ only by the non-determinism of the \ac{LLM} backend
-and by which executions complete before the deadline;
+so that repetitions differ only by the non-determinism of the \ac{LLM}
+and by which pipeline executions complete before the deadline;
 changing only an estimator seed is not treated as repeating the agentic process.
 %
 The ten folds are aggregated within each run,
 as described above;
 across runs,
-we report the mean and standard deviation of the selected candidates' scores,
+we report the mean and standard deviation of the selected models' scores,
 together with the number of runs producing an eligible model.
 %
-Timeouts and executions producing no eligible model are retained in the completion and resource summaries;
-predictive summaries restricted to successful executions are labelled accordingly.
+Timeouts and runs producing no eligible model are retained in the completion and resource summaries;
+predictive summaries restricted to runs with an eligible model are labelled accordingly.
 %
 Since outcomes turn out to be almost identical across repetitions
 (\Cref{subsubsec:effectiveness-results}),
@@ -2149,7 +2155,7 @@ rather than applying significance tests to five nearly constant values.
 % \gcnote{Confirm repetition counts, fold aggregation, and the uncertainty-estimation procedure.}
 %GC: confirmed from the campaign manifests (5 repetitions, identical seeds, temperature 0, 10-fold mean within each run) and described the aggregation (mean +/- sd over runs, n of runs with an eligible model) and the per-dataset comparison rule actually used in the tables.
 
-\subsection{Effectiveness analysis}
+\subsection{Effectiveness study}
 \label{subsec:performance-analysis}
 \label{subsec:effectiveness-analysis}
 
@@ -2158,22 +2164,22 @@ we evaluate \ourapproach{}'s ability to automatically construct high-quality mac
 %
 To do so,
 for each dataset,
-we let the system execute the full pipeline:
+we let the system execute the whole process end to end:
 \begin{inlinelist}
-  \item parsing of the specification and generation of candidate pipelines via the pipeline planner,
-  \item parallel execution of candidate pipelines,
-  \item hyperparameter exploration within each pipeline,
-  \item selection of the best-performing candidate on its cross-validated score, and
+  \item parsing of the specification and generation of admissible pipelines via the pipeline planner,
+  \item parallel execution of these pipelines,
+  \item hyper-parameter exploration within each pipeline,
+  \item selection of the best-performing trial on its cross-validated score, and
   \item logging of the selected model, its score, and the whole exploration trace.
 \end{inlinelist}
 %
-This is the \emph{reference configuration} of the variational analysis
+This is the \emph{reference configuration} of the variation study
 (\Cref{subsec:variation-studies}):
 general specification,
 \ac{CSP}-based planning,
 and both semantic and runtime retries enabled.
 
-The system is evaluated under a fixed computational budget defined in the experimental configuration, including:
+The system is evaluated under a fixed computational budget defined in the experimental settings, including:
 a maximum of 30 pipelines to explore,
 up to 8 parallel workers,
 a maximum of 10 generation attempts per pipeline,
@@ -2192,7 +2198,7 @@ and RMSE for regression.
 %GC: the old tables and time-breakdown figure are now reported in Appendix D of the supplementary material, labelled as the campaign of the submitted version; the sentence below points there.
 
 These results supersede those of the originally submitted version of this paper,
-whose protocol also used the test partition to select the final model,
+whose protocol also used the test partition to select the model,
 and relied on a single run per configuration;
 for transparency,
 the original results are reported in Appendix~D of the supplementary material.
@@ -2235,7 +2241,7 @@ the original results are reported in Appendix~D of the supplementary material.
 the results obtained with \textit{Gemini 2.5 Flash} and \textit{Gemini 3.1 Flash Lite}
 across the six classification and three regression datasets.
 %
-With both backbones,
+With both \acp{LLM},
 all 45 runs
 (nine datasets times five repetitions)
 produce an eligible model.
@@ -2251,21 +2257,21 @@ the standard deviation is zero to three decimal places on most datasets,
 and it reaches $0.003$ in balanced accuracy and 2769 in RMSE (Ames Housing, \textit{Gemini 2.5 Flash}) at most.
 %
 Moreover,
-the two backbones reach the same score on five of the nine datasets,
+the two \acp{LLM} reach the same score on five of the nine datasets,
 and differ by at most $0.002$ in balanced accuracy on the other classification ones
 (Adult and MNIST\_784).
 %
-Resource profiles differ instead:
+Resource consumption differs instead:
 on average,
 a run makes 287 \ac{LLM} calls with \textit{Gemini 2.5 Flash}
 and 381 with \textit{Gemini 3.1 Flash Lite},
 for an estimated 2.6M tokens and \$0.95 against 9.2M tokens and \$0.60,
-since the calls of the smaller backbone are longer but cheaper per token;
+since the calls of \textit{Gemini 3.1 Flash Lite} are longer but cheaper per token;
 wall times are similar
 (37 and 34 minutes, respectively).
 %
-\Cref{fig:gemini-time-breakdown} provides a detailed breakdown of the runtime for both models across datasets,
-highlighting the differences in their computational profiles.
+\Cref{fig:gemini-time-breakdown} provides a detailed breakdown of the runtime for both \acp{LLM} across datasets,
+highlighting the differences in their resource consumption.
 %
 \ac{ML} training accounts for most of the time summed over workers on all classification datasets,
 where \ac{LLM} inference takes 13--30\% of it;
@@ -2287,7 +2293,7 @@ have no detected deviation.
 No version reorders the planned steps.
 %
 On the six purely numeric datasets,
-the code follows its plan almost perfectly:
+the code is almost perfectly faithful to its plan:
 no deviation is detected with \textit{Gemini 2.5 Flash},
 and at most 4\% of the versions deviate with \textit{Gemini 3.1 Flash Lite}.
 %
@@ -2321,27 +2327,27 @@ and none of them is selected.
 %GC: renamed from "Discussion" (overall discussion is in the dedicated subsection) and extended with the static-audit evidence.
 \ourapproach{} constructs and executes pipelines across all the considered tasks:
 every run of the reference configuration yields an eligible model,
-with scores that are stable across repetitions and nearly identical across backbones,
+with scores that are stable across repetitions and nearly identical across \acp{LLM},
 at an estimated cost of \$0.60--\$0.95 per run.
 %
-It is not flawless:
+Some limitations remain:
 the generated code deviates from its plan in 20--41\% of the code versions,
 almost exclusively by adding categorical encoders that the specification deliberately omits,
 and the delegation of dataset conditions to the \ac{LLM} can admit plans of the wrong task.
 %
-Yet most selected models implement their plan exactly,
-virtually all code does so on purely numeric data,
+However, most selected models implement their plan exactly,
+almost all code does so on purely numeric data,
 deviations are of a few recurrent and well-identified kinds,
 and the exploration trace makes every one of them inspectable.
 %
 These results do not isolate the contribution of individual mechanisms,
 or establish an advantage over another system:
-those questions are addressed by the variational analysis and baseline comparisons, respectively.
+those questions are addressed by the variation study and baseline comparisons, respectively.
 %
 The number of successfully executed pipelines is considered alongside predictive performance,
 without assuming that additional exploration causes better predictions.
 
-\subsection{Variational analysis}
+\subsection{Variation study}
 \label{subsec:variation-studies}
 
 We also assess how individual design choices affect pipeline construction and execution.
@@ -2352,21 +2358,21 @@ the presence of \ac{CSP}-based planning,
 and the availability of retries after semantic rejection or runtime failure
 (\Cref{tab:variation-design}).
 %
-Each primary contrast changes one factor around a declared reference configuration,
-keeping the dataset partitions, backbone, and resource limits fixed.
+Each variant changes one factor of a declared reference configuration,
+keeping the dataset partitions, \ac{LLM}, and budgets fixed.
 %
-The reference configuration is the one of the effectiveness analysis
+The reference configuration is the one of the effectiveness study
 (\Cref{subsec:effectiveness-analysis}):
 general specification,
 \ac{CSP}-based planning,
 and both retries enabled.
 %
-Each of the five variants of \Cref{tab:variation-design} changes exactly one of these settings,
-and it is executed with both backbones,
+Each of the five variants of \Cref{tab:variation-design} changes the level of exactly one of these factors,
+and it is executed with both \acp{LLM},
 on the same folds,
 under the same budgets,
 and with the same five repetitions as the reference configuration:
-reference and variants together amount to 270 runs per backbone.
+reference and variants together amount to 270 runs per \ac{LLM}.
 %
 % \gcnote{Confirm the reference configuration and map the experiment settings to these contrasts.}
 %GC: reference = "baseline" job of the campaigns (resources/general-specification.yml, use_csp=True, both retries on); the five single-factor variants map to the campaign jobs specification-poor, specification-specific, no-csp, validation-no-semantic-retry, validation-no-execution-retry (see table).
@@ -2374,17 +2380,17 @@ reference and variants together amount to 270 runs per backbone.
 \input{tables/variation-design}
 
 \paragraph{Specification detail (RQ1)}
-We compare specifications with low, intermediate, and high levels of detail.
+We compare the poor, general, and specific specifications, with increasing levels of detail.
 %
 This is a variation study rather than an assumption that removing knowledge must degrade performance:
-a looser specification may admit useful alternatives,
+a less detailed specification may admit useful alternatives,
 while a more detailed one may guide the search towards suitable workflows.
 %
 We therefore investigate whether changing detail produces meaningful differences within each dataset,
 without expecting one level to be systematically better than the others.
 %
 For each level,
-we document the candidates, hyperparameter domains, ordering rules, and constraints that change,
+we document the candidates, hyper-parameter domains, ordering rules, and constraints that change,
 and whether the corresponding admissible spaces are nested
 (\Cref{tab:variation-design}).
 %
@@ -2402,10 +2408,10 @@ the proportion of pipelines successfully generated and executed,
 predictive performance,
 and time and monetary cost.
 %
-Structural plans are distinguished from hyperparameter assignments;
+Structural plans are distinguished from hyper-parameter assignments;
 where space size cannot be measured, the limitation is reported explicitly.
 %
-Improvements and degradations are reported for all predeclared levels:
+Improvements and degradations are reported for all three levels:
 choosing the best level retrospectively on the same data would not demonstrate a valid selection policy.
 
 \paragraph{Planning and repair (RQ2--RQ4)}
@@ -2416,13 +2422,13 @@ together with a description of the dataset,
 and proposes a single pipeline directly.
 %
 Hence,
-this contrast changes both the planning mechanism and the number of explored structures
+this variant changes both the planning mechanism and the number of explored structures
 (one instead of up to 30),
 and its effects cannot be attributed to the solver alone.
 %
 Without semantic retry,
 feedback-driven regeneration after rejection is disabled;
-this is distinguished from disabling the semantic check itself:
+this is distinguished from disabling semantic validation itself:
 the judge still runs,
 its verdict is logged,
 and the rejected script is executed as is.
@@ -2432,12 +2438,12 @@ execution errors are still observed,
 but no subsequent repair is attempted,
 and the pipeline is abandoned at its first error.
 %
-The two repair paths have separate limits of 10 attempts per pipeline;
+The two retry mechanisms have separate attempt limits of 10 per pipeline;
 code regenerated after a runtime error goes through semantic validation again,
 and, with semantic retry enabled,
 a pipeline whose code is still rejected after 10 attempts is abandoned.
 
-We assess whether these mechanisms help the system follow the specification and complete pipeline executions.
+We assess whether these mechanisms help the system comply with the specification and complete pipeline executions.
 %
 To this end,
 we distinguish proposed plans, generated scripts, semantic rejections, runtime errors, recovered pipelines, and completed pipelines,
@@ -2452,19 +2458,19 @@ since checking and repair compete with further exploration under the same budget
 Compliance is assessed separately from execution success and from the judge's verdicts,
 through the static audit described in \Cref{subsubsec:evaluation-protocol}.
 %
-For the conditions that plan with the solver,
+For the configurations that plan with the solver,
 we measure the plan fidelity of the generated code;
 for the variant without the solver,
 whose plans are not guaranteed to be admissible,
 we measure compliance of the plans and of the implemented pipelines with the specification,
-and report the same measure for all other conditions for comparison.
+and report the same measure for all other configurations for comparison.
 %
 The variant without semantic retry also allows us to relate the judge's verdicts to the audit,
 since there the rejected code is executed and registered.
 %
 Since that variant also changes the number of explored structures,
 we additionally measure search coverage,
-as the number of distinct structures and of hyperparameter assignments fitted per run.
+as the number of distinct structures and of hyper-parameter assignments fitted per run.
 % \gcsidenote{Specify the compliance rubric, audit sample, and coverage.}
 %GC: rubric, population, and coverage of the audit are described in the protocol subsection (static audit paragraph); every registered code version is audited, not a sample.
 %
@@ -2474,11 +2480,11 @@ but this study does not measure their usefulness to users or the benefits of int
 \subsubsection{Results}
 \label{subsubsec:variation-results}
 
-\Cref{tab:specification-variation,fig:specification-variation} report the predictive outcomes of specification detail,
-and \Cref{fig:component-variation} those of the other single-factor variants,
-while \Cref{tab:variation-resources} reports completion, failures, semantic rejections, and resource consumption for all conditions.
+\Cref{tab:specification-variation,fig:specification-variation} report the effects of specification detail on predictive performance,
+and \Cref{fig:component-variation} those of the other variants,
+while \Cref{tab:variation-resources} reports completion, failures, semantic rejections, and resource consumption for all configurations.
 %
-\Cref{tab:audit-conditions} and \Cref{fig:plan-fidelity} report the outcomes of the static audit and the search coverage for all conditions,
+\Cref{tab:audit-conditions} and \Cref{fig:plan-fidelity} report the outcomes of the static audit and the search coverage for all configurations,
 and \Cref{tab:audit-judge} relates the judge's verdicts to the audit.
 %
 % \gcnote{Populate the variation tables and figure with results for RQ1--RQ4,
@@ -2502,13 +2508,13 @@ and \Cref{tab:audit-judge} relates the judge's verdicts to the audit.
     % Separate classification and regression panels; preserve dataset-specific effects rather than assuming monotonic improvement.}
     %GC: figures/campaign/specification-effects.pdf, generated by tables/generate_campaign_tables.py: difference of each level w.r.t. the general specification, per dataset and backbone, with combined sd as uncertainty; separate classification (delta BA) and regression (relative RMSE reduction) panels, positive = better in both.
     \includegraphics[width=\linewidth]{figures/campaign/specification-effects}
-    \caption{Predictive effects of specification detail (RQ1):
+    \caption{Effects of specification detail on predictive performance (RQ1):
     difference between the poor or specific specification and the general one,
-    per dataset and backbone,
+    per dataset and \ac{LLM},
     as balanced accuracy difference (top) and relative RMSE reduction (bottom),
     so that positive values are improvements in both panels.
     Points are means over five runs,
-    bars span the combined standard deviation of the two compared conditions.
+    bars span the combined standard deviation of the two compared configurations.
     Values beyond the axis are marked by arrows with their value
     (MNIST\_784, poor specification, with standard deviations of 0.26--0.30).}
     \label{fig:specification-variation}
@@ -2527,13 +2533,13 @@ and \Cref{tab:audit-judge} relates the judge's verdicts to the audit.
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/campaign/component-effects}
-    \caption{Predictive effects of CSP planning, semantic retry, and runtime retry (RQ2--RQ4):
-    difference between each single-factor variant and the reference configuration,
-    per dataset and backbone,
+    \caption{Effects of CSP planning, semantic retry, and runtime retry on predictive performance (RQ2--RQ4):
+    difference between each variant and the reference configuration,
+    per dataset and \ac{LLM},
     as balanced accuracy difference (top) and relative RMSE reduction (bottom),
     so that positive values are improvements in both panels.
     Points are means over the runs with an eligible model,
-    bars span the combined standard deviation of the two compared conditions;
+    bars span the combined standard deviation of the two compared configurations;
     crosses mark variants with no eligible model in any run,
     and the arrow marks a value beyond the axis.}
     \label{fig:component-variation}
@@ -2545,7 +2551,7 @@ and \Cref{tab:audit-judge} relates the judge's verdicts to the audit.
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/campaign/plan-fidelity}
-    \caption{Plan fidelity and search coverage per condition and backbone:
+    \caption{Plan fidelity and search coverage per configuration and \ac{LLM}:
     share of the audited code versions deviating from their plan (left),
     and distinct pipeline structures with at least one successful fit per run,
     as a mean over 45 runs (right, logarithmic scale).}
@@ -2573,8 +2579,8 @@ No level dominates the others.
 With respect to the general specification,
 the poor one is worse on five (\textit{Gemini 2.5 Flash}) or six (\textit{Gemini 3.1 Flash Lite}) datasets
 -- most markedly on \ac{HAR} and on MNIST\_784,
-where one run per backbone produces no eligible model and the others vary widely --,
-but better on California Housing with both backbones,
+where one run per \ac{LLM} produces no eligible model and the others vary widely --,
+but better on California Housing with both \acp{LLM},
 on Ames Housing with \textit{Gemini 3.1 Flash Lite},
 and on Adult with \textit{Gemini 2.5 Flash}.
 %
@@ -2602,7 +2608,7 @@ they also remove the classifiers that \textit{Gemini 3.1 Flash Lite} admits for 
 %
 Replacing the solver with a single \ac{LLM}-proposed pipeline reduces the \ac{LLM} calls per run, and hence the estimated cost, by a factor of 29--38,
 and it is worse than the reference on eight datasets with \textit{Gemini 2.5 Flash} and six with \textit{Gemini 3.1 Flash Lite},
-sometimes dramatically
+sometimes by a wide margin
 (e.g.\ an RMSE of 196844 instead of 33041 on Ames Housing with \textit{Gemini 2.5 Flash},
 and a balanced accuracy of 0.620 instead of 0.875 on Madelon with \textit{Gemini 3.1 Flash Lite}).
 %
@@ -2612,31 +2618,31 @@ With \textit{Gemini 2.5 Flash},
 However,
 the single proposed pipeline is better than the reference on Adult, California Housing, and Ames Housing with \textit{Gemini 3.1 Flash Lite}.
 %
-This variant explores a much smaller portion of the search space
+This variant explores far fewer of the admissible structures
 (\Cref{fig:plan-fidelity}):
-0.9--1.0 structures and 4.3--4.6 hyperparameter assignments are fitted per run on average,
+0.9--1.0 structures and 4.3--4.6 hyper-parameter assignments are fitted per run on average,
 against 21.6--22.2 structures and 89--90 assignments in the reference configuration,
 out of 272--815 admissible structures.
 %
-Repetitions do not widen it:
+Repetitions do not increase this number:
 \textit{Gemini 3.1 Flash Lite} proposes the same pipeline in all five repetitions on every dataset,
 and \textit{Gemini 2.5 Flash} at most two different ones.
 %
 Hence,
-these results do not isolate the contribution of the solver to predictive quality.
+these results do not isolate the contribution of the solver to predictive performance.
 
 As for compliance,
 all 45 proposals of \textit{Gemini 2.5 Flash} satisfy the specification,
 whereas 25 of the 45 proposals of \textit{Gemini 3.1 Flash Lite} do not
 (\Cref{tab:audit-conditions}):
 on Madelon, Texture, MNIST\_784, Ames Housing, and Auto MPG,
-the model pairs a (regression or classification) random forest with a normalisation step,
+the \ac{LLM} pairs a (regression or classification) random forest with a normalisation step,
 which the specification forbids,
 and it does so in every repetition.
 %
 This rule encodes methodological redundancy rather than a correctness requirement,
 because tree ensembles are insensitive to monotone feature scaling,
-so the violations are unlikely to explain the quality differences discussed above.
+so the violations are unlikely to explain the differences in predictive performance discussed above.
 %
 Once the code is generated,
 the implemented pipeline of the selected model violates the specification in 7 of 39 runs with \textit{Gemini 2.5 Flash},
@@ -2645,8 +2651,8 @@ similarly to the reference configuration
 but in 35 of 45 runs with \textit{Gemini 3.1 Flash Lite},
 against 15 of 45.
 %
-A capable model may thus follow the specification when it is given in the prompt,
-whereas a smaller one disregards some of its constraints,
+A capable \ac{LLM} may thus comply with the specification when it is given in the prompt,
+whereas a less capable one disregards some of its constraints,
 which the solver rules out by construction
 -- up to the dataset conditions it delegates to the \ac{LLM}.
 %
@@ -2661,15 +2667,15 @@ generating code for a single pipeline is neither harder nor easier than for one 
 
 \emph{Semantic retry.}
 %
-Disabling regeneration after semantic rejections leaves predictive quality unchanged:
-scores are within noise of the reference on eight datasets with both backbones,
+Disabling semantic retry leaves predictive performance unchanged:
+scores are within noise of the reference on eight datasets with both \acp{LLM},
 and slightly better on the ninth.
 %
 It does,
 however,
 reduce the \ac{LLM} calls per run by 29\% (\textit{Gemini 2.5 Flash}) and 18\% (\textit{Gemini 3.1 Flash Lite}).
 %
-What retries buy is agreement with the judge:
+What retries provide is acceptance by the judge:
 without them,
 269 of 1121 (24\%, \textit{Gemini 2.5 Flash}) and 211 of 1125 (19\%, \textit{Gemini 3.1 Flash Lite}) completed pipelines run code that the judge had rejected,
 and so do 6 of the 45 selected models with \textit{Gemini 2.5 Flash}
@@ -2679,7 +2685,7 @@ With retries enabled,
 every rejected script is regenerated until accepted,
 and no pipeline is abandoned for repeated rejections.
 
-The static audit shows how far this agreement with the judge translates into plan fidelity.
+The static audit shows how far this acceptance by the judge translates into plan fidelity.
 %
 Without retries,
 the share of code versions deviating from their plan grows from 20\% to 28\% with \textit{Gemini 2.5 Flash},
@@ -2701,7 +2707,7 @@ about three quarters of its rejections
 concern components the plan does not include,
 typically encoders or imputers for categorical columns,
 often while acknowledging that they would be needed for the data
--- which is precisely the behaviour expected from the judge,
+-- which is the behaviour expected from the judge,
 since the plan prevails.
 %
 However,
@@ -2710,7 +2716,7 @@ so retrying upon its rejections can only recover part of the fidelity.
 
 \emph{Runtime retry.}
 %
-Runtime repair is the mechanism with the largest effect on completion.
+Runtime retry is the mechanism with the largest effect on completion.
 %
 Without it,
 1026 of 1350 pipelines (76\%) fail with \textit{Gemini 2.5 Flash},
@@ -2724,44 +2730,44 @@ and scores are worse than the reference on five and six datasets,
 respectively,
 and never better.
 %
-The smaller backbone thus depends more heavily on repair,
+\textit{Gemini 3.1 Flash Lite} thus depends more heavily on repair,
 which is consistent with its larger number of \ac{LLM} calls in the reference configuration
 (381 against 287 per run).
 %
-Abandoned pipelines also shrink the explored space,
-to 5.4 (\textit{Gemini 2.5 Flash}) and 2.2 (\textit{Gemini 3.1 Flash Lite}) fitted structures per run,
+Abandoned pipelines also reduce the number of explored structures,
+to 5.4 (\textit{Gemini 2.5 Flash}) and 2.2 (\textit{Gemini 3.1 Flash Lite}) per run,
 against about 22 in the reference configuration
 (\Cref{fig:plan-fidelity}).
 %
-The code that survives without repair deviates from its plan no more often than in the reference configuration
+The code that completes without repair deviates from its plan no more often than in the reference configuration
 (8\% and 36\% of the code versions, against 20\% and 41\%;
 \Cref{tab:audit-conditions}).
 
 \paragraph{Highlights}
 %GC: new paragraph, replacing the former "Discussion" heading of this subsection.
-No level of specification detail dominates in predictive quality;
+No level of specification detail dominates in predictive performance;
 the dataset-specific specifications mainly save time and \ac{LLM} calls,
 and slightly improve plan fidelity.
 %
 The solver guarantees admissible plans
 -- except where dataset conditions are misjudged by the \ac{LLM} --
 and a twenty-fold broader exploration than a single \ac{LLM}-proposed pipeline,
-which is cheaper but sometimes inadmissible with the smaller backbone,
+which is cheaper but sometimes inadmissible with \textit{Gemini 3.1 Flash Lite},
 and generally worse.
 %
-Semantic retry makes every executed script acceptable to the judge,
+Semantic retry ensures that every executed script is accepted by the judge,
 but improves plan fidelity only partially,
 since the judge also accepts many deviating scripts,
-and it does not affect predictive quality.
+and it does not affect predictive performance.
 %
-Runtime retry is indispensable for completion, coverage, and quality alike.
+Runtime retry is necessary for completion, search coverage, and predictive performance alike.
 
 \subsection{Comparison with AutoML and agentic baselines}
 \label{subsec:baseline-comparison}
 
 To answer RQ5,
 we compare \ourapproach{} with two kinds of baselines,
-considering predictive quality and resource consumption wherever comparable measurements are available.
+considering predictive performance and resource consumption wherever comparable measurements are available.
 %
 Conventional \ac{AutoML} is represented by HAMLET, Auto-sklearn, and H2O AutoML,
 whose published results share a protocol we can reproduce;
@@ -2785,7 +2791,7 @@ which trains and tunes several model families.
 %
 Rather than re-executing the three systems,
 we use their published performance,
-and run \ourapproach{} under the experimental setup described in that work:
+and run \ourapproach{} under the protocol described in that work:
 matching datasets, partitions, metrics, and budgets enables comparison
 without re-executing their implementations.
 %
@@ -2804,7 +2810,7 @@ Each system gets one hour per dataset, in a single run;
 HAMLET splits its hour into four runs of 15 minutes interleaved with knowledge augmentation,
 and is evaluated in several knowledge settings.
 %
-Each candidate pipeline is scored by its mean balanced accuracy over ten stratified, unshuffled folds of the whole dataset,
+Each pipeline is scored by its mean balanced accuracy over ten stratified, unshuffled folds of the whole dataset,
 and the best such score found within the budget is reported.
 %
 MNIST\_784 is also considered,
@@ -2820,10 +2826,10 @@ and a one-hour exploration deadline per run.
 Only tasks with compatible datasets, partitions, metrics, and budgets enter this comparison.
 %
 We report the published scores alongside our measurements,
-noting that matching the documented setup does not control differences in hardware, dependencies, or undocumented choices.
+noting that matching the documented protocol does not control differences in hardware, dependencies, or undocumented choices.
 
 \paragraph{Results}
-\Cref{tab:automl-comparison} reports predictive performance under this shared setup,
+\Cref{tab:automl-comparison} reports predictive performance under this shared protocol,
 for \ourapproach{} and for the three published systems.
 
 % \begin{table}[t]
@@ -2846,7 +2852,7 @@ for \ourapproach{} and for the three published systems.
 % with the limits imposed by using published HAMLET scores.}
 %GC: discussion written from tables/campaign-hamlet.tex; extended to Auto-sklearn and H2O.
 No system dominates the others,
-and the results of \ourapproach{} are consistent across the two backbones.
+and the results of \ourapproach{} are consistent across the two \acp{LLM}.
 %
 On Wilt, Texture, and \ac{HAR},
 all four systems are close:
@@ -2882,7 +2888,7 @@ and is therefore optimistic with respect to unseen data.
 MLZero~\cite{DBLP:journals/corr/abs-2505-13941} is a multi-agent system that,
 given the data and a description of the task,
 iteratively generates, executes, and debugs solution code,
-guided by a Monte Carlo tree search over candidate solutions
+guided by a Monte Carlo tree search over solutions
 and by the retrieval of library documentation,
 notably of the AutoGluon \ac{AutoML} toolkit.
 %
@@ -2890,19 +2896,19 @@ Unlike the systems above,
 it can be run under exactly the protocol of \ourapproach{}:
 we execute it on the same nine datasets,
 with the same data files, ten folds, and seed,
-the same two backbones and \ac{LLM} settings
-(temperature 0, requested seed 42, the same model for every agent),
-a one-hour budget per run,
+the same two \acp{LLM} and generation settings
+(temperature 0, requested seed 42, the same \ac{LLM} for every agent),
+a one-hour deadline per run,
 in the same container,
-and five times per dataset and backbone.
+and five times per dataset and \ac{LLM}.
 %
-MLZero receives the data, the target, the metric, and the evaluation contract,
+MLZero receives the data, the target, the metric, and the evaluation protocol,
 but no specification.
 %
 To obtain comparable scores,
 we adapt it minimally:
-each candidate solution must expose a model factory,
-which a trusted evaluator fits afresh on each training fold;
+each solution must expose a model factory,
+which is fitted afresh, outside MLZero, on each training fold;
 the mean fold score is then the reward of the tree search
 and the criterion for selecting the final solution,
 in place of the scores reported by the \ac{LLM}.
@@ -2910,11 +2916,11 @@ in place of the scores reported by the \ac{LLM}.
 Its search procedure, tools, and model choices are otherwise unchanged
 (upstream commit \texttt{f228cd7}, with continuous improvement until the deadline).
 %
-The one-hour budget includes MLZero's initialisation,
+The one-hour deadline includes MLZero's initialisation,
 as it includes \ourapproach{}'s planning;
 each MLZero run is limited to 16 CPUs and 50~GiB of memory, with no GPU.
 %
-A run succeeds when it selects a solution with a complete ten-fold evaluation before the deadline.
+A run produces an eligible model when it selects a solution with a complete ten-fold evaluation before the deadline.
 %GC: setup from the benchmark repository (docs/hamlet-cv.md, docs/cv-gate-v3.md, docs/factory-v5.md, configs/gemini*-hamlet-cv-local-factory-v5.yml); patches: instrumentation, native Gemini client, matched-CV gate, normalised factory prompts. Results in artifacts/campaigns/mlzero-gemini-*-hamlet-cv-s42-1h-local-factory-v5/report/paired_cv_scores.csv.
 
 \paragraph{Results}
@@ -2929,23 +2935,23 @@ A run succeeds when it selects a solution with a complete ten-fold evaluation be
     \caption{Cross-validated score of the selected model versus tokens consumed
     (estimated for \ourapproach{}),
     for each run of \ourapproach{} and MLZero,
-    per dataset (columns) and backbone (rows).
+    per dataset (columns) and \ac{LLM} (rows).
     The vertical axis is inverted for RMSE, so that higher points are better in every panel;
-    crosses on the lower edge mark MLZero runs without a valid model
+    crosses on the lower edge mark MLZero runs without an eligible model
     (every run of \ourapproach{} has one).}
     \label{fig:quality-resources}
 \end{figure*}
 
 \Cref{tab:mlzero-comparison} and \Cref{fig:quality-resources} compare the two systems run by run.
 %
-\ourapproach{} produces a valid model in all 90 runs,
+\ourapproach{} produces an eligible model in all 90 runs,
 MLZero in 35 of 45 runs with \textit{Gemini 2.5 Flash} and 38 of 45 with \textit{Gemini 3.1 Flash Lite}.
 %
 With \textit{Gemini 2.5 Flash},
 MLZero's ten failures are spread over seven datasets:
-an independent audit of these runs attributes seven of them to a final evaluation still in progress at the deadline,
+a manual failure analysis of these runs attributes seven of them to a final evaluation still in progress at the deadline,
 two to the exhaustion of all debugging branches,
-and one to a setup still in progress at the deadline.
+and one to an initialisation still in progress at the deadline.
 %
 With \textit{Gemini 3.1 Flash Lite},
 they concentrate on MNIST\_784 (3 of 5 runs) and California Housing (4 of 5).
@@ -2968,12 +2974,12 @@ MLZero is better on Texture, \ac{HAR}, Adult, and MNIST\_784
 on two runs only for MNIST\_784.
 %
 On regression,
-MLZero is better on Ames Housing and California Housing with both backbones,
+MLZero is better on Ames Housing and California Housing with both \acp{LLM},
 reducing the RMSE of matching runs by 15\% on both datasets with \textit{Gemini 2.5 Flash},
 and by 26\% (Ames Housing) and 20\% (California Housing, a single run) with \textit{Gemini 3.1 Flash Lite},
 while the two systems are equivalent on Auto MPG.
 %
-The audit of the \textit{Gemini 2.5 Flash} runs shows that all twelve selected regression models delegate learning to AutoGluon,
+The same analysis of the \textit{Gemini 2.5 Flash} runs shows that all twelve selected regression models delegate learning to AutoGluon,
 which trains, tunes, and ensembles several model families internally.
 
 As for resources,
@@ -3004,85 +3010,85 @@ for an estimated 60 times the tokens
 and 13 times the cost
 (\$0.60 against \$0.05).
 %
-These tokens buy different amounts of exploration:
+These tokens yield different amounts of exploration:
 with \textit{Gemini 2.5 Flash},
-MLZero generates 7.4 candidate solutions per run,
+MLZero generates 7.4 solutions per run,
 of which 2.0 complete the ten-fold evaluation,
-whereas \ourapproach{} fits 22 pipeline structures and 89 hyperparameter configurations per run
+whereas \ourapproach{} fits 22 pipeline structures and 89 hyper-parameter assignments per run
 (\Cref{subsubsec:variation-results}).
 
 \paragraph{Highlights}
 % \gcnote{Discuss whether the comparison shows better quality under similar budgets, ...}
 %GC: written from tables/mlzero-comparison.tex, the generator's printout, and the benchmark's Gemini 2.5 full audit (mlzero-gemini25-full-audit/analysis_report.md).
-\ourapproach{} is the more reliable and predictable system:
+\ourapproach{} is the more reliable and stable system:
 it never fails to produce a model,
-its scores are nearly constant across repetitions and backbones,
+its scores are nearly constant across repetitions and \acp{LLM},
 and it is never outperformed on Wilt and Madelon.
 %
-MLZero is more fragile and more sensitive to the backbone:
+MLZero is less reliable and less stable across \acp{LLM}:
 its failures, its near-constant predictors,
-and dataset-level swings such as \ac{HAR} (0.57 to 0.96)
+and dataset-level differences such as \ac{HAR} (0.57 to 0.96)
 or California Housing (five to one valid runs)
-between the two backbones
+between the two \acp{LLM}
 have no counterpart in \ourapproach{}.
 %
 MLZero is clearly better on the two housing datasets,
-and slightly better on several classification datasets with the smaller backbone.
+and slightly better on several classification datasets with \textit{Gemini 3.1 Flash Lite}.
 %
 These gains come with the AutoGluon toolkit,
 whose internal tuning and ensembling go beyond the candidate learners of our general specification
 -- linear models, nearest neighbours, support vector machines, small neural networks, and random forests,
 with no gradient boosting or ensembling --,
-and Adult is precisely the dataset where the specification omits categorical encoding on purpose,
+and Adult is also the dataset where the specification omits categorical encoding on purpose,
 whereas AutoGluon handles categorical features natively.
 %
-They thus reflect the space of the search more than the agentic architecture:
+They thus reflect the search space more than the agentic architecture:
 in \ourapproach{},
 such learners can be added to the specification,
 with the same guarantees of admissibility and traceability.
 %
 Finally,
 MLZero is cheaper,
-by a factor of about two with the reasoning backbone and thirteen with the smaller one;
+by a factor of about two with \textit{Gemini 2.5 Flash} and thirteen with \textit{Gemini 3.1 Flash Lite};
 \ourapproach{} still costs less than a dollar per run,
-and its calls buy a much broader and fully traced exploration.
+and its calls provide a much broader and fully traced exploration.
 
 \subsection{Overall discussion}
 \label{subsec:overall-discussion}
 
-The discussion brings together the effectiveness analysis,
-the internal variation studies,
-and the comparisons with other systems.
+The discussion brings together the effectiveness study,
+the variation study,
+and the baseline comparisons.
 %
 We address RQ0--RQ5 in turn,
 distinguishing evidence that the approach works from evidence about the value of individual mechanisms and its competitiveness.
 
 \paragraph{RQ0: Effectiveness}
-The standalone experiments show that both considered backbones generate and execute pipelines across the nine datasets.
+The standalone experiments show that \ourapproach{}, with both considered \acp{LLM}, generates and executes pipelines across the nine datasets.
 %
 This supports operational feasibility within the measured tasks and budgets.
 %
 All 90 runs of the reference configuration
-(nine datasets, two backbones, five repetitions)
+(nine datasets, two \acp{LLM}, five repetitions)
 produce an eligible model,
 with cross-validated scores that are stable across repetitions
-and nearly identical across backbones,
+and nearly identical across \acp{LLM},
 at an average estimated cost of \$0.60--\$0.95 per run.
 %
 The exploration is complete within the deadline on the smaller datasets,
 and is truncated on the larger ones,
-dramatically so on MNIST\_784.
+most severely on MNIST\_784.
 %
-The generated code follows its plan exactly in most selected models
+The generated code implements its plan exactly in most selected models
 (35 and 30 of 45 runs),
 and almost always on purely numeric data,
 whereas its deviations
 -- chiefly categorical encoders that the specification deliberately omits --
 affect 20--41\% of the code versions:
 \ourapproach{} is effective,
-but its compliance with the plan is good rather than perfect.
+but its plan fidelity is not complete.
 %
-These conclusions are scoped to the nine measured tasks,
+These conclusions apply only to the nine measured tasks,
 and to cross-validated selection scores rather than to performance on unseen data.
 %
 % \gcnote{Complete the answer to RQ0 with predictive quality, completion, and resource evidence from \Cref{subsec:effectiveness-analysis},
@@ -3095,18 +3101,18 @@ specification detail changes the admissible space by one to two orders of magnit
 and with it the predictive outcome on most datasets,
 but in a dataset-dependent direction.
 %
-Neither the poor nor the specific specifications are better than the general one across the board:
+Neither the poor nor the specific specifications are better than the general one on all datasets:
 the poor one mostly hurts classification but helps on some regression tasks,
 and the specific ones help on several datasets but are clearly worse on Madelon.
 %
 Their most consistent effect is on resources,
 since dataset-specific specifications reduce wall time, timeouts, and,
-with the smaller backbone,
+with \textit{Gemini 3.1 Flash Lite},
 \ac{LLM} calls.
 %
 Hence,
-the level of detail is an effective lever on the search,
-whose best setting depends on the task.
+the level of detail is a parameter that controls the search,
+and its best value depends on the task.
 %
 % \gcnote{Answer whether specification detail affects the search and its outcomes,
 % reporting the direction and uncertainty of dataset-specific differences without assuming that more detail is always better.}
@@ -3120,26 +3126,26 @@ it yields an eligible model in all runs
 and better scores on most datasets,
 in exchange for 29--38 times as many \ac{LLM} calls, and hence estimated cost.
 %
-Part of this advantage comes from exploration breadth,
+Part of this advantage comes from the number of explored structures,
 since the solver lets the system fit about twenty times more structures per run,
 and occasionally the single proposed pipeline is better.
 %
 Symbolic planning also improves \emph{compliance},
-depending on the backbone:
+depending on the \ac{LLM}:
 without it,
 \textit{Gemini 3.1 Flash Lite} proposes a pipeline that violates the specification in 25 of 45 runs,
 and its selected model violates it in 35 of 45 runs instead of 15,
 whereas all proposals of \textit{Gemini 2.5 Flash} are admissible.
 %
 The guarantee holds up to the dataset conditions that the solver delegates to the \ac{LLM},
-which the smaller backbone misjudges on one dataset.
+which \textit{Gemini 3.1 Flash Lite} misjudges on one dataset.
 %
 % \gcnote{Answer whether symbolic planning improves compliance and reliability,
 % and relate any benefits to predictive quality and resource overhead.}
 %GC: answered for reliability, quality, and cost from the no-csp runs; compliance answered from the static audit (tables/audit-conditions.tex) and coverage from fig. plan-fidelity.
 
 \paragraph{RQ3: Semantic retry}
-Retrying after semantic rejections does not affect predictive quality,
+Retrying after semantic rejections does not affect predictive performance,
 but requires 22--42\% more \ac{LLM} calls per run.
 %
 Its benefit is that every executed script is accepted by the judge,
@@ -3155,7 +3161,7 @@ retries improve plan fidelity only partially
 (from 28\% to 20\% of deviating code versions with \textit{Gemini 2.5 Flash},
 and from 44\% to 41\% with \textit{Gemini 3.1 Flash Lite}).
 %
-Thus semantic retry is the mechanism that enforces adherence to the plan,
+Thus semantic retry is the mechanism that enforces plan fidelity,
 not a way to improve scores,
 and it is currently a partial one:
 a stricter judge would be needed to make plan fidelity a guarantee.
@@ -3165,15 +3171,15 @@ a stricter judge would be needed to make plan fidelity a guarantee.
 %GC: answered from tables/campaign-components.tex and campaign-resources.tex, and from the static audit (tables/audit-conditions.tex, tables/audit-judge.tex).
 
 \paragraph{RQ4: Runtime retry}
-Retrying after runtime errors is essential:
+Retrying after runtime errors is necessary:
 without it,
 76--91\% of the pipelines fail,
 up to 10 of 45 runs produce no eligible model,
 and scores never improve;
 the lower cost of this variant only reflects pipelines abandoned early,
-which also shrink the explored space to 2--5 structures per run.
+which also reduce the explored structures to 2--5 per run.
 %
-The smaller backbone depends on repair the most.
+\textit{Gemini 3.1 Flash Lite} depends on repair the most.
 %
 % \gcnote{Answer whether retries after runtime errors improve completion and predictive outcomes,
 % and at what time and token costs.}
@@ -3184,7 +3190,7 @@ Under the protocol of the published results for HAMLET, Auto-sklearn, and H2O,
 \ourapproach{} is close to the best of the three on Wilt, Texture, and \ac{HAR},
 better than Auto-sklearn and H2O on Madelon,
 and between HAMLET and the other two on Adult,
-with both backbones;
+with both \acp{LLM};
 we interpret this as parity.
 %
 % \gcnote{Synthesise the comparisons with HAMLET and MLZero,
@@ -3194,11 +3200,11 @@ we interpret this as parity.
 %GC: MLZero synthesis added from subsubsec:mlzero-comparison.
 %
 Against MLZero,
-run under the same protocol and backbones,
+run under the same protocol and \acp{LLM},
 \ourapproach{} is more reliable
-(90 of 90 runs with a valid model, against 73 of 90)
-and more resilient to the change of backbone,
-whose effects on MLZero range from failed runs to near-constant predictors.
+(90 of 90 runs with an eligible model, against 73 of 90)
+and more stable across \acp{LLM},
+whereas, for MLZero, changing the \ac{LLM} leads to failed runs and near-constant predictors.
 %
 It is better on Madelon and Wilt,
 and,
@@ -3210,18 +3216,18 @@ gains that we attribute to the learners of the AutoGluon toolkit rather than to 
 %
 MLZero is cheaper,
 by a factor of about two with \textit{Gemini 2.5 Flash} and thirteen with \textit{Gemini 3.1 Flash Lite},
-while exploring far fewer candidates.
+while exploring far fewer alternatives.
 %
 Within \ourapproach{},
-the smaller backbone reaches the same scores as the larger one,
+\textit{Gemini 3.1 Flash Lite} reaches the same scores as \textit{Gemini 2.5 Flash},
 with a third more \ac{LLM} calls,
 although at a lower estimated cost given its lower prices,
-which suggests that the architecture sustains predictive quality with a smaller backbone by spending more on repair.
+which suggests that the architecture sustains predictive performance with a less capable \ac{LLM} by spending more on repair.
 
 A positive semantic judgement does not establish code correctness,
 and available explanations do not establish model-level explainability.
 %
-The empirical answers are therefore scoped to the measured outcomes and the available compliance evidence.
+The empirical answers therefore apply only to the measured outcomes and the available compliance evidence.
 
 \subsubsection{Limitations and risks}
 
@@ -3231,26 +3237,26 @@ The framework heavily relies on the correctness and consistency of \acp{LLM}.
 %
 Errors in code generation, hallucinated \acp{API}, or inconsistent reasoning can negatively affect pipeline validity and performance.
 %
-While the validation loop mitigates some of these issues,
-it does not fully eliminate them, especially under strict time or budget constraints.
+While semantic validation and retries mitigate some of these issues,
+they do not fully eliminate them, especially under strict time or budget constraints.
 %
-The choice of the backbone matters even when scores do not change:
+The choice of the \ac{LLM} matters even when scores do not change:
 in our experiments,
-the smaller one depends more on repair,
+\textit{Gemini 3.1 Flash Lite} depends more on repair,
 and disregards some constraints when they are not enforced by the solver.
 
 The agentic loop involves multiple interactions with \acp{LLM},
-including generation, validation, and explanation.
+including generation, semantic validation, and explanation.
 %
 This results in non-negligible computational and monetary costs,
-particularly when exploring large search spaces or using more capable models.
+particularly when exploring large search spaces or using more capable \acp{LLM}.
 %
 Based on the budget at disposal,
 one can trade-off the time and the number of pipelines with the choice of a more or less capable \ac{LLM}.
 
 Due to the stochastic nature of \acp{LLM},
 and the sampling of just a portion of all the possible pipelines,
-repeated executions may lead to different pipelines and results,
+repeated runs may lead to different pipelines and results,
 even under the same configuration.
 %
 While experiment tracking mitigates this issue, it does not fully guarantee determinism.
@@ -3266,18 +3272,18 @@ so their comparison does not isolate the contribution of either architecture;
 MLZero receives no specification,
 so its compliance with one is not assessed;
 MLZero had to be adapted to the common evaluation protocol;
-and only its \textit{Gemini 2.5 Flash} runs were independently audited.
+and only its \textit{Gemini 2.5 Flash} runs were manually analysed.
 %
-The tokens and cost of \ourapproach{} are estimated from exact call counts and a sample of traced calls,
-which is small for \textit{Gemini 2.5 Flash} and does not capture differences in usage per call across datasets and conditions.
+The tokens and cost of \ourapproach{} are estimated from exact call counts and a sample of calls with recorded token usage,
+which is small for \textit{Gemini 2.5 Flash} and does not capture differences in usage per call across datasets and configurations.
 %
 Five repetitions with shared seeds and folds do not support significance tests,
 so we report differences only when they exceed the variability across repetitions.
 %
 The dataset suite primarily covers tabular tasks,
-and the internal contrasts do not estimate all interactions among factors.
+and the variation study does not estimate all interactions among factors.
 %
-Provider changes, finite repetitions, and incomplete compliance audits further limit generalisation beyond the measured configurations.
+Provider changes, finite repetitions, and the scope of the static audit further limit generalisation beyond the measured configurations.
 %
 In particular,
 reported scores are cross-validated selection scores,
@@ -3343,7 +3349,7 @@ are built on top of the \ac{CASH} problem,
 which extends both the `Algorithm selection' problem
 and
 the \ac{HPO},
-by searching for the best algorithm and also its hyperparameters for a given dataset.
+by searching for the best algorithm and also its hyper-parameters for a given dataset.
 %
 Other frameworks
 (e.g., Auto-Keras~\cite{DBLP:conf/kdd/JinSH19})
@@ -3469,19 +3475,19 @@ On nine benchmark datasets,
 with stable cross-validated scores
 that are on par with those published for HAMLET, Auto-sklearn, and H2O under a comparable one-hour budget.
 %
-The variational studies show that the level of detail of the specification is an effective but task-dependent lever on the search,
+The variation study shows that the level of detail of the specification controls the search, in a task-dependent way,
 that \ac{CSP}-based planning and runtime repair are key to reliability,
-and that semantic retries trade cost for agreement with the judge rather than for predictive quality.
+and that semantic retries trade cost for acceptance by the judge rather than for predictive performance.
 %
-A smaller backbone reaches the same scores,
+A less capable \ac{LLM} reaches the same scores,
 at the price of more \ac{LLM} calls.
 %
 % \gcnote{Complete the empirical conclusions from the answers to RQ0--RQ5 in \Cref{sec:experimental-evaluation}.}
 %GC: added the conclusions supported by RQ0--RQ4 and the HAMLET part of RQ5.
 % \gcnote{Add the MLZero conclusions once RQ5 is complete.}
 %GC: MLZero conclusions added from RQ5.
-Compared with MLZero under the same protocol and backbones,
-\ourapproach{} is more reliable and less sensitive to the backbone,
+Compared with MLZero under the same protocol and \acp{LLM},
+\ourapproach{} is more reliable and more stable across \acp{LLM},
 while MLZero reaches better scores on some datasets,
 chiefly the regression ones,
 thanks to the richer learners of the AutoGluon toolkit,

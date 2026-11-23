@@ -252,7 +252,7 @@ write("audit-reference",
            "(planned learner of the wrong task, planned component missing from the code) occur only with \\textit{Gemini 3.1 Flash Lite} on Ames Housing.",
       resize=False)
 
-# All conditions: specification compliance, plan fidelity, and coverage (variational analysis).
+# All conditions: specification compliance, plan fidelity, and coverage (variation study).
 body = []
 for key, (_, label) in BACKBONES.items():
     body.append(f"\\multicolumn{{7}}{{l}}{{\\textit{{{label}}}}} \\\\")
@@ -263,16 +263,16 @@ for key, (_, label) in BACKBONES.items():
                     f"{r['structures']:.1f} & {r['configs']:.1f} \\\\")
     body.append("\\hline")
 write("audit-conditions",
-      "Specification compliance, plan fidelity, and search coverage per condition and backbone (RQ1--RQ4), "
+      "Specification compliance, plan fidelity, and search coverage per configuration and \\ac{LLM} (RQ1--RQ4), "
       "from the static audit of the generated code, over nine datasets and five repetitions (45 runs per row).",
       "tab:audit-conditions", "lcccccc",
-      "Condition & Plan viol.\\ spec & Sel.\\ viol.\\ spec & Sel.\\ dev.\\ plan & Versions dev.\\ plan (\\%) & Structures/run & Configurations/run",
+      "Configuration & Plan viol.\\ spec & Sel.\\ viol.\\ spec & Sel.\\ dev.\\ plan & Versions dev.\\ plan (\\%) & Structures/run & Assignments/run",
       body[:-1],
-      note="Plan viol.\\ spec: runs in which at least one planned pipeline violates the condition's specification. "
+      note="Plan viol.\\ spec: runs in which at least one planned pipeline violates the configuration's specification. "
            "Sel.\\ viol.\\ spec: selected models whose implemented pipeline (planned components, minus missing ones, plus unplanned ones) violates it. "
            "Sel.\\ dev.\\ plan: selected models with at least one detected deviation from their plan; the denominators count runs with a selected model. "
            "Versions dev.\\ plan: share of the distinct audited code versions deviating from their plan. "
-           "Structures and configurations: distinct pipeline structures and (structure, hyper-parameter) assignments with at least one successful fit, per run.")
+           "Structures and assignments: distinct pipeline structures and (structure, hyper-parameter) assignments with at least one successful fit, per run.")
 
 # Judge verdicts vs audit, without semantic retry.
 body = []

@@ -1,14 +1,14 @@
 % !TEX root = ../paper-2026-agentic-automl-main.tex
 \begin{table}[t]
     \centering
-    \caption{Factors varied in the internal studies; the reference configuration is in bold.}
+    \caption{Factors varied in the variation study; the reference configuration is in bold.}
     \label{tab:variation-design}
     % \gcnote{Specify the exact specification files, retry settings, and reference configuration.}
     %GC: filled from experiments/ablation/specifications (variant definitions and generator), ageml/planning/plain_llm.py (no-CSP planner), and ageml/execution/agent.py (retry flags).
     \footnotesize
     \begin{tabular}{p{0.22\linewidth}p{0.68\linewidth}}
         \hline
-        Factor & Conditions \\
+        Factor & Levels \\
         \hline
         Specification &
         \emph{Poor}: the general specification without the constraints that mention specific operators (per-algorithm rules and shared best practices);

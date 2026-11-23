@@ -180,40 +180,40 @@ def hamlet_body():
 SCORE_NOTE = ("Scores are means $\\pm$ standard deviations over the repetitions that produced an eligible model; "
               "the number of such repetitions is given in parentheses when lower than five, and -- marks none. "
               "BA: balanced accuracy (higher is better); RMSE: root mean squared error in target units (lower is better). "
-              "All scores are 10-fold cross-validated scores of the selected candidate, i.e.\\ the same folds used for selection.")
+              "All scores are 10-fold cross-validated scores of the selected model, i.e.\\ the same folds used for selection.")
 
 USAGE_NOTE = ("LLM calls are counted exactly from the execution logs; tokens and cost are estimated as calls times the mean per-call usage "
-              "of a sample of traced calls, at list prices with cached input billed at 10\\%.")
+              "of a sample of calls with recorded token usage, at list prices with cached input billed at 10\\%.")
 
 write("campaign-effectiveness",
-      "Effectiveness of \\ourapproach{} with the reference configuration (RQ0), per dataset and backbone, over five repetitions.",
+      "Effectiveness of \\ourapproach{} with the reference configuration (RQ0), per dataset and \\ac{LLM}, over five repetitions.",
       "tab:effectiveness", "llcccccccc",
       "Dataset & Metric & Score & Done & Compl.\\ pipes & Timed-out pipes & Wall (min) & LLM calls & Tokens (M) & Cost (\\$)",
       blocks(effectiveness_row, 10),
       SCORE_NOTE + " Done: repetitions producing an eligible model. Pipeline counts, wall time, LLM calls, and estimated tokens and cost are means per repetition. " + USAGE_NOTE)
 
 write("campaign-specification",
-      "Effects of specification detail (RQ1): admissible pipelines found by the planner ($|P|$, median over repetitions) and predictive scores, per dataset, backbone, and specification level.",
+      "Effects of specification detail (RQ1): admissible pipelines found by the planner ($|P|$, median over repetitions) and predictive scores, per dataset, \\ac{LLM}, and specification level.",
       "tab:specification-variation", "lcccccc",
       "Dataset & $|P|$ poor & $|P|$ general & $|P|$ specific & Score poor & Score general & Score specific",
       blocks(specification_row, 7), SCORE_NOTE, resize=False)
 
 write("campaign-components",
-      "Predictive effects of CSP planning, semantic retry, and runtime retry (RQ2--RQ4): reference configuration versus each single-factor variant, per dataset and backbone.",
+      "Effects of CSP planning, semantic retry, and runtime retry on predictive performance (RQ2--RQ4): reference configuration versus each variant, per dataset and \\ac{LLM}.",
       "tab:component-variation", "lcccc",
       "Dataset & Reference & No CSP & No semantic retry & No runtime retry",
       blocks(component_row, 5), SCORE_NOTE, resize=False)
 
 write("campaign-resources",
-      "Completion, failures, semantic rejections, and resource consumption per condition and backbone (RQ1--RQ4), aggregated over nine datasets and five repetitions (45 runs per row).",
+      "Completion, failures, semantic rejections, and resource consumption per configuration and \\ac{LLM} (RQ1--RQ4), aggregated over nine datasets and five repetitions (45 runs per row).",
       "tab:variation-resources", "lcccccccccc",
-      "Condition & Done & Compl. & Failed & Timed out & Rej./run & Exec.\\ despite rej. & Eligible cand.\\ (\\%) & Wall (min) & LLM calls & Tokens (M) / Cost (\\$)",
+      "Configuration & Done & Compl. & Failed & Timed out & Rej./run & Exec.\\ despite rej. & Eligible trials (\\%) & Wall (min) & LLM calls & Tokens (M) / Cost (\\$)",
       resources_body(),
       "Done: runs producing an eligible model. Compl./Failed/Timed out: pipeline totals by final status. "
       "Rej./run: semantic rejections by the LLM judge per run, including rejections later repaired. "
       "Exec.\\ despite rej.: completed pipelines with at least one rejection; with semantic retry enabled these were regenerated until accepted, "
       "without it the rejected code was executed as is. Rejections are the judge's verdicts, not independently audited compliance. "
-      "Eligible cand.: share of logged hyper-parameter candidates with a finite score. Wall time, LLM calls, and estimated tokens and cost are means per run. " + USAGE_NOTE)
+      "Eligible trials: share of logged trials with a finite score. Wall time, LLM calls, and estimated tokens and cost are means per run. " + USAGE_NOTE)
 
 write("campaign-hamlet",
       "Balanced accuracy of HAMLET, Auto-sklearn, and H2O (published in~\\cite{FranciaGP23}) and of \\ourapproach{} (reference configuration, this work) on the classification datasets shared with~\\cite{FranciaGP23}.",
@@ -224,7 +224,7 @@ write("campaign-hamlet",
       "Published values come from a single run per dataset, within one hour, scored on the same ten folds as \\ourapproach{}; "
       "HAMLET values are the best across its knowledge settings; no uncertainty is published. "
       "\\ourapproach{} values are means $\\pm$ standard deviations over five repetitions of the 10-fold cross-validated score "
-      "of the selected candidate. MNIST\\_784 is omitted because~\\cite{FranciaGP23} does not report it.",
+      "of the selected model. MNIST\\_784 is omitted because~\\cite{FranciaGP23} does not report it.",
       env="table")
 print("written:", sorted(p.name for p in OUT.glob("campaign-*.tex")))
 
