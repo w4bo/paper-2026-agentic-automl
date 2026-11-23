@@ -148,6 +148,7 @@ def process_file(csv_path):
     col_format = build_column_format(columns)
 
     latex = []
+    latex.append("% !TEX root = ../paper-2026-agentic-automl-supplementary.tex")
     latex.append("\\begin{table*}[ht!]")
     latex.append("\\centering")
     latex.append("\\small")

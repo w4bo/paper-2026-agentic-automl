@@ -1845,7 +1845,7 @@ and the maximum number of generation and repair attempts.
 
 In particular,
 we address the following research questions:
-\begin{enumerate}[label=\textbf{RQ\arabic*:}, ref=RQ\arabic*]
+\begin{enumerate}[label=\textbf{RQ\arabic*:}, ref=RQ\arabic*, itemsep=0pt]
     \setcounter{enumi}{-1}
     \item Can \ourapproach{} automatically construct and execute useful machine learning pipelines across the considered datasets?
     \item Does the level of detail of the specification affect the search process and its outcomes?
@@ -2003,6 +2003,7 @@ in the variant without \ac{CSP}, the proposal of the pipeline itself.
 \gcsidenote{Add MLZero model IDs and settings once its runs exist.}
 
 \subsubsection{Evaluation protocol and measurements}
+\label{subsubsec:evaluation-protocol}
 
 All campaigns of \ourapproach{} use the cross-validation protocol described in \Cref{par:test-set-separation},
 mirroring the setup of HAMLET~\cite{FranciaGP23}:
@@ -2056,6 +2057,54 @@ by up to 53 minutes in a single run.
 %
 Classification and regression results are reported separately,
 with the metric, optimisation direction, and target scale explicitly stated.
+
+\paragraph{Static audit of the generated code}
+The semantic judge is itself an \ac{LLM},
+so its verdicts cannot certify compliance.
+%
+We therefore complement them with an independent, deterministic audit of all the generated code,
+which measures two properties.
+%
+\emph{Plan fidelity} is whether a script implements exactly the pipeline planned for it,
+which is what the generator is asked to do and the judge to enforce.
+%
+The plan prevails even when it lacks a step that a data scientist might add:
+for instance,
+our default specification deliberately omits categorical encoding,
+to favour learners suited to categorical data,
+so a script adding an encoder deviates from its plan%
+---however sensible the addition.
+%
+\emph{Specification compliance} is whether a pipeline satisfies the specification:
+the solver guarantees it for its plans,
+but nothing does for the plans proposed by the \ac{LLM} without the solver,
+or for scripts that deviate from their plan.
+
+Intuitively,
+the audit reads each generated script without executing it,
+reconstructs the pipeline the script would build
+-- its components, their order, and their hyperparameter values --
+and compares it with the plan the script was generated for;
+both the plan and the reconstructed pipeline are then checked against the specification
+with the same validator used by \ourapproach{}.
+%
+The audit covers \emph{every} registered script,
+reports results per code version and per selected model,
+and counts a deviation only when it detects one:
+scripts it cannot analyse
+-- e.g. the ones containing syntax errors or otherwise unparseable, hence failing anyway --
+are excluded and reported.
+%
+Since it checks structure and parameters,
+not behaviour,
+the absence of detected deviations does not prove that a script is correct.
+%
+% Appendix~E of the supplementary material details the procedure,
+% whose scripts and outputs are available in the software repository.
+The interested reader can find the audit procedure and its implementation detail in the supplementary material.
+%GC: condensed; procedure details moved to Appendix E of the supplementary material (sec:static-audit). Implementation: age-ml scripts/compliance_audit.py (outputs in gpt-analysis/) plus ageml SpecificationValidator; tables and figure by tables/generate_audit_tables.py. max_iter mismatches caused by the flat hyperparameter names (age-ml issue #258) are not counted.
+
+\paragraph{Robustness and repetitions}
 
 Repeated executions are used to estimate variability due to stochastic generation,
 pipeline sampling, and hyperparameter exploration.
@@ -2210,10 +2259,68 @@ on the smaller regression datasets,
 \ac{LLM} inference takes a larger share,
 up to 59\% (Ames Housing) and 67\% (Auto MPG) with \textit{Gemini 2.5 Flash}.
 
-\paragraph{Discussion}
-These results provide evidence that \ourapproach{} can construct and execute pipelines across the considered tasks.
+\input{tables/audit-reference}
+
+\Cref{tab:audit-reference} reports the plan fidelity of the reference configuration,
+as measured by the static audit.
 %
-They do not isolate the contribution of individual mechanisms,
+The selected model implements its plan exactly in 35 of 45 runs with \textit{Gemini 2.5 Flash}
+and in 30 of 45 with \textit{Gemini 3.1 Flash Lite},
+and 80\% and 59\% of all audited code versions,
+respectively,
+have no detected deviation.
+%
+No version reorders the planned steps.
+%
+On the six purely numeric datasets,
+the code follows its plan almost perfectly:
+no deviation is detected with \textit{Gemini 2.5 Flash},
+and at most 4\% of the versions deviate with \textit{Gemini 3.1 Flash Lite}.
+%
+Deviations concentrate on the three datasets with categorical features
+(Adult, California Housing, and Ames Housing),
+where most scripts add an encoder,
+or an imputer for categorical columns,
+that the plan does not include
+-- against the intent of the specification,
+which leaves encoding out on purpose.
+%
+Because of the unplanned encoders,
+the implemented pipeline of the selected model violates the specification in 9 of 45 runs with \textit{Gemini 2.5 Flash}
+and 15 of 45 with \textit{Gemini 3.1 Flash Lite}
+(\Cref{tab:audit-conditions}).
+%
+Plans,
+instead,
+always satisfy the specification,
+with one exception:
+with \textit{Gemini 3.1 Flash Lite},
+the planner admits classifiers for the Ames Housing regression task,
+because the \ac{LLM} it consults on dataset conditions deems the target suitable for classification too,
+which also explains the larger admissible space for this dataset
+(815 pipelines instead of 272).
+%
+These classifiers fail or score poorly,
+and none of them is selected.
+
+\paragraph{Highlights}
+%GC: renamed from "Discussion" (overall discussion is in the dedicated subsection) and extended with the static-audit evidence.
+\ourapproach{} constructs and executes pipelines across all the considered tasks:
+every run of the reference configuration yields an eligible model,
+with scores that are stable across repetitions and nearly identical across backbones,
+at an estimated cost of \$0.14--\$0.26 per run.
+%
+It is not flawless:
+the generated code deviates from its plan in 20--41\% of the code versions,
+almost exclusively by adding categorical encoders that the specification deliberately omits,
+and the delegation of dataset conditions to the \ac{LLM} can admit plans of the wrong task.
+%
+Yet most selected models implement their plan exactly,
+virtually all code does so on purely numeric data,
+deviations are of a few recurrent and well-identified kinds,
+and the exploration trace makes every one of them inspectable.
+%
+These results do not isolate the contribution of individual mechanisms,
 or establish an advantage over another system:
 those questions are addressed by the variational analysis and baseline comparisons, respectively.
 %
@@ -2349,13 +2456,24 @@ repair may improve completion without reducing the incidence of first-attempt er
 Resource consumption includes failed attempts,
 since checking and repair compete with further exploration under the same budget.
 
-Compliance is assessed separately from execution success and the online validator's judgement,
-using executable checks where feasible and documented independent inspection otherwise.
+Compliance is assessed separately from execution success and from the judge's verdicts,
+through the static audit described in \Cref{subsubsec:evaluation-protocol}.
 %
-\gcsidenote{Specify the compliance rubric, audit sample, and coverage.}
+For the conditions that plan with the solver,
+we measure the plan fidelity of the generated code;
+for the variant without the solver,
+whose plans are not guaranteed to be admissible,
+we measure compliance of the plans and of the implemented pipelines with the specification,
+and report the same measure for all other conditions for comparison.
 %
-Without independent evidence,
-conclusions are restricted to observed validation and execution outcomes.
+The variant without semantic retry also allows us to relate the judge's verdicts to the audit,
+since there the rejected code is executed and registered.
+%
+Since that variant also changes the number of explored structures,
+we additionally measure search coverage,
+as the number of distinct structures and of hyperparameter assignments fitted per run.
+% \gcsidenote{Specify the compliance rubric, audit sample, and coverage.}
+%GC: rubric, population, and coverage of the audit are described in the protocol subsection (static audit paragraph); every registered code version is audited, not a sample.
 %
 Logged explanations support inspection,
 but this study does not measure their usefulness to users or the benefits of interactive human refinement.
@@ -2366,6 +2484,9 @@ but this study does not measure their usefulness to users or the benefits of int
 \Cref{tab:specification-variation,tab:component-variation} report the predictive outcomes of the internal variation studies,
 \Cref{tab:variation-resources} reports completion, failures, semantic rejections, and resource consumption for all conditions,
 while \Cref{fig:specification-variation} shows the predictive effects of specification detail.
+%
+\Cref{tab:audit-conditions} and \Cref{fig:plan-fidelity} report the outcomes of the static audit and the search coverage for all conditions,
+and \Cref{tab:audit-judge} relates the judge's verdicts to the audit.
 %
 % \gcnote{Populate the variation tables and figure with results for RQ1--RQ4,
 % including repetitions, uncertainty, and unsuccessful executions.}
@@ -2410,9 +2531,21 @@ while \Cref{fig:specification-variation} shows the predictive effects of specifi
 %GC: replaced by tables/campaign-components.tex (scores per dataset and backbone, reference vs each variant) and tables/campaign-resources.tex (per condition: runs with an eligible model, completed/failed/timed-out pipelines, judge rejections, pipelines executed despite rejection, eligible candidates, wall time, tokens, cost). Not available from the logs: per-attempt recovery rates and audited compliance.
 \input{tables/campaign-components}
 \input{tables/campaign-resources}
+\input{tables/audit-conditions}
+\input{tables/audit-judge}
 
-\paragraph{Discussion}
-The analysis considers dataset-dependent effects of specification detail,
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/campaign/plan-fidelity}
+    \caption{Plan fidelity and search coverage per condition and backbone:
+    share of the audited code versions deviating from their plan (left),
+    and distinct pipeline structures with at least one successful fit per run,
+    as a mean over 45 runs (right, logarithmic scale).}
+    \label{fig:plan-fidelity}
+\end{figure}
+
+%GC: the former "Discussion" heading was moved below as "Highlights"; the per-factor paragraphs that follow report results.
+The following paragraphs consider the dataset-dependent effects of specification detail,
 and the benefits and costs of planning and repair under a fixed resource budget.
 %
 % \gcnote{Discuss the observed quality, compliance, completion, and resource trade-offs,
@@ -2448,6 +2581,16 @@ and the number of timed-out pipelines by a factor of four to six,
 and,
 with \textit{Gemini 3.1 Flash Lite},
 they halve token consumption.
+%
+Detail barely affects plan fidelity:
+20\% of the code versions deviate from their plan at all three levels with \textit{Gemini 2.5 Flash},
+whereas with \textit{Gemini 3.1 Flash Lite} the share decreases with detail,
+from 46\% (poor) to 41\% (general) and 36\% (specific);
+the number of selected models deviating from their plan changes by at most three runs out of 45
+(\Cref{tab:audit-conditions}).
+%
+Since the specific specifications resolve dataset conditions in advance,
+they also remove the classifiers that \textit{Gemini 3.1 Flash Lite} admits for Ames Housing with the general and poor ones.
 
 \emph{CSP planning.}
 %
@@ -2463,11 +2606,52 @@ With \textit{Gemini 2.5 Flash},
 However,
 the single proposed pipeline is better than the reference on Adult, California Housing, and Ames Housing with \textit{Gemini 3.1 Flash Lite}.
 %
-Since this variant also explores one structure instead of up to 30,
-these results do not isolate the contribution of the solver to predictive quality.
+This variant explores a much smaller portion of the search space
+(\Cref{fig:plan-fidelity}):
+0.9--1.0 structures and 4.3--4.6 hyperparameter assignments are fitted per run on average,
+against 21.6--22.2 structures and 89--90 assignments in the reference configuration,
+out of 272--815 admissible structures.
 %
-Whether the proposed pipelines satisfy the specification has not been checked yet.
-\gcsidenote{Check offline whether the no-CSP pipelines violate the specification constraints (data available in the run artefacts).}
+Repetitions do not widen it:
+\textit{Gemini 3.1 Flash Lite} proposes the same pipeline in all five repetitions on every dataset,
+and \textit{Gemini 2.5 Flash} at most two different ones.
+%
+Hence,
+these results do not isolate the contribution of the solver to predictive quality.
+
+As for compliance,
+all 45 proposals of \textit{Gemini 2.5 Flash} satisfy the specification,
+whereas 25 of the 45 proposals of \textit{Gemini 3.1 Flash Lite} do not
+(\Cref{tab:audit-conditions}):
+on Madelon, Texture, MNIST\_784, Ames Housing, and Auto MPG,
+the model pairs a (regression or classification) random forest with a normalisation step,
+which the specification forbids,
+and it does so in every repetition.
+%
+This rule encodes methodological redundancy rather than a correctness requirement,
+because tree ensembles are insensitive to monotone feature scaling,
+so the violations are unlikely to explain the quality differences discussed above.
+%
+Once the code is generated,
+the implemented pipeline of the selected model violates the specification in 7 of 39 runs with \textit{Gemini 2.5 Flash},
+similarly to the reference configuration
+(9 of 45, owing to unplanned encoders),
+but in 35 of 45 runs with \textit{Gemini 3.1 Flash Lite},
+against 15 of 45.
+%
+A capable model may thus follow the specification when it is given in the prompt,
+whereas a smaller one disregards some of its constraints,
+which the solver rules out by construction
+-- up to the dataset conditions it delegates to the \ac{LLM}.
+%
+Plan fidelity,
+instead,
+is no worse than in the reference configuration
+(12\% and 33\% of the code versions deviate from their plan, against 20\% and 41\%;
+\Cref{tab:audit-conditions}):
+generating code for a single pipeline is neither harder nor easier than for one of many.
+%GC: addressed the note. The no-CSP plans were recovered (hash-verified) by the compliance audit in the software repository (gpt-analysis/*/tables/instance_audit.csv) and validated with ageml.specification.validation.SpecificationValidator against campaigns/gemini-w8-storage-spec.yml.
+% \gcsidenote{Check offline whether the no-CSP pipelines violate the specification constraints (data available in the run artefacts).}
 
 \emph{Semantic retry.}
 %
@@ -2488,9 +2672,35 @@ and so do 6 of the 45 selected models with \textit{Gemini 2.5 Flash}
 With retries enabled,
 every rejected script is regenerated until accepted,
 and no pipeline is abandoned for repeated rejections.
+
+The static audit shows how far this agreement with the judge translates into plan fidelity.
 %
-These figures reflect the judge's verdicts,
-not an independent assessment of compliance.
+Without retries,
+the share of code versions deviating from their plan grows from 20\% to 28\% with \textit{Gemini 2.5 Flash},
+and from 41\% to 44\% with \textit{Gemini 3.1 Flash Lite},
+and the selected models deviating from their plan grow from 10 to 15 of 45 runs with the former,
+while they stay at 15 of 45 with the latter
+(\Cref{tab:audit-conditions}).
+%
+\Cref{tab:audit-judge} explains why the effect is not larger.
+%
+The judge does discriminate:
+the versions of pipelines it never rejects deviate from their plan in 21--34\% of the cases,
+against 43--75\% for pipelines it rejects at least once,
+and unplanned components are the main difference.
+%
+Indeed,
+about three quarters of its rejections
+(71--76\%, by keyword matching on the logged verdicts)
+concern components the plan does not include,
+typically encoders or imputers for categorical columns,
+often while acknowledging that they would be needed for the data
+-- which is precisely the behaviour expected from the judge,
+since the plan prevails.
+%
+However,
+it also accepts many deviating scripts,
+so retrying upon its rejections can only recover part of the fidelity.
 
 \emph{Runtime retry.}
 %
@@ -2510,6 +2720,34 @@ and never better.
 %
 The smaller backbone thus depends more heavily on repair,
 which is consistent with its higher token consumption in the reference configuration.
+%
+Abandoned pipelines also shrink the explored space,
+to 5.4 (\textit{Gemini 2.5 Flash}) and 2.2 (\textit{Gemini 3.1 Flash Lite}) fitted structures per run,
+against about 22 in the reference configuration
+(\Cref{fig:plan-fidelity}).
+%
+The code that survives without repair deviates from its plan no more often than in the reference configuration
+(8\% and 36\% of the code versions, against 20\% and 41\%;
+\Cref{tab:audit-conditions}).
+
+\paragraph{Highlights}
+%GC: new paragraph, replacing the former "Discussion" heading of this subsection.
+No level of specification detail dominates in predictive quality;
+the dataset-specific specifications mainly save time and tokens,
+and slightly improve plan fidelity.
+%
+The solver guarantees admissible plans
+-- except where dataset conditions are misjudged by the \ac{LLM} --
+and a twenty-fold broader exploration than a single \ac{LLM}-proposed pipeline,
+which is cheaper but sometimes inadmissible with the smaller backbone,
+and generally worse.
+%
+Semantic retry makes every executed script acceptable to the judge,
+but improves plan fidelity only partially,
+since the judge also accepts many deviating scripts,
+and it does not affect predictive quality.
+%
+Runtime retry is indispensable for completion, coverage, and quality alike.
 
 \subsection{Comparison with baselines}
 \label{subsec:baseline-comparison}
@@ -2571,7 +2809,7 @@ noting that matching the documented setup does not control differences in hardwa
 \input{tables/campaign-hamlet}
 \gcsidenote{HAMLET scores are read off plots (Fig.~6 of the HAMLET paper, whose Fig.~7 shows slightly lower values): replace them with exact values from HAMLET's raw results.}
 
-\paragraph{Discussion}
+\paragraph{Highlights}
 % \gcnote{Discuss the observed predictive differences on compatible tasks,
 % with the limits imposed by using published HAMLET scores.}
 %GC: discussion written from tables/campaign-hamlet.tex.
@@ -2632,7 +2870,7 @@ while \Cref{fig:quality-resources} shows the relationship between predictive qua
     \label{fig:quality-resources}
 \end{figure}
 
-\paragraph{Discussion}
+\paragraph{Highlights}
 \gcnote{Discuss whether the comparison shows better quality under similar budgets,
 lower token consumption for comparable quality, or greater resilience with smaller models.
 Include unsuccessful runs and trade-offs rather than selecting only favourable outcomes.}
@@ -2662,6 +2900,15 @@ at an average estimated cost of \$0.14--\$0.26 per run.
 The exploration is complete within the deadline on the smaller datasets,
 and is truncated on the larger ones,
 dramatically so on MNIST\_784.
+%
+The generated code follows its plan exactly in most selected models
+(35 and 30 of 45 runs),
+and almost always on purely numeric data,
+whereas its deviations
+-- chiefly categorical encoders that the specification deliberately omits --
+affect 20--41\% of the code versions:
+\ourapproach{} is effective,
+but its compliance with the plan is good rather than perfect.
 %
 These conclusions are scoped to the nine measured tasks,
 and to cross-validated selection scores rather than to performance on unseen data.
@@ -2701,16 +2948,23 @@ it yields an eligible model in all runs
 and better scores on most datasets,
 in exchange for an estimated cost 11--12 times higher.
 %
-However,
-the contrast also changes the number of explored structures,
+Part of this advantage comes from exploration breadth,
+since the solver lets the system fit about twenty times more structures per run,
 and occasionally the single proposed pipeline is better.
 %
-Whether symbolic planning improves \emph{compliance} remains to be measured,
-by checking the \ac{LLM}-proposed pipelines against the specification's constraints.
+Symbolic planning also improves \emph{compliance},
+depending on the backbone:
+without it,
+\textit{Gemini 3.1 Flash Lite} proposes a pipeline that violates the specification in 25 of 45 runs,
+and its selected model violates it in 35 of 45 runs instead of 15,
+whereas all proposals of \textit{Gemini 2.5 Flash} are admissible.
+%
+The guarantee holds up to the dataset conditions that the solver delegates to the \ac{LLM},
+which the smaller backbone misjudges on one dataset.
 %
 % \gcnote{Answer whether symbolic planning improves compliance and reliability,
 % and relate any benefits to predictive quality and resource overhead.}
-%GC: answered for reliability, quality, and cost from the no-csp runs; the compliance part stays open (see sidenote in the variation discussion).
+%GC: answered for reliability, quality, and cost from the no-csp runs; compliance answered from the static audit (tables/audit-conditions.tex) and coverage from fig. plan-fidelity.
 
 \paragraph{RQ3: Semantic retry}
 Retrying after semantic rejections does not affect predictive quality,
@@ -2721,13 +2975,22 @@ whereas without retries about one fifth of the completed pipelines,
 and a few selected models,
 run code that the judge rejected.
 %
-Thus semantic retry is worth its cost when adherence to the specification matters,
-not as a way to improve scores;
-how far the judge's verdicts reflect actual compliance is not established by these experiments.
+The static audit shows that the judge targets the right kind of deviation,
+i.e.\ components that are not in the plan,
+but also accepts many deviating scripts:
+hence,
+retries improve plan fidelity only partially
+(from 28\% to 20\% of deviating code versions with \textit{Gemini 2.5 Flash},
+and from 44\% to 41\% with \textit{Gemini 3.1 Flash Lite}).
+%
+Thus semantic retry is the mechanism that enforces adherence to the plan,
+not a way to improve scores,
+and it is currently a partial one:
+a stricter judge would be needed to make plan fidelity a guarantee.
 %
 % \gcnote{Answer whether retries after semantic rejection recover useful, compliant pipelines,
 % and whether the benefits justify their time and token costs.}
-%GC: answered from tables/campaign-components.tex and campaign-resources.tex; "compliant" is stated in terms of judge verdicts only, as no independent audit exists.
+%GC: answered from tables/campaign-components.tex and campaign-resources.tex, and from the static audit (tables/audit-conditions.tex, tables/audit-judge.tex).
 
 \paragraph{RQ4: Runtime retry}
 Retrying after runtime errors is essential:
@@ -2735,7 +2998,8 @@ without it,
 76--91\% of the pipelines fail,
 up to 10 of 45 runs produce no eligible model,
 and scores never improve;
-the lower cost of this variant only reflects pipelines abandoned early.
+the lower cost of this variant only reflects pipelines abandoned early,
+which also shrink the explored space to 2--5 structures per run.
 %
 The smaller backbone depends on repair the most.
 %
@@ -2807,7 +3071,8 @@ In particular,
 reported scores are cross-validated selection scores,
 with no untouched test partition,
 and are therefore optimistic with respect to unseen data;
-and evidence on compliance is limited to the verdicts of the \ac{LLM} judge.
+and evidence on compliance comes from the verdicts of the \ac{LLM} judge and from a static audit of structure and parameters,
+which does not certify the behaviour of the generated code.
 %GC: sentence added to keep the limitations consistent with the protocol and compliance evidence described above.
 
 \section{Related Works}
