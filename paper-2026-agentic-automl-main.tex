@@ -392,7 +392,7 @@ Accordingly,
 the next subsubsections introduce \acp{LLM}, prompt engineering, and agentic orchestration patterns,
 highlighting both their capabilities and limitations.
 
-\subsubsection{\Acf{LLM}}
+\subsubsection{\Acl{LLM}}
 
 \Acp{LLM} are a class of deep learning models that have been trained on vast amounts of text data
 to understand and generate natural language.
@@ -1657,7 +1657,7 @@ in order to simplify the identification of the best model,
 as described in the next subsection.
 
 \subsection{Evaluation and Model Selection}
-\label{sec:evaluation-model-selection}
+\label{subsec:evaluation-model-selection}
 
 % \gcnote{The description below records the historical selection procedure, including its use of test scores.
 % Reconcile it with the pinned implementation before submission; the revised evaluation protocol in \Cref{subsec:experimental-protocol} requires validation-only selection and an untouched final test partition.}
@@ -1850,14 +1850,18 @@ and the maximum number of generation and repair attempts.
 
 In particular,
 we address the following research questions:
-\begin{enumerate}[label=\textbf{RQ\arabic*:}, ref=RQ\arabic*, itemsep=0pt]
-    \setcounter{enumi}{-1}
-    \item Can \ourapproach{} automatically construct and execute useful machine learning pipelines across the considered datasets?
-    \item Does the level of detail of the specification affect the search process and its outcomes?
-    \item Does \ac{CSP}-based planning improve specification compliance and execution reliability?
-    \item Is retrying after \emph{semantic} validation useful, and at what resource cost?
-    \item Is retrying after \emph{runtime} errors useful, and at what resource cost?
-    \item How does \ourapproach{} compare with baseline systems in predictive performance and resource consumption, including stability across \acp{LLM} where applicable?
+\begin{enumerate}[
+    label=\textbf{RQ\arabic*},
+    ref=RQ\arabic*,
+    start=0,
+    itemsep=0pt
+]
+    \item\label{rq0} Can \ourapproach{} automatically construct and execute useful machine learning pipelines across the considered datasets?
+    \item\label{rq1} Does the level of detail of the specification affect the search process and its outcomes?
+    \item\label{rq2} Does \ac{CSP}-based planning improve specification compliance and execution reliability?
+    \item\label{rq3} Is retrying after \emph{semantic} validation useful, and at what resource cost?
+    \item\label{rq4} Is retrying after \emph{runtime} errors useful, and at what resource cost?
+    \item\label{rq5} How does \ourapproach{} compare with baseline systems in predictive performance and resource consumption, including stability across \acp{LLM} where applicable?
 \end{enumerate}
 %
 These questions distinguish predictive performance from compliance and reliability:
@@ -2014,22 +2018,13 @@ Each trial is fitted afresh on each training fold
 and scored on the corresponding held-out fold;
 its validation score is the mean over the ten folds,
 and the best eligible trial is selected on that score
-(\Cref{sec:evaluation-model-selection}).
+(\Cref{subsec:evaluation-model-selection}).
 %
 This protocol has no untouched test partition:
 the reported score of each run is the cross-validated score of the selected model,
-computed on the same folds used for selection.
+computed on the same folds used for selection (same as reported by search-based \ac{AutoML} evaluations such as those of~\cite{FranciaGP23},
+and it is computed identically for all compared configurations).
 %
-\gcsidenote{Questa frase probabilmente la vogliamo omettere?}
-Such an estimate is optimistically biased with respect to unseen data,
-because it is the best of many scored trials;
-it is nevertheless the same kind of figure reported by search-based \ac{AutoML} evaluations such as those of~\cite{FranciaGP23},
-and it is computed identically for all compared configurations.
-%
-The hold-out protocol,
-in which a validation-selected model is evaluated once on an untouched test partition,
-is supported by the implementation but not used in the experiments reported here.
-\gcsidenote{O diciamo perchè o caviamo la frase.}
 
 We then report the predictive performance of the selected model,
 and the resource consumption in terms of runtime and number of evaluated pipelines.
@@ -2172,7 +2167,7 @@ regarding a difference as meaningful only when it exceeds the larger of the two 
 \label{subsec:performance-analysis}
 \label{subsec:effectiveness-analysis}
 
-To answer RQ0,
+To answer \ref{rq0},
 we evaluate \ourapproach{}'s ability to automatically construct high-quality machine learning pipelines starting from a general-purpose specification.
 %
 To do so,
@@ -2202,7 +2197,13 @@ The evaluation covers the 6 classification and 3 regression datasets from \Cref{
 using the 10-fold cross-validation protocol and five repetitions described above.
 %
 Balanced accuracy is used for classification,
-and RMSE for regression.
+and RMSE for regression.\footnote{
+    These results supersede those of the originally submitted version of this paper.
+    % whose protocol also used the test partition to select the model,
+    % and relied on a single run per configuration;
+    For transparency,
+    the original results are reported in the supplementary material.
+}
 
 % \gcnote{Verify the partition construction, repetitions, and score-selection protocol underlying these tables against the common evaluation protocol.
 % Recompute affected scores if needed.
@@ -2210,15 +2211,9 @@ and RMSE for regression.
 %GC: the old tables (80-20 split, 2h, single run, test-based selection) are replaced by tables/campaign-effectiveness.tex, recomputed from the "baseline" job of the two hamlet_cv campaigns (10 folds, 5 repetitions, validation-only selection, 1h deadline). No baseline columns or comparator-based emphasis: HAMLET values moved to tables/campaign-hamlet.tex. The old tables/gemini-*-table.tex files are no longer included but were left in place.
 %GC: the old tables and time-breakdown figure are now reported in Appendix D of the supplementary material, labelled as the campaign of the submitted version; the sentence below points there.
 
-\gcsidenote{Questo volendo si può togliere}
-These results supersede those of the originally submitted version of this paper.
-% whose protocol also used the test partition to select the model,
-% and relied on a single run per configuration;
-For transparency,
-the original results are reported in the supplementary material.
 
 \subsubsection{Results}
-\label{subsec:results}
+\label{subsubsec:results}
 \label{subsubsec:effectiveness-results}
 
 \input{tables/campaign-effectiveness}
@@ -2393,7 +2388,7 @@ reference and variants together amount to 270 runs per \ac{LLM}.
 
 \input{tables/variation-design}
 
-\paragraph{Specification detail (RQ1)}
+\paragraph{Specification detail (\ref{rq1})}
 We compare the poor, general, and specific specifications, with increasing levels of detail.
 %
 This is a variation study rather than an assumption that removing knowledge must degrade performance:
@@ -2430,7 +2425,7 @@ which are explored within each structure during execution.
 Improvements and degradations are reported for all three levels:
 choosing the best level retrospectively on the same data would not demonstrate a valid selection policy.
 
-\paragraph{Planning and repair (RQ2--RQ4)}
+\paragraph{Planning and repair (\ref{rq2}--\ref{rq4})}
 Without \ac{CSP}-based planning,
 the \ac{LLM} receives the same specification
 (minus its budgets),
@@ -2516,13 +2511,13 @@ while \Cref{tab:variation-resources} reports completion, failures, semantic reje
 \Cref{tab:audit-conditions} and \Cref{fig:plan-fidelity} report the outcomes of the static audit and the search coverage for all configurations,
 and \Cref{tab:audit-judge} relates the judge's verdicts to the audit.
 %
-% \gcnote{Populate the variation tables and figure with results for RQ1--RQ4,
+% \gcnote{Populate the variation tables and figure with results for \ref{rq1}--\ref{rq4},
 % including repetitions, uncertainty, and unsuccessful executions.}
 %GC: tables populated (tables/campaign-specification.tex, campaign-components.tex, campaign-resources.tex) from the 5 repetitions of every condition, with mean +/- sd, n of runs with an eligible model, and pipeline/run failure counts. The figure is left for later. Compliance is reported as the LLM judge's verdicts, since no independent audit exists yet.
 
 % \begin{table}[t]
 %     \centering
-%     \caption{Effects of specification detail (RQ1).}
+%     \caption{Effects of specification detail (\ref{rq1}).}
 %     \label{tab:specification-variation}
 %     \gcnote{Insert specification-variation results: one row per dataset, specification level, and backbone.
 %     Report admissible-space size, completion and audited compliance rates, test quality with uncertainty, wall time, tokens, and cost.
@@ -2537,7 +2532,7 @@ and \Cref{tab:audit-judge} relates the judge's verdicts to the audit.
     % Separate classification and regression panels; preserve dataset-specific effects rather than assuming monotonic improvement.}
     %GC: figures/campaign/specification-effects.pdf, generated by tables/generate_campaign_tables.py: difference of each level w.r.t. the general specification, per dataset and backbone, with combined sd as uncertainty; separate classification (delta BA) and regression (relative RMSE reduction) panels, positive = better in both.
     \includegraphics[width=\linewidth]{figures/campaign/specification-effects}
-    \caption{Effects of specification detail on predictive performance (RQ1):
+    \caption{Effects of specification detail on predictive performance (\ref{rq1}):
     difference between the poor or specific specification and the general one,
     per dataset and \ac{LLM},
     as balanced accuracy difference (top) and relative RMSE reduction (bottom),
@@ -2551,7 +2546,7 @@ and \Cref{tab:audit-judge} relates the judge's verdicts to the audit.
 
 % \begin{table}[t]
 %     \centering
-%     \caption{Effects of CSP planning, semantic retry, and runtime retry (RQ2--RQ4).}
+%     \caption{Effects of CSP planning, semantic retry, and runtime retry (\ref{rq2}--\ref{rq4}).}
 %     \label{tab:component-variation}
 %     \gcnote{Insert reference versus each single-factor variant, per dataset and backbone.
 %     Report attempted/completed counts, rejection and runtime-failure rates, recovery rates, audited compliance, test quality with uncertainty, time, tokens, and cost.}
@@ -2562,7 +2557,7 @@ and \Cref{tab:audit-judge} relates the judge's verdicts to the audit.
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/campaign/component-effects}
-    \caption{Effects of CSP planning, semantic retry, and runtime retry on predictive performance (RQ2--RQ4):
+    \caption{Effects of CSP planning, semantic retry, and runtime retry on predictive performance (\ref{rq2}--\ref{rq4}):
     difference between each variant and the reference configuration,
     per dataset and \ac{LLM},
     as balanced accuracy difference (top) and relative RMSE reduction (bottom),
@@ -2592,7 +2587,7 @@ The following paragraphs consider the dataset-dependent effects of specification
 and the benefits and costs of planning and repair under a fixed resource budget.
 %
 % \gcnote{Discuss the observed quality, compliance, completion, and resource trade-offs,
-% including null or adverse effects. Reserve the overall answers to RQ1--RQ4 for \Cref{subsec:overall-discussion}.}
+% including null or adverse effects. Reserve the overall answers to \ref{rq1}--\ref{rq4} for \Cref{subsec:overall-discussion}.}
 %GC: discussion written from the generated tables; per-dataset comparisons use the rule declared in the protocol (difference larger than the larger sd).
 
 \emph{Specification detail.}
@@ -2795,7 +2790,7 @@ Runtime retry is necessary for completion, search coverage, and predictive perfo
 \subsection{Comparison with AutoML and agentic baselines}
 \label{subsec:baseline-comparison}
 
-To answer RQ5,
+To answer \ref{rq5},
 we compare \ourapproach{} with two kinds of baselines,
 considering predictive performance and resource consumption wherever comparable measurements are available.
 %
@@ -2909,10 +2904,6 @@ the published values come from a single run per dataset, without uncertainty
 -- HAMLET's being the best across its settings --,
 and the systems differ in search spaces, hardware, and software versions.
 %
-\gcsidenote{Questo probabilmente lo vogliamo omettere?}
-Moreover,
-in all systems the reported score is the cross-validated score that also drove the selection,
-and is therefore optimistic with respect to unseen data.
 
 \subsubsection{MLZero}
 \label{subsubsec:mlzero-comparison}
@@ -3091,10 +3082,10 @@ The discussion brings together the effectiveness study,
 the variation study,
 and the baseline comparisons.
 %
-We address RQ0--RQ5 in turn,
+We address \ref{rq0}--\ref{rq5} in turn,
 distinguishing evidence that the approach works from evidence about the value of individual mechanisms and its competitiveness.
 
-\paragraph{RQ0: Effectiveness}
+\paragraph{\ref{rq0}: Effectiveness}
 The standalone experiments show that \ourapproach{}, with both considered \acp{LLM}, generates and executes pipelines across the nine datasets.
 %
 This supports operational feasibility within the measured tasks and budgets.
@@ -3122,11 +3113,11 @@ but its plan fidelity is not complete.
 These conclusions apply only to the nine measured tasks,
 and to cross-validated selection scores rather than to performance on unseen data.
 %
-% \gcnote{Complete the answer to RQ0 with predictive quality, completion, and resource evidence from \Cref{subsec:effectiveness-analysis},
+% \gcnote{Complete the answer to \ref{rq0} with predictive quality, completion, and resource evidence from \Cref{subsec:effectiveness-analysis},
 % after verifying the score-selection protocol. Scope the conclusion to the measured tasks.}
 %GC: completed with completion, quality, and cost evidence from tables/campaign-effectiveness.tex; the score-selection protocol was verified (validation-only selection, no test partition under hamlet_cv) and the conclusion is scoped accordingly.
 
-\paragraph{RQ1: Specification detail}
+\paragraph{\ref{rq1}: Specification detail}
 Yes:
 specification detail changes the admissible space by one to two orders of magnitude,
 and with it the predictive outcome on most datasets,
@@ -3149,7 +3140,7 @@ and its best value depends on the task.
 % reporting the direction and uncertainty of dataset-specific differences without assuming that more detail is always better.}
 %GC: answered from tables/campaign-specification.tex and campaign-resources.tex, reporting directions per dataset group; uncertainty is the sd over 5 repetitions (mostly ~0), with the comparison rule declared in the protocol.
 
-\paragraph{RQ2: CSP-based planning}
+\paragraph{\ref{rq2}: CSP-based planning}
 Planning with the solver makes the system more reliable:
 compared with a single pipeline proposed by the \ac{LLM},
 it yields an eligible model in all runs
@@ -3175,7 +3166,7 @@ which \textit{Gemini 3.1 Flash Lite} misjudges on one dataset.
 % and relate any benefits to predictive quality and resource overhead.}
 %GC: answered for reliability, quality, and cost from the no-csp runs; compliance answered from the static audit (tables/audit-conditions.tex) and coverage from fig. plan-fidelity.
 
-\paragraph{RQ3: Semantic retry}
+\paragraph{\ref{rq3}: Semantic retry}
 Retrying after semantic rejections does not affect predictive performance,
 but requires 22--42\% more \ac{LLM} calls per run.
 %
@@ -3201,7 +3192,7 @@ a stricter judge would be needed to make plan fidelity a guarantee.
 % and whether the benefits justify their time and token costs.}
 %GC: answered from tables/campaign-components.tex and campaign-resources.tex, and from the static audit (tables/audit-conditions.tex, tables/audit-judge.tex).
 
-\paragraph{RQ4: Runtime retry}
+\paragraph{\ref{rq4}: Runtime retry}
 Retrying after runtime errors is necessary:
 without it,
 76--91\% of the pipelines fail,
@@ -3216,7 +3207,7 @@ which also reduce the explored structures to 2--5 per run.
 % and at what time and token costs.}
 %GC: answered from the no-execution-retry runs (tables/campaign-components.tex and campaign-resources.tex).
 
-\paragraph{RQ5: Comparison with baselines}
+\paragraph{\ref{rq5}: Comparison with baselines}
 Under the protocol of the published results for HAMLET, Auto-sklearn, and H2O,
 \ourapproach{} is close to the best of the three on Wilt, Texture, and \ac{HAR},
 better than Auto-sklearn and H2O on Madelon,
@@ -3317,11 +3308,13 @@ and the variation study does not estimate all interactions among factors.
 Provider changes, finite repetitions, and the scope of the static audit further limit generalisation beyond the measured configurations.
 %
 \gcsidenote{Questo probabilmente lo vogliamo omettere?}
+\mmsidenote{Io terrei solo la seconda parte.}
 In particular,
-reported scores are cross-validated selection scores,
-with no untouched test partition,
-and are therefore optimistic with respect to unseen data;
-and evidence on compliance comes from the verdicts of the \ac{LLM} judge and from a static audit of structure and parameters,
+%reported scores are cross-validated selection scores,
+%with no untouched test partition,
+%and are therefore optimistic with respect to unseen data;
+%and
+evidence on compliance comes from the verdicts of the \ac{LLM} judge and from a static audit of structure and parameters,
 which does not certify the behaviour of the generated code.
 %GC: sentence added to keep the limitations consistent with the protocol and compliance evidence described above.
 
@@ -3523,10 +3516,10 @@ rather than for predictive performance.
 A less capable \ac{LLM} reaches the same scores,
 with more \ac{LLM} calls but at a lower estimated cost.
 %
-% \gcnote{Complete the empirical conclusions from the answers to RQ0--RQ5 in \Cref{sec:experimental-evaluation}.}
-%GC: added the conclusions supported by RQ0--RQ4 and the HAMLET part of RQ5.
-% \gcnote{Add the MLZero conclusions once RQ5 is complete.}
-%GC: MLZero conclusions added from RQ5.
+% \gcnote{Complete the empirical conclusions from the answers to \ref{rq0}--\ref{rq5} in \Cref{sec:experimental-evaluation}.}
+%GC: added the conclusions supported by \ref{rq0}--\ref{rq4} and the HAMLET part of \ref{rq5}.
+% \gcnote{Add the MLZero conclusions once \ref{rq5} is complete.}
+%GC: MLZero conclusions added from \ref{rq5}.
 Compared with MLZero under the same protocol and \acp{LLM},
 \ourapproach{} is more reliable and more stable across \acp{LLM},
 while MLZero reaches better scores on some datasets,
@@ -3537,9 +3530,10 @@ and is cheaper,
 whereas \ourapproach{} spends more \ac{LLM} calls on a broader and fully traced exploration.
 %
 \gcsidenote{Questo probabilmente lo vogliamo omettere?}
+\mmsidenote{Terrei solo la prima parte.}
 These findings are limited to the measured tasks,
-and to cross-validated selection scores,
-which are optimistic with respect to unseen data.
+and to cross-validated selection scores.%,
+%which are optimistic with respect to unseen data.
 
 Summarising,
 the main contributions of this work are the following:
@@ -3647,11 +3641,12 @@ such as gradient boosting and ensembles,
 can be added to the specification to close the gap with toolkit-based systems such as MLZero on some datasets.
 
 \gcsidenote{Questo probabilmente lo vogliamo omettere?}
+\mmsidenote{Io fari così.}
 Finally,
-the scores reported in this paper are cross-validated selection scores,
-optimistic with respect to unseen data.
+%the scores reported in this paper are cross-validated selection scores,
+%optimistic with respect to unseen data.
 %
-We intend to complement them with estimates on untouched data,
+we intend to complement them with estimates on untouched data,
 either via the hold-out protocol already supported by the implementation
 or via nested cross-validation,
 balancing the robustness of the estimates with execution time and computational costs.
@@ -3659,7 +3654,8 @@ balancing the robustness of the estimates with execution time and computational 
 \section*{Acknowledgement}
 
 Matteo Magnini was supported by the Luxembourg National Research Fund (FNR)
-through the project ``A DJ for Machine Ethics: the Dialogue Jiminy'' (O24/18989918/DJ4ME).
+through the projects ``A DJ for Machine Ethics: the Dialogue Jiminy'' (O24/18989918/DJ4ME)
+and ``Symbolic and Explainable Regulatory AI for Finance Innovation'' (C24/IS/19003061/SERAFIN).
 
 Experiments have been enabled by our friend and colleague Dr.\ Gianluca Aguzzi
 (currently employed at the Università di Bologna),
