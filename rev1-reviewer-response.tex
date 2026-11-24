@@ -80,7 +80,7 @@ The empirical section evaluates one quantity (best-score vs baseline), so even p
 We have restructured the evaluation around six research questions (RQ0--RQ5),
 covering pipeline completion, specification detail, planning, semantic and runtime retries,
 and baseline comparisons.
-The measurements now distinguish predictive scores, specification compliance, plan fidelity,
+The measurements now distinguish predictive performance, specification compliance, plan fidelity,
 and resource consumption.
 This tests the effect of explicit workflow knowledge without assuming that more knowledge
 must improve predictions.
@@ -105,11 +105,11 @@ The authors specifically argue small Gemini models suffice for AGE-ML; the natur
 \end{reviewcomment}
 \reviewresponse{
 We now execute MLZero, an open-source agentic AutoML system that generates, executes,
-and debugs code, as a same-backbone reference.
+and debugs code, as a reference using the same \acp{LLM}.
 It receives the data, task, metric, and evaluation protocol, but no \ourapproach{} specification.
 It therefore tests a working alternative without our declarative control interface,
-on the same nine datasets, ten folds, two Gemini backbones, and one-hour exploration deadline,
-with five full runs per setting.
+on the same nine datasets, ten folds, two Gemini \acp{LLM}, and one-hour exploration deadline,
+with five full runs per dataset and \ac{LLM}.
 Within \ourapproach{}, we separately vary the specification's methodological guidance
 and remove individual control mechanisms (R1.6).
 These studies distinguish the value of guidance within our interface from the competitiveness
@@ -124,7 +124,7 @@ New Section~6.4.2 adds the MLZero protocol, score/resource table,
 quality--token plot, and results discussion; Section~6.5 states the comparison's limitations.
 }{
 \responsetodo{
-Make the rationale for selecting MLZero as the same-backbone coding-agent reference
+Make the rationale for selecting MLZero as the coding-agent reference using the same \acp{LLM}
 explicit in Section~6.4.2.
 A separate minimal generic scaffold is not reported, and MLZero must not be described
 as equivalent to jointly disabling the specification, solver, and retries in \ourapproach{}.
@@ -139,8 +139,8 @@ Kaggle-notebook baselines are weak references - heterogeneous protocols, human-t
 \end{reviewcomment}
 \reviewresponse{
 The qualitative feature table is now complemented by an experimental comparison with MLZero
-using both Gemini backbones and a shared evaluation protocol.
-We report predictive scores with variability, eligible-model counts, elapsed time,
+using both Gemini \acp{LLM} and a shared evaluation protocol.
+We report predictive performance with variability, eligible-model counts, elapsed time,
 \ac{LLM} calls, tokens, and cost, including failed runs in resource summaries.
 For \ourapproach{}, calls are counted exactly, whereas tokens and costs are estimated
 from sampled per-call usage.
@@ -219,11 +219,11 @@ the operator catalogue, hyper-parameter grids, step ordering, and basic task con
 it is a controlled relaxation of knowledge, not a specification-free agent.
 
 Each other variant changes one factor of the general-specification reference,
-with shared folds and budgets and five repetitions per backbone.
+with shared folds and budgets and five repetitions per \ac{LLM}.
 No-CSP replaces the solver with direct \ac{LLM} planning, retaining both retries;
 the two retry variants each disable one retry mechanism, retaining the other and the solver.
 This separates individual effects rather than combining all removals in one experiment.
-For example, disabling runtime repair leaves 6/45 and 10/45 runs without an eligible model,
+For example, disabling runtime retry leaves 6/45 and 10/45 runs without an eligible model,
 against none in the reference configurations.
 The external comparison with MLZero complements these contrasts (R1.2),
 but is not equivalent to a joint ablation.
@@ -236,9 +236,9 @@ explain the static audit.
 }{
 \responsetodo{
 Add the interface-versus-methodological-knowledge rationale to Section~6.3.
-The reported campaigns contain no combined poor-specification/no-CSP/no-retry condition
-and no variant removing validation itself.
-Retain the limitation that no-CSP does not isolate the solver's effect on predictive quality
+The reported experiments contain no combined poor-specification/no-CSP/no-retry configuration
+and no variant removing semantic validation itself.
+Retain the limitation that no-CSP does not isolate the solver's effect on predictive performance
 at matched search coverage; the three-level study does not measure the effect of having
 no specification at all.
 }
@@ -250,9 +250,9 @@ Several baseline gaps (Wilt 0.983 vs 0.975; Gemini 2.5 Flash on California Housi
 At least n >= 3 seeds with mean +-SD, and a paired test or win/loss tally.
 \end{reviewcomment}
 \reviewresponse{
-The revised campaigns repeat the entire agentic process five times for every dataset,
-configuration, and backbone, and report mean $\pm$ standard deviation.
-The folds and requested seeds are held fixed to keep conditions comparable;
+The revised experiments repeat the entire agentic process five times for every dataset,
+configuration, and \ac{LLM}, and report mean $\pm$ standard deviation.
+The folds and requested seeds are held fixed to keep configurations comparable;
 repetitions expose \ac{LLM}-service non-determinism and deadline effects,
 not variability across independently chosen seeds or partitions.
 Failed runs remain in completion and resource denominators.
@@ -261,7 +261,7 @@ We report descriptive differences and state the rule used to highlight them
 }{
 Section~6.1.4 adds the repetition and aggregation policy;
 the new effectiveness, variation, and MLZero tables replace single-run summaries
-with variability and eligible-run counts.
+with variability and eligible-model counts.
 Section~6.5.1 states the inference limits.
 }{
 \responsetodo{
@@ -286,12 +286,12 @@ The revision adds evidence about what this integration contributes.
 For example, without the solver, Gemini 3.1 Flash Lite proposes inadmissible plans in 25/45 runs;
 the paper also reports the solver-based planner's remaining errors from \ac{LLM}-judged dataset conditions.
 The runtime-retry ablations establish repair's contribution to completion, while the MLZero comparison
-provides a same-backbone system-level reference.
+provides a system-level reference with the same \acp{LLM}.
 These results support specification control and execution reliability,
 without establishing a universal predictive advantage or isolating every architectural effect.
 }{
 Sections~6.3--6.5 add the component studies, static compliance evidence,
-and same-backbone comparison; the abstract and Section~8 summarise these measured contributions.
+and the comparison with MLZero using the same \acp{LLM}; the abstract and Section~8 summarise these measured contributions.
 }{}
 
 
@@ -331,13 +331,13 @@ If the recomputed results confirm that exploration does not explain the gap, say
 \end{reviewcomment}
 \reviewresponse{
 We agree that selecting the final model by test score biases the original estimates.
-Sections~5.3 and 5.5 now describe validation-only selection and distinguish hold-out from CV evaluation.
-The main results have been replaced by new ten-fold CV campaigns matching the published
+Sections~5.3 and 5.5 now describe selection based on validation scores only and distinguish hold-out from CV evaluation.
+The main results have been replaced by new ten-fold CV experiments matching the published
 HAMLET comparison protocol, with five repetitions and a one-hour exploration deadline.
-However, these are \emph{selection CV scores}: the same folds select and score the winner,
+However, these are \emph{selection CV scores}: the same folds are used to choose and to score the selected model,
 so they are not unbiased estimates on untouched data.
 The hold-out procedure described in Section~5.5 freezes selection before one final test evaluation,
-but it is not the protocol used for the reported campaigns.
+but it is not the protocol used for the reported experiments.
 We have also removed the original explanation that greater exploration itself accounts for better predictions.
 }{
 Rewritten Sections~5.3, 5.5, and 6.1.4 clarify selection and score roles;
@@ -371,12 +371,12 @@ AIDE is the reference scaffold in this literature, and MLZero or AutoGluon Assis
 \end{reviewcomment}
 \reviewresponse{
 We have removed Kaggle notebooks from the main empirical comparison and added MLZero,
-which we execute with both Gemini backbones on the same nine datasets and folds,
+which we execute with both Gemini \acp{LLM} on the same nine datasets and folds,
 with five repetitions and a common one-hour exploration deadline.
 Its factory/CV adaptation is described, and resource reporting distinguishes recorded
 MLZero usage from estimated \ourapproach{} tokens and costs.
 For HAMLET, Auto-sklearn, and H2O, we instead rerun \ourapproach{} under their published
-five-dataset, ten-fold balanced-accuracy protocol and one-hour budget,
+five-dataset, ten-fold balanced-accuracy protocol and one-hour deadline,
 keeping their published scores clearly labelled.
 This removes the earlier hold-out-versus-CV mismatch while preserving established reference results;
 it does not control hardware, dependencies, or unpublished choices.
@@ -409,12 +409,12 @@ This is the experiment that gives meaning to the specification language, and I w
 \end{reviewcomment}
 \reviewresponse{
 The new study compares poor, general-purpose, and dataset-specific specifications
-on all nine datasets with both backbones and five repetitions.
+on all nine datasets with both \acp{LLM} and five repetitions.
 Budgets, hyper-parameter grids, and relative step ordering are held fixed.
 It reports per-dataset admissible-space sizes and scores with variability,
-and completion, time, calls, and estimated token/cost summaries per configuration and backbone.
+and completion, time, calls, and estimated token/cost summaries per configuration and \ac{LLM}.
 No specification dominates: dataset-specific specifications mainly save resources,
-reducing mean wall time by 37--43\%, but lose accuracy on some tasks.
+reducing mean wall time by 37--43\%, but lose predictive performance on some tasks.
 Their rules encode workflow heuristics through deterministic dataset meta-features;
 they are not specifications authored or iteratively tuned by a domain expert.
 }{
