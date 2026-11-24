@@ -1,0 +1,226 @@
+% !TEX root = rev1-reviewer-response.tex
+% Source: https://github.com/gciatto/paper-2026-agentic-automl/issues/26
+% Verbatim excerpts from the editor's letter and reviewer reports.
+% R1.1--R1.7 retain the numbering of the original concerns.
+% R1.8 reproduces the additional, unnumbered "Novelty" observation.
+% Summaries, strengths, and closing remarks that repeat the numbered concerns
+% are omitted; no reviewer wording within the selected excerpts is revised.
+\documentclass[final,1p,times,11pt]{elsarticle}
+
+% Reuse the manuscript's title, terminology, acronyms, and reference macros.
+\usepackage{paper-2026-agentic-automl}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\geometry{reset,a4paper,margin=25mm,twoside=false,headheight=14pt,headsep=7mm,footskip=12mm}
+\usepackage{needspace}
+
+\definecolor{reviewtext}{gray}{0.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\setlength{\emergencystretch}{2em}
+\pagestyle{plain}
+\hypersetup{hidelinks,pdftitle={AGE-ML: Response to reviewers, revision 1}}
+
+% Quotes may span pages; keep each heading with the beginning of its comment.
+\newenvironment{reviewcomment}[1]{%
+  \par\addvspace{\baselineskip}%
+  \Needspace{6\baselineskip}%
+  \phantomsection\label{comment:#1}%
+  \noindent\textbf{Comment #1}\par\nopagebreak
+  \begin{list}{}{%
+    \setlength{\leftmargin}{1.5em}%
+    \setlength{\rightmargin}{0pt}%
+    \setlength{\topsep}{0.35\baselineskip}%
+    \setlength{\parsep}{0.4\baselineskip}}%
+  \item\relax\small\color{reviewtext}%
+}{%
+  \end{list}%
+  \nopagebreak[4]%
+}
+
+% Replace this macro at each occurrence when drafting the actual responses.
+\newcommand{\responseplaceholder}{%
+  \par\nopagebreak[4]%
+  \textbf{Response.} \textit{[To be completed.]}\par\nopagebreak[4]
+  \textbf{Manuscript changes.} \textit{[Section, page, and lines, if applicable.]}\par
+  \vspace{1.5\baselineskip}%
+}
+
+\begin{document}
+\acresetall
+
+\begin{center}
+  {\Large\bfseries Response to the editor and reviewers}\par
+  {\large Revision 1}\par\medskip
+  \paperTitle\par
+  \textit{Future Generation Computer Systems}
+\end{center}
+
+Dear Editor and Reviewers,
+
+Thank you for reviewing our manuscript.
+Below, we report your comments and our responses, organized by reviewer and by comment number.
+
+\section*{Reviewer 1}
+
+\begin{reviewcomment}{R1.1}
+Hypotheses aren't falsifiable.
+"Repositions automation toward knowledge-guided construction," "supports iterative refinement," "data-centric" - none has an attached measurement.
+The empirical section evaluates one quantity (best-score vs baseline), so even perfect tables wouldn't support the headline claims.
+\end{reviewcomment}
+\responseplaceholder
+
+\begin{reviewcomment}{R1.2}
+The most obvious baseline is missing.
+A generic LLM-coding-agent loop on the same Gemini backbones and the same datasets is the natural reference point in 2026.
+The authors specifically argue small Gemini models suffice for AGE-ML; the natural follow-up "does a generic agent on the same model fail or underperform?" is the single most weakening absence.
+\end{reviewcomment}
+\responseplaceholder
+
+\begin{reviewcomment}{R1.3}
+Table 4 is conceptual only.
+It contrasts AGE-ML against five competitors on a feature checklist where only AGE-ML ticks every box, with no empirical comparison.
+Given the harness already tracks score, runtime, tokens, and cost, re-running even one LLM-based competitor on shared backbones would convert Table 4 into a real comparison.
+Kaggle-notebook baselines are weak references - heterogeneous protocols, human-tuned, no comparable budget.
+\end{reviewcomment}
+\responseplaceholder
+
+\begin{reviewcomment}{R1.4}
+Human-in-the-loop is unevaluated.
+A specification-refinable system is, on the evidence, indistinguishable from one where the spec is written once.
+The experiments appear to use a single general-purpose spec across all nine datasets - never stated.
+If refinement is a contribution, demonstration of the refinement cycle would be strong evidence.
+If not, it should be clearly noted.
+\end{reviewcomment}
+\responseplaceholder
+
+\begin{reviewcomment}{R1.5}
+Dataset selection is unjustified.
+No reason given for assembling a custom suite rather than reusing a pre-existing benchmark.
+Eight of nine are tabular; MNIST\_784 is consumed as a flat vector.
+The selection doesn't expose the architecture to conditions where the spec's expressiveness would actually be exercised.
+\end{reviewcomment}
+\responseplaceholder
+
+\begin{reviewcomment}{R1.6}
+No ablation.
+Outcomes are attributed to spec + CSP + agentic loop + LLM-as-judge jointly; none is isolated.
+No-spec, no-CSP (LLM proposes from spec directly), no-validation.
+\end{reviewcomment}
+\responseplaceholder
+
+\begin{reviewcomment}{R1.7}
+Single runs without variance.
+Several baseline gaps (Wilt 0.983 vs 0.975; Gemini 2.5 Flash on California Housing, 69,331 vs 69,838) are plausibly within run-to-run noise from stochastic generation, retry paths, and sampled hyperparameters.
+At least n >= 3 seeds with mean +-SD, and a paired test or win/loss tally.
+\end{reviewcomment}
+\responseplaceholder
+
+\begin{reviewcomment}{R1.8}
+The combination pf YAML spec + CSP-checked admissibility + LLM code generation is properly engineered,
+but the broader idea of symbolic constraints over LLM generation isn't new, and the closest neighbours
+(HAMLET, MLZero, AutoML-Agent) are already cited.
+The novelty is the specific substrate: a declarative YAML spec compiled into a finite-domain CSP.
+That could be reasonable contribution for a journal, provided the substrate is shown to provide meaningful improvement,
+which is precisely what the missing ablations and same-backbone baseline would establish.
+\end{reviewcomment}
+\responseplaceholder
+
+
+\Needspace{10\baselineskip}
+\section*{Reviewer 2}
+
+\begin{reviewcomment}{R2.1}
+The final model is selected on the test set, so the reported scores are biased.
+Section 5.5, at lines 846 to 851, states that after identifying the best run of each pipeline on validation data,
+the evaluator identifies the experiment wise best run among all pipeline wise best ones by assessing those models on the held out test set.
+The value reported as "Best Score" in Tables 2 and 3, and compared against the baselines, is therefore the maximum of roughly thirty noisy test set estimates
+rather than an unbiased estimate of the performance of the selected pipeline.
+The bias is positive and it grows with the number of pipelines evaluated.
+This is not a technicality, because it accounts for the principal empirical finding of the paper.
+The authors observe that Gemini 3.1 Flash Lite almost always completes the full budget of 30 pipelines
+while Gemini 2.5 Flash reaches only 11 to 18,
+and conclude that reduced exploration degrades performance, at lines 1034 to 1040 and 1085 to 1089.
+Under this protocol that is precisely what selection bias predicts even if the two models were identical.
+It is worth adding that the tables as published already fail to support that interpretation, quite apart from the bias.
+On six of the nine datasets the two models execute the same number of pipelines, or Gemini 2.5 Flash executes more:
+Wilt, Texture, Adult, California Housing and Auto MPG at 30 against 30, and Ames Housing at 29 against 30.
+On all six the scores nevertheless differ, and they differ in both directions,
+with Gemini 3.1 Flash Lite ahead on Wilt at 0.983 against 0.966 and on Adult at 0.822 against 0.813, and behind on Texture at 0.992 against 0.995.
+On Ames Housing the model that executes one pipeline fewer obtains the better RMSE.
+On Madelon, 30 pipelines against 18 produce exactly the same score of 0.863.
+Only HAR and MNIST\_784 are consistent with the stated reading, and there the margins are 0.006 and 0.005 respectively,
+on single runs and without any variance estimate.
+In other words, the correlation between exploration and performance does not hold in the authors' own numbers.
+I would ask the authors to perform the final selection on validation data only and to use the test set once,
+in order to report the performance of the pipeline that has already been selected.
+Nested cross validation would be an acceptable alternative.
+All figures in Tables 2 and 3 need to be recomputed accordingly.
+Independently of the outcome of that recomputation,
+the interpretation given in Sections 6.4 and 6.5 should be revised,
+since the differences between the two models are attributed to a factor that is held constant on most of the datasets.
+If the recomputed results confirm that exploration does not explain the gap, saying so plainly would be an informative and credible result in its own right.
+\end{reviewcomment}
+\responseplaceholder
+
+\begin{reviewcomment}{R2.2}
+The baselines are not comparable, and no competing system is evaluated.
+The comparison relies on HAMLET where available and on individual Kaggle notebooks otherwise, at lines 1012 to 1017.
+Four separate problems arise.
+The HAMLET figures appear to be taken from the original publication, where they were obtained under different splits, budgets and protocols.
+Comparing a score measured on your own 80/20 split against a score published elsewhere is not a controlled comparison.
+The Kaggle notebooks have no declared evaluation protocol, are not reproducible, and their metrics may well be computed on different partitions.
+For Ames Housing, to take one case, the target is commonly evaluated on a logarithmic scale, so it is not clear which RMSE is being reported.
+No classical AutoML system is evaluated at all, even though auto-sklearn 2.0, FLAML, TPOT, AutoGluon and H2O are readily installable and would run within the same two hour budget.
+Finally, no LLM based system is evaluated either, although Section 7 discusses DS-Agent, AutoML-Agent and MLZero, and Table 4 compares AGE-ML against them feature by feature.
+Building a qualitative comparison table with systems that are never measured is, in my view, the most vulnerable aspect of the paper.
+The revision should re-run HAMLET on the same splits and under the same budget,
+add at least two classical AutoML baselines under an identical wall clock budget,
+for instance FLAML together with auto-sklearn or AutoGluon,
+and add at least one open source agentic baseline with token and time budgets explicitly declared.
+AIDE is the reference scaffold in this literature, and MLZero or AutoGluon Assistant is the closest alternative in spirit to your own system.
+\end{reviewcomment}
+\responseplaceholder
+
+\begin{reviewcomment}{R2.3}
+The specification is never varied, so the central claim remains untested.
+All experiments use a single unified experimental setup and a general purpose specification,
+at lines 890 to 891 and 987 to 988.
+The first stated contribution of the paper, however, is the language through which an expert injects domain knowledge into the automation.
+If the specification never changes, its value is never measured, and Section 4, the largest conceptual section of the paper, remains unsupported by evidence.
+I would ask for at least one experiment comparing three specifications on the same datasets:
+a naive one, the general purpose one already in use, and an expert tuned one that encodes genuine domain knowledge.
+For each of them, please report the size of the admissible space, the proportion of pipelines that are successfully generated and executed,
+the final predictive performance, and the time and monetary cost.
+This is the experiment that gives meaning to the specification language, and I would expect it to produce the strongest result in the paper.
+\end{reviewcomment}
+\responseplaceholder
+
+\begin{reviewcomment}{R2.4}
+The explainability analysis is announced but not delivered.
+Section 6.3 defines four criteria against which the generated explanations are to be assessed:
+descriptive correctness, meaningful justification of the choices, reflection of the constraint driven decisions,
+and usefulness for human understanding and specification refinement.
+Section 6.4 reports no assessment against any of them, and states only that one example of a generated explanation is shown for ease of analysis, at lines 1007 to 1008,
+with the example placed in the supplementary material.
+Since the quality and utility of the explanations is one of the two declared axes of the evaluation, at lines 884 to 889, and is claimed in the abstract, this gap is substantial.
+Any of three approaches would address it.
+A small study with users, with eight to twelve data scientists, a Likert rubric covering the four criteria and an inter-rater agreement measure such as Krippendorff's alpha or Cohen's kappa.
+An LLM as a judge evaluation over all the generated explanations, validated against human annotation on a sample, with the resulting agreement reported.
+Or a task based evaluation testing whether the explanation lets a practitioner locate and correct a flaw in the specification faster than inspecting the generated code alone.
+If none of these is feasible within the revision period, the claim should be removed from the abstract, from the list of contributions and from Section 6
+\end{reviewcomment}
+\responseplaceholder
+
+\begin{reviewcomment}{R2.5}
+Human control is claimed in the abstract but is absent from the system.
+The abstract states that AGE-ML preserves human control and supports iterative human refinement.
+In the implementation, the only point of human contact is authoring the YAML file once.
+The refinement loop, meaning the ability to edit the generated scripts and re-execute only those, or to intervene during model selection, is explicitly deferred to future work at lines 1261 to 1270.
+This is worth stressing because iterative human refinement of the knowledge base is precisely what HAMLET already provided, so on this dimension the system is currently weaker than the work it builds on while claiming the same property.
+The authors should either implement a minimal loop, in which editing the specification triggers incremental regeneration, together with a case study showing how the output changes in response to expert intervention, or align the abstract, the introduction and the conclusions with the actual state of the prototype.
+\end{reviewcomment}
+\responseplaceholder
+
+
+\end{document}
