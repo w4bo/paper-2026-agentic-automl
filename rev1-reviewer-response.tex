@@ -104,22 +104,30 @@ A generic LLM-coding-agent loop on the same Gemini backbones and the same datase
 The authors specifically argue small Gemini models suffice for AGE-ML; the natural follow-up "does a generic agent on the same model fail or underperform?" is the single most weakening absence.
 \end{reviewcomment}
 \reviewresponse{
-We now run MLZero as an open-source agentic comparator on the same nine datasets,
-ten folds, two Gemini backbones, and one-hour exploration deadline, with five full runs per setting.
-MLZero generates, executes, and debugs code without receiving our specification;
-it therefore provides a substantive same-backbone reference for the complete approach.
+We now execute MLZero, an open-source agentic AutoML system that generates, executes,
+and debugs code, as a same-backbone reference.
+It receives the data, task, metric, and evaluation protocol, but no \ourapproach{} specification.
+It therefore tests a working alternative without our declarative control interface,
+on the same nine datasets, ten folds, two Gemini backbones, and one-hour exploration deadline,
+with five full runs per setting.
+Within \ourapproach{}, we separately vary the specification's methodological guidance
+and remove individual control mechanisms (R1.6).
+These studies distinguish the value of guidance within our interface from the competitiveness
+of the complete approach against another agentic system.
 \ourapproach{} produces an eligible model in 90/90 runs, against MLZero's 73/90.
 The comparison also reports MLZero's advantages: lower \ac{LLM} cost and better scores
 on some datasets.
-Its model-factory/CV adaptation and different learner search space are disclosed.
+Its model-factory/CV adaptation and different learner search space are disclosed;
+this is a system-level comparison, not a controlled removal of our architecture alone.
 }{
 New Section~6.4.2 adds the MLZero protocol, score/resource table,
 quality--token plot, and results discussion; Section~6.5 states the comparison's limitations.
 }{
 \responsetodo{
-The manuscript does not include a separate generic coding-agent evaluation.
-Resolve this remaining request explicitly; the MLZero comparison does not isolate
-architecture from the learner search space.
+Make the rationale for selecting MLZero as the same-backbone coding-agent reference
+explicit in Section~6.4.2.
+A separate minimal generic scaffold is not reported, and MLZero must not be described
+as equivalent to jointly disabling the specification, solver, and retries in \ourapproach{}.
 }
 }
 
@@ -199,14 +207,27 @@ Outcomes are attributed to spec + CSP + agentic loop + LLM-as-judge jointly; non
 No-spec, no-CSP (LLM proposes from spec directly), no-validation.
 \end{reviewcomment}
 \reviewresponse{
-The new variation study changes specification detail, \ac{CSP} planning, semantic retry,
-and runtime retry relative to a declared reference, using shared folds and budgets
-and five repetitions with each backbone.
-Disabling runtime repair leaves 6/45 and 10/45 runs without an eligible model,
+We interpret the request through two complementary questions:
+how much methodological knowledge the specification contributes,
+and what the individual planning and repair mechanisms contribute.
+The specification is also the user interface that declares candidates, hyper-parameter domains,
+and workflow structure.
+We therefore compare poor, general, and dataset-specific specifications while retaining
+this interface, rather than treating an empty specification as a neutral configuration.
+The poor level removes operator-specific and shared methodological rules while retaining
+the operator catalogue, hyper-parameter grids, step ordering, and basic task constraints;
+it is a controlled relaxation of knowledge, not a specification-free agent.
+
+Each other variant changes one factor of the general-specification reference,
+with shared folds and budgets and five repetitions per backbone.
+No-CSP replaces the solver with direct \ac{LLM} planning, retaining both retries;
+the two retry variants each disable one retry mechanism, retaining the other and the solver.
+This separates individual effects rather than combining all removals in one experiment.
+For example, disabling runtime repair leaves 6/45 and 10/45 runs without an eligible model,
 against none in the reference configurations.
-Semantic retries have little effect on predictive scores and only partially improve plan fidelity,
-as measured by a static audit separate from the judge's verdicts.
-We disclose two limits: no-CSP proposes one pipeline rather than up to 30,
+The external comparison with MLZero complements these contrasts (R1.2),
+but is not equivalent to a joint ablation.
+We also disclose that no-CSP proposes one pipeline rather than up to 30,
 and no-semantic-retry retains the judge but executes rejected code.
 }{
 New Section~6.3 defines the contrasts and reports scores, completion,
@@ -214,10 +235,12 @@ compliance, coverage, and resources; Section~6.1.4 and supplementary Appendix~E
 explain the static audit.
 }{
 \responsetodo{
-The reported campaigns include neither a completely specification-free variant
-nor a variant removing validation itself.
-Resolve these requests explicitly; the current no-CSP contrast also does not isolate
-the solver's effect on predictive quality at matched search coverage.
+Add the interface-versus-methodological-knowledge rationale to Section~6.3.
+The reported campaigns contain no combined poor-specification/no-CSP/no-retry condition
+and no variant removing validation itself.
+Retain the limitation that no-CSP does not isolate the solver's effect on predictive quality
+at matched search coverage; the three-level study does not measure the effect of having
+no specification at all.
 }
 }
 
