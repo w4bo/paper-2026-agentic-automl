@@ -49,9 +49,9 @@ whereas extending those components may require additional implementation work.
 Agentic \ac{AutoML} systems based on \acp{LLM} are flexible,
 but their behaviour is hard to constrain, to reproduce, and to audit.}
 %
-\add{\ourapproach{} is a}  \add{specification-driven and governed} architecture for agentic \ac{AutoML}
-that \add{automates the end-to-end generation, execution, and governance} of \ac{ML} pipelines
- over the declared search space and inspectable execution artefacts.
+\add{\ourapproach{} is a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.
+It automates end-to-end \ac{ML} pipeline generation and execution within a declared search space,
+and records inspectable execution artefacts.}
 %
 \ourapproach{} is centred on an explicit specification language
 through which practitioners can encode
@@ -158,7 +158,7 @@ it is measurable only for systems that accept such a declaration.}
 
 \paragraph{Contribution}
 
-In this paper we propose \ourapproach{}, an \emph{agentic} approach to automatic \emph{end-to-end} pipeline generation and execution that \add{is both flexible and governed}.
+\add{In this paper we propose \ourapproach{}: a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.}
 Thanks to \ac{LLM}-based intelligent agents\add{ operating under an explicit specification}, it
 \begin{inlinelist}
     \item enables structured integration of expert knowledge into automated processes
@@ -203,7 +203,7 @@ Thanks to \ac{LLM}-based intelligent agents\add{ operating under an explicit spe
 % GC answer: sì, la creazione della specifica è un future work
 
 %
-The proposed framework
+\ourapproach{}
 (\Cref{fig:research-line})
 delegates \ac{ML} pipelines' design and implementation to a \ac{MAS} where agents interleave
 symbolic reasoning,
@@ -1408,11 +1408,9 @@ and the governance metrics depend on our definitions
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
 
-This paper presents \ourapproach{}:
-an agentic approach to \ac{AutoML} %where focus is not on competing
-%with existing methods in terms of predictive performance,
-%but rather
-that focuses on inspectable, specification-driven\add{, and governed} process automation from a \ac{MLOps} perspective.
+\add{This paper presents \ourapproach{}:
+a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps},
+with an emphasis on inspectable pipeline construction and execution.}
 %
 \ourapproach{} allows practitioners to design and guide entire pipeline explorations through a high-level specification language,
 designed specifically to capture custom constraints and \ac{ML} best-practices.
