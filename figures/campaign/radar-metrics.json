@@ -1,0 +1,152 @@
+{
+ "ageml/no_csp/g25": {
+  "alternatives": 35.999009024837484,
+  "compliance": 71.11111111111111,
+  "consistency": 80.66761790753849,
+  "lineage": 100.0,
+  "performance": 69.80055041797965,
+  "plan_fidelity": 88.0,
+  "reliability": 86.66666666666667,
+  "repeatability": 99.16276176920519,
+  "scored_per_run": 4.266666666666667
+ },
+ "ageml/no_csp/g31": {
+  "alternatives": 37.15609206377975,
+  "compliance": 22.22222222222222,
+  "consistency": 80.66761790753849,
+  "lineage": 100.0,
+  "performance": 66.21282178597554,
+  "plan_fidelity": 67.0,
+  "reliability": 100.0,
+  "repeatability": 100.0,
+  "scored_per_run": 4.555555555555555
+ },
+ "ageml/no_runtime_retry/g25": {
+  "alternatives": 68.08564849122601,
+  "compliance": 73.33333333333333,
+  "consistency": 81.16443247393974,
+  "lineage": 100.0,
+  "performance": 76.45419379539945,
+  "plan_fidelity": 92.0,
+  "reliability": 86.66666666666667,
+  "repeatability": 98.62780583706663,
+  "scored_per_run": 22.155555555555555
+ },
+ "ageml/no_runtime_retry/g31": {
+  "alternatives": 49.40525884040339,
+  "compliance": 44.44444444444444,
+  "consistency": 81.16443247393974,
+  "lineage": 100.0,
+  "performance": 68.15971567043628,
+  "plan_fidelity": 64.0,
+  "reliability": 77.77777777777777,
+  "repeatability": 100.0,
+  "scored_per_run": 8.777777777777779
+ },
+ "ageml/no_semantic_retry/g25": {
+  "alternatives": 99.18389629732872,
+  "compliance": 66.66666666666667,
+  "consistency": 99.40277230467845,
+  "lineage": 100.0,
+  "performance": 77.122284819663,
+  "plan_fidelity": 72.0,
+  "reliability": 100.0,
+  "repeatability": 99.86644306626938,
+  "scored_per_run": 96.26666666666667
+ },
+ "ageml/no_semantic_retry/g31": {
+  "alternatives": 98.11334537260889,
+  "compliance": 66.66666666666667,
+  "consistency": 99.40277230467845,
+  "lineage": 100.0,
+  "performance": 76.56927096960345,
+  "plan_fidelity": 56.0,
+  "reliability": 100.0,
+  "repeatability": 99.84535421709954,
+  "scored_per_run": 91.57777777777778
+ },
+ "ageml/poor/g25": {
+  "alternatives": 93.20796249427346,
+  "compliance": 75.55555555555556,
+  "consistency": 97.93411620574592,
+  "lineage": 100.0,
+  "performance": 73.75723416347644,
+  "plan_fidelity": 80.0,
+  "reliability": 97.77777777777777,
+  "repeatability": 94.11735865671396,
+  "scored_per_run": 72.82222222222222
+ },
+ "ageml/poor/g31": {
+  "alternatives": 94.3698716816884,
+  "compliance": 75.55555555555556,
+  "consistency": 97.93411620574592,
+  "lineage": 100.0,
+  "performance": 72.66493168540184,
+  "plan_fidelity": 54.0,
+  "reliability": 97.77777777777777,
+  "repeatability": 93.66657129486613,
+  "scored_per_run": 76.88888888888889
+ },
+ "ageml/reference/g25": {
+  "alternatives": 97.59754379027537,
+  "compliance": 80.0,
+  "consistency": 99.7864928720631,
+  "lineage": 100.0,
+  "performance": 76.60822275256074,
+  "plan_fidelity": 80.0,
+  "reliability": 100.0,
+  "repeatability": 99.00028618474909,
+  "scored_per_run": 89.4
+ },
+ "ageml/reference/g31": {
+  "alternatives": 97.71970659708342,
+  "compliance": 66.66666666666667,
+  "consistency": 99.7864928720631,
+  "lineage": 100.0,
+  "performance": 76.58614484829651,
+  "plan_fidelity": 59.0,
+  "reliability": 100.0,
+  "repeatability": 99.95940614134501,
+  "scored_per_run": 89.91111111111111
+ },
+ "ageml/specific/g25": {
+  "alternatives": 89.37192987061145,
+  "compliance": 71.11111111111111,
+  "consistency": 99.62576901097937,
+  "lineage": 100.0,
+  "performance": 75.49898101607789,
+  "plan_fidelity": 80.0,
+  "reliability": 100.0,
+  "repeatability": 99.35837416792266,
+  "scored_per_run": 60.84444444444444
+ },
+ "ageml/specific/g31": {
+  "alternatives": 89.93296748250259,
+  "compliance": 66.66666666666667,
+  "consistency": 99.62576901097937,
+  "lineage": 100.0,
+  "performance": 75.53936977778376,
+  "plan_fidelity": 64.0,
+  "reliability": 100.0,
+  "repeatability": 99.72541477225063,
+  "scored_per_run": 62.46666666666667
+ },
+ "mlzero/g25": {
+  "alternatives": 23.64352796852701,
+  "consistency": 75.07061313372414,
+  "lineage": 0.0,
+  "performance": 64.94149975400488,
+  "reliability": 77.77777777777777,
+  "repeatability": 73.58224540793266,
+  "scored_per_run": 1.9777777777777779
+ },
+ "mlzero/g31": {
+  "alternatives": 35.06490289485858,
+  "consistency": 75.07061313372414,
+  "lineage": 3.1620553359683794,
+  "performance": 79.3535848875882,
+  "reliability": 84.44444444444444,
+  "repeatability": 97.18374521699923,
+  "scored_per_run": 4.044444444444444
+ }
+}

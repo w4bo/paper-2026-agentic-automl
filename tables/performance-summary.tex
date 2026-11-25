@@ -3,7 +3,7 @@
 % Values taken from tables/campaign-hamlet.tex and tables/mlzero-comparison.tex.
 \begin{table*}[t]
     \centering\iftrackchanges\color{blue}\fi
-    \caption{Predictive performance of conventional \ac{AutoML} (published), MLZero, and \ourapproach{}, per dataset and \ac{LLM}: ten-fold cross-validated score of the selected model.}
+    \caption{Predictive performance of conventional \ac{AutoML} (published), MLZero, and \ourapproach{}, per dataset and \ac{LLM}: \del{ten-fold cross-validated score of the selected model}\add{score of the selected model}.}
     \label{tab:performance-summary}
     \resizebox{\linewidth}{!}{
     \begin{tabular}{llccccccc}
@@ -26,7 +26,7 @@
     \end{tabular}
     }
     \par\smallskip\footnotesize BA: balanced accuracy; RMSE in target units.
-    MLZero and \ourapproach{}: mean $\pm$ standard deviation over the five repetitions that produced an eligible model, whose number is given in parentheses when lower than five; same data, folds, \ac{LLM} settings, and one-hour budget.
-    Published values: a single run per dataset within one hour on the same folds, HAMLET's being the best across its knowledge settings; -- marks datasets not reported in~\cite{FranciaGP23}; n.r.: not reported.
+    MLZero and \ourapproach{}: mean $\pm$ standard deviation over the five repetitions that produced an eligible model, whose number is given in parentheses when lower than five; \del{same data, folds, \ac{LLM} settings, and one-hour budget}\add{same data partitions, \ac{LLM} settings, and one-hour budget}.
+    Published values: \del{a single run per dataset within one hour on the same folds}\add{a single run per dataset within one hour under the evaluation setup of~\cite{FranciaGP23}}, HAMLET's being the best across its knowledge settings; -- marks datasets not reported in~\cite{FranciaGP23}; n.r.: not reported.
     Balanced accuracy is rounded to two decimals. In bold: the best mean per dataset (all tied values), regardless of the number of successful runs.
 \end{table*}
