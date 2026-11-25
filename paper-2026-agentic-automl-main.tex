@@ -86,10 +86,9 @@ with cross-validated performance on par with the published results of establishe
 and more reliably other similar agentic system for \mbox{\ac{AutoML}}, although at a higher \mbox{\ac{LLM}} cost.}%
 \add{.
 Compared with the agentic system MLZero under the same protocol and \acp{LLM},
-\ourapproach{} is more reliable (90 of 90 runs against 73 of 90 yield a model),
-more repeatable and consistent across \acp{LLM},
-records the complete lineage of every candidate,
-and exposes about 20--45 times more evaluated alternatives per run,
+\ourapproach{} is more reliable, repeatable, and consistent across \acp{LLM},
+traces every evaluated candidate,
+and exposes a much broader exploration,
 whereas MLZero is \del{cheaper and} more accurate on some datasets when it succeeds.}
 %
 It also shows that symbolic planning and runtime repair are key to reliability,
@@ -293,9 +292,9 @@ how specification detail, symbolic planning, and repair affect the search,
 and how \ourapproach{} compares with conventional and agentic \ac{AutoML} baselines
 in predictive performance and resource consumption.
 }%
-\add{The experiments in \Cref{sec:experimental-evaluation} assess whether \ourapproach{} is operationally governed and policy-compliant,
-which of its components produce these properties,
-and whether governance costs predictive performance with respect to conventional and agentic \ac{AutoML} baselines.}
+\add{The experiments in \Cref{sec:experimental-evaluation} assess how \ourapproach{} performs with respect to conventional and agentic \ac{AutoML} baselines,
+whether it is operationally governed and policy-compliant,
+and which of its components produce these properties.}
 %
 On nine benchmark datasets and with two \acp{LLM},
 \ourapproach{} produces a model in every run,
@@ -3960,13 +3959,13 @@ which separate the governance of the automation from its predictive performance:
     ref=RQ\arabic*,
     itemsep=0pt
 ]
-    \item\label{rq1} \add{\emph{Operational governance}: is \ourapproach{} reliable, repeatable, robust to the choice of the \ac{LLM}, traceable, and broad in the alternatives it exposes, compared with an agentic baseline?}
-    \item\label{rq2} \add{\emph{Policy compliance}: do the planned pipelines and the generated code of \ourapproach{} comply with the specification?}
-    \item\label{rq3} \add{\emph{Safeguards}: which components of \ourapproach{} -- \ac{CSP}-based planning, semantic retry, and runtime retry -- produce these properties, and how does the level of detail of the specification affect the search?}
-    \item\label{rq4} \add{\emph{Predictive performance}: does governance come at the expense of predictive performance, compared with conventional and agentic \ac{AutoML}?}
+    \item\label{rq1} \add{\emph{Predictive performance}: does governance come at the expense of predictive performance, compared with conventional and agentic \ac{AutoML}?}
+    \item\label{rq2} \add{\emph{Operational governance}: is \ourapproach{} reliable, repeatable, robust to the choice of the \ac{LLM}, traceable, and broad in the alternatives it exposes, compared with an agentic baseline?}
+    \item\label{rq3} \add{\emph{Policy compliance}: do the planned pipelines and the generated code of \ourapproach{} comply with the specification?}
+    \item\label{rq4} \add{\emph{Safeguards}: which components of \ourapproach{} -- \ac{CSP}-based planning, semantic retry, and runtime retry -- produce these properties, and how does the level of detail of the specification affect the search?}
 \end{enumerate}
-\add{\ref{rq1} concerns how the automation behaves and what it records, and applies to any system;
-\ref{rq2} concerns whether what is built obeys a declared policy, and applies only to systems that receive one.
+\add{\ref{rq2} concerns how the automation behaves and what it records, and applies to any system;
+\ref{rq3} concerns whether what is built obeys a declared policy, and applies only to systems that receive one.
 A pipeline may execute successfully without complying with the specification,
 and compliance does not guarantee better predictions.}
 
@@ -4042,7 +4041,37 @@ We report balanced accuracy (BA, higher is better) for classification
 and the root mean squared error (RMSE) in target units (lower is better) for regression;
 the metrics of operational governance and policy compliance are defined where they are used (\Cref{subsec:governance-analysis,subsec:compliance-analysis}).}
 
-\add{\subsection{Operational governance (\ref{rq1})}\label{subsec:governance-analysis}\label{subsec:effectiveness-analysis}}
+\add{\subsection{Predictive performance (\ref{rq1})}\label{subsec:performance-comparison}\label{subsubsec:automl-comparison}\label{subsubsec:mlzero-comparison}}
+
+\add{\input{tables/performance-summary}}
+
+\add{\paragraph{Baselines}
+We compare with the published results of HAMLET, Auto-sklearn, and H2O~\cite{FranciaGP23}
+on the five classification datasets they share with our suite
+(same data, folds, metric, and one-hour budget; one run per dataset, HAMLET's best setting),
+and with MLZero~\cite{DBLP:journals/corr/abs-2505-13941}, which we run under exactly the protocol of \ourapproach{} but without a specification.
+Our only adaptation is that each MLZero solution exposes a model factory,
+fitted afresh on each training fold, whose mean fold score drives its search and selection
+(upstream commit \texttt{f228cd7}; 16 CPUs, 50~GiB, no GPU).}
+
+\add{\paragraph{Results}
+\ourapproach{} is on par with the published systems (\Cref{tab:performance-summary}):
+it ties with the best on Texture and \ac{HAR}, matches HAMLET on Madelon, and is within 0.01--0.02 of the best elsewhere.
+Against MLZero,
+\ourapproach{} is better on Madelon with both \acp{LLM} and on Wilt and MNIST\_784 with G2.5,
+whereas MLZero is slightly better on four classification datasets with G3.1
+and clearly better on the two housing datasets with both \acp{LLM} (15--26\% lower RMSE).
+These gains are consistent with the AutoGluon toolkit~\cite{erickson2020autogluon}, on which 72 of MLZero's 73 selected models rely,
+although our data do not isolate its contribution;
+comparable learners, such as gradient boosting, can be admitted in a specification of \ourapproach{}.}
+
+\add{\paragraph{Answer to \ref{rq1}}
+The governance analysed in the next sections does not come at the expense of predictive performance:
+\ourapproach{} is on par with established \ac{AutoML} systems,
+and comparable to MLZero on the runs where MLZero succeeds,
+which is more accurate on the housing datasets with the richer AutoGluon toolkit.}
+
+\add{\subsection{Operational governance (\ref{rq2})}\label{subsec:governance-analysis}\label{subsec:effectiveness-analysis}}
 
 \add{\paragraph{Metrics}
 To aggregate across datasets,
@@ -4069,7 +4098,7 @@ All the following metrics are percentages, higher being better:
 
 \add{\begin{table}[t]
     \centering\iftrackchanges\color{blue}\fi
-    \caption{Governance metrics of \ourapproach{} and MLZero (\ref{rq1}), over 45 runs per system and \ac{LLM}; all values in $[0,100]$, higher is better.}
+    \caption{Governance metrics of \ourapproach{} and MLZero (\ref{rq2}), over 45 runs per system and \ac{LLM}; all values in $[0,100]$, higher is better.}
     \label{tab:governance}
     \resizebox{\linewidth}{!}{
     \begin{tabular}{lcccc}
@@ -4142,11 +4171,11 @@ but neither their configuration (AutoGluon's internal choices) nor their trained
 so only 0\% and 3\% of its candidates are complete.
 \ourapproach{} also exposes 89--90 scored alternatives per run, against 2--4 for MLZero.}
 
-\add{\paragraph{Answer to \ref{rq1}}
+\add{\paragraph{Answer to \ref{rq2}}
 On every operational governance metric, \ourapproach{} is ahead of MLZero with both \acp{LLM},
 and, unlike MLZero, its outcome does not depend on the \ac{LLM}.}
 
-\add{\subsection{Policy compliance (\ref{rq2})}\label{subsec:compliance-analysis}}
+\add{\subsection{Policy compliance (\ref{rq3})}\label{subsec:compliance-analysis}}
 
 \add{\paragraph{Metrics}
 \ourapproach{} relies on an \ac{LLM} judge to check generated code (\Cref{sec:llm-as-a-judge}),
@@ -4199,12 +4228,12 @@ since MLZero never receives the specification,
 this only shows that unenforced policies are not followed by default
 (see the variant without \ac{CSP} in \Cref{subsec:safeguards}).}
 
-\add{\paragraph{Answer to \ref{rq2}}
+\add{\paragraph{Answer to \ref{rq3}}
 Plans comply by construction, up to the dataset conditions judged by the \ac{LLM};
 code mostly implements its plan,
 but plan fidelity is not guaranteed, since the judge accepts part of the deviating code.}
 
-\add{\subsection{Safeguards and ablation study (\ref{rq3})}\label{subsec:safeguards}\label{subsubsec:variation-results}}
+\add{\subsection{Safeguards and ablation study (\ref{rq4})}\label{subsec:safeguards}\label{subsubsec:variation-results}}
 
 
 \add{\paragraph{Design}
@@ -4250,42 +4279,12 @@ The admissible space shrinks from 1080--3915 (poor) to 272--815 (general) and 16
 No level dominates in predictive performance (W/T/B in \Cref{tab:variation-resources}),
 while specific specifications cut wall time by 37--43\%.}
 
-\add{\paragraph{Answer to \ref{rq3}}
+\add{\paragraph{Answer to \ref{rq4}}
 The governance properties come from the architecture rather than from the \ac{LLM}:
 symbolic planning provides compliance and breadth,
 runtime repair provides reliability,
 and semantic retry partially enforces plan fidelity;
 the level of detail of the specification steers the search and its duration in a task-dependent way.}
-
-\add{\subsection{Predictive performance (\ref{rq4})}\label{subsec:performance-comparison}\label{subsubsec:automl-comparison}\label{subsubsec:mlzero-comparison}}
-
-\add{\input{tables/performance-summary}}
-
-\add{\paragraph{Baselines}
-We compare with the published results of HAMLET, Auto-sklearn, and H2O~\cite{FranciaGP23}
-on the five classification datasets they share with our suite
-(same data, folds, metric, and one-hour budget; one run per dataset, HAMLET's best setting),
-and with MLZero~\cite{DBLP:journals/corr/abs-2505-13941}, which we run under exactly the protocol of \ourapproach{} but without a specification.
-Our only adaptation is that each MLZero solution exposes a model factory,
-fitted afresh on each training fold, whose mean fold score drives its search and selection
-(upstream commit \texttt{f228cd7}; 16 CPUs, 50~GiB, no GPU).}
-
-\add{\paragraph{Results}
-\ourapproach{} is on par with the published systems (\Cref{tab:performance-summary}):
-it ties with the best on Texture and \ac{HAR}, matches HAMLET on Madelon, and is within 0.01--0.02 of the best elsewhere.
-Against MLZero,
-\ourapproach{} is better on Madelon with both \acp{LLM} and on Wilt and MNIST\_784 with G2.5,
-whereas MLZero is slightly better on four classification datasets with G3.1
-and clearly better on the two housing datasets with both \acp{LLM} (15--26\% lower RMSE).
-These gains are consistent with the AutoGluon toolkit~\cite{erickson2020autogluon}, on which 72 of MLZero's 73 selected models rely,
-although our data do not isolate its contribution;
-comparable learners, such as gradient boosting, can be admitted in a specification of \ourapproach{}.}
-
-\add{\paragraph{Answer to \ref{rq4}}
-Governance does not come at the expense of predictive performance:
-\ourapproach{} is on par with established \ac{AutoML} systems,
-and comparable to MLZero on the runs where MLZero succeeds,
-which is more accurate on the housing datasets with the richer AutoGluon toolkit.}
 
 \add{\subsection{Discussion and limitations}\label{subsec:overall-discussion}}
 
@@ -4543,7 +4542,7 @@ The experimental evaluation investigates the effectiveness of pipeline construct
 the impact of specification detail, planning, and repair mechanisms,
 as well as predictive performance and resource consumption relative to other systems.
 }%
-\add{The experimental evaluation addresses operational governance, policy compliance, the role of each safeguard, and predictive performance.}
+\add{The experimental evaluation addresses predictive performance, operational governance, policy compliance, and the role of each safeguard.}
 %
 \delblock{%
 On nine benchmark datasets,
@@ -4582,26 +4581,24 @@ and is cheaper,
 whereas \ourapproach{} spends more \mbox{\ac{LLM}} calls on a broader and fully traced exploration}.
 }%
 \add{On nine benchmark datasets and with two \acp{LLM},
+\ourapproach{} is on par with the published results of HAMLET, Auto-sklearn, and H2O,
+and comparable to MLZero, which is more accurate on some datasets, chiefly the regression ones,
+consistently with the richer learners of the AutoGluon toolkit, which a specification could equally admit (\ref{rq1}).
+At this level of performance,
 \ourapproach{} produces a model in every run,
 with scores that are almost identical across repetitions and \acp{LLM},
 a complete lineage for every evaluated candidate,
-and about 90 explored alternatives per run (\ref{rq1}).
+and a much broader exploration than MLZero (\ref{rq2}).
 Its plans comply with the specification by construction,
 up to the dataset conditions delegated to the \ac{LLM},
 and the generated code mostly implements its plan,
 with deviations -- chiefly categorical encoders that the specification deliberately omits --
-in 20--41\% of the code versions (\ref{rq2}).
+in 20--41\% of the code versions (\ref{rq3}).
 The ablation shows that these properties come from the architecture rather than from the \ac{LLM}:
 symbolic planning provides compliance and breadth,
 runtime repair provides reliability,
 and semantic retry partially enforces plan fidelity,
-while the level of detail of the specification steers the search in a task-dependent way (\ref{rq3}).
-Governance does not cost predictive performance:
-\ourapproach{} is on par with the published results of HAMLET, Auto-sklearn, and H2O,
-and, compared with MLZero under the same protocol and \acp{LLM},
-it is more reliable, more repeatable, more consistent across \acp{LLM}, fully traced, and far broader in the alternatives it exposes,
-whereas MLZero is more accurate on some datasets, chiefly the regression ones,
-consistently with the richer learners of the AutoGluon toolkit, which a specification could equally admit (\ref{rq4}).}
+while the level of detail of the specification steers the search in a task-dependent way (\ref{rq4}).}
 %
 \gcsidenote{Questo probabilmente lo vogliamo omettere?}
 \mmsidenote{Terrei solo la prima parte.}
