@@ -1,0 +1,31 @@
+% !TEX root = ../paper-2026-agentic-automl-main.tex
+% Derived from the generated table (LLM calls, tokens and cost removed for the governance-focused revision).
+\begin{table*}[t]
+    \centering
+    \caption{Completion, failures, semantic rejections, and wall time per configuration and \ac{LLM} (RQ1--RQ4), aggregated over nine datasets and five repetitions (45 runs per row).}
+    \label{tab:variation-resources}
+    \resizebox{\linewidth}{!}{
+    \begin{tabular}{lcccccccc}
+        \hline
+        Configuration & Done & Compl. & Failed & Timed out & Rej./run & Exec.\ despite rej. & Eligible trials (\%) & Wall (min) \\
+        \hline
+        \multicolumn{9}{l}{\textit{Gemini 2.5 Flash}} \\
+        Reference & 45/45 & 1134 & 0 & 216 & 31.9 & 285 & 62 & 36.6 \\
+        Poor specification & 44/45 & 1052 & 0 & 298 & 26.4 & 253 & 55 & 33.8 \\
+        Specific specification & 45/45 & 1102 & 0 & 38 & 29.2 & 268 & 52 & 23.2 \\
+        No CSP & 39/45 & 42 & 1 & 1 & 0.8 & 3 & 74 & 9.9 \\
+        No semantic retry & 45/45 & 1121 & 0 & 229 & 9.0 & 269 & 68 & 32.8 \\
+        No runtime retry & 39/45 & 230 & 1026 & 64 & 1.9 & 8 & 49 & 22.6 \\
+        \hline
+        \multicolumn{9}{l}{\textit{Gemini 3.1 Flash Lite}} \\
+        Reference & 45/45 & 1151 & 0 & 199 & 38.9 & 220 & 49 & 34.3 \\
+        Poor specification & 44/45 & 1086 & 4 & 260 & 32.6 & 212 & 47 & 34.0 \\
+        Specific specification & 45/45 & 1089 & 0 & 51 & 30.6 & 199 & 50 & 19.4 \\
+        No CSP & 45/45 & 40 & 0 & 5 & 0.0 & 0 & 66 & 16.1 \\
+        No semantic retry & 45/45 & 1125 & 1 & 224 & 17.0 & 211 & 48 & 32.9 \\
+        No runtime retry & 35/45 & 100 & 1235 & 15 & 1.9 & 0 & 24 & 14.9 \\
+        \hline
+    \end{tabular}
+    }
+    \par\smallskip\footnotesize Done: runs producing an eligible model. Compl./Failed/Timed out: pipeline totals by final status. Rej./run: semantic rejections by the LLM judge per run, including rejections later repaired. Exec.\ despite rej.: completed pipelines with at least one rejection; with semantic retry enabled these were regenerated until accepted, without it the rejected code was executed as is. Rejections are the judge's verdicts, not independently audited compliance. Eligible trials: share of logged trials with a finite score. Wall time is a mean per run.
+\end{table*}

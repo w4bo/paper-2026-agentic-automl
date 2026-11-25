@@ -1,0 +1,27 @@
+% !TEX root = ../paper-2026-agentic-automl-main.tex
+% Single-column exploration table derived from tables/campaign-effectiveness.tex (scores moved to tables/performance-summary.tex).
+\begin{table}[t]
+    \centering\iftrackchanges\color{blue}\fi
+    \caption{Exploration of \ourapproach{} (reference configuration) per dataset: completed pipelines out of the 30 planned, and wall time, as means over five runs.}
+    \label{tab:effectiveness}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lcccc}
+        \hline
+        & \multicolumn{2}{c}{Completed pipelines} & \multicolumn{2}{c}{Wall time (min)} \\
+        Dataset & G2.5 & G3.1 & G2.5 & G3.1 \\
+        \hline
+        Wilt & 30.0 & 30.0 & 6.0 & 6.3 \\
+        Texture & 30.0 & 30.0 & 7.3 & 9.9 \\
+        Madelon & 26.2 & 29.0 & 62.2 & 61.4 \\
+        HAR & 19.0 & 24.0 & 60.6 & 61.2 \\
+        Adult & 27.6 & 24.2 & 60.4 & 60.9 \\
+        MNIST\_784 & 4.6 & 3.0 & 63.5 & 78.2 \\
+        California Housing & 29.8 & 30.0 & 29.7 & 17.8 \\
+        Ames Housing & 29.6 & 30.0 & 34.5 & 9.1 \\
+        Auto MPG & 30.0 & 30.0 & 5.6 & 3.8 \\
+        \hline
+    \end{tabular}
+    \par\smallskip\footnotesize All 45 runs per \ac{LLM} produce an eligible model; their scores are in \Cref{tab:performance-summary}.
+    Pipelines not completed timed out at the one-hour exploration deadline.
+\end{table}

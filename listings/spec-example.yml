@@ -1,0 +1,31 @@
+pipeline:
+  steps:
+    normalization:
+      candidates:
+        standard: {params: {}}
+        min-max: {params: {feature_range: [0, 1]}}
+    classification:
+      mandatory: true
+      candidates:
+        knn: {params: {n_neighbors: [5, 11]}}
+        rf: {params: {max_depth: [null, 20]}}
+ordering:
+  - sequence: [imputation, normalization, features]
+  - {before: features, after: classification}
+constraints:
+  - if: {step: classification}
+    forbid: [regression]
+  - if: {step: {classification: knn}}
+    require: [normalization, features]
+  - if:
+      dataset:
+        feature:
+          named_like: [class, target]
+          is_target: true
+          data_type: [categorical, integer]
+    require: [classification]
+budgets:
+  pipelines: 5
+  workers: 5
+  generation_attempts: 10
+  time: {hours: 2}
