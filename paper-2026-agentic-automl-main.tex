@@ -199,7 +199,7 @@ and aligned with domain requirements.
 %
 %On nine benchmark datasets and with two \acp{LLM},
 %\ourapproach{} produces a model in every run,
-%with cross-validated scores on par with those published for HAMLET, Auto-sklearn, and H2O on the shared datasets;
+%with lidated scores on par with those published for HAMLET, Auto-sklearn, and H2O on the shared datasets;
 %it is more reliable than the agentic system MLZero,
 %\add{as well as more repeatable, more consistent across \acp{LLM}, fully traced, and far broader in the alternatives it exposes,}
 %\add{whereas MLZero is more accurate on some datasets when it succeeds};
@@ -439,7 +439,7 @@ and can be reconstructed and audited afterwards. %(\ref{prob:explanation}).
 \Cref{fig:research-line} summarises how we address them.
 An explicit specification encodes methodological knowledge (\ref{prob:knowledge-encoding}; \Cref{sec:specification-language});
 an agentic system operationalises it,
-selecting admissible steps, algorithms, and hyper-parameters through symbolic reasoning
+selecting admissible plans through symbolic reasoning and exploring hyper-parameter assignments during execution
 and generating executable code for state-of-the-art libraries such as \texttt{scikit-learn} through \acp{LLM} (\ref{prob:workflow-automation});
 and every explored pipeline, run, and artefact is recorded and summarised for inspection (\ref{prob:explanation}; \Cref{sec:agentic-architecture-for-specification-driven-automl}).
 }
@@ -517,7 +517,7 @@ The \texttt{pipeline} section defines such steps as first-level keys,
 as shown in \Cref{lst:spec-steps}.
 %
 A step may be marked as \texttt{mandatory},
-thereby contributing to the set $\mathcal{M} \subseteq \mathcal{S}$ of steps that must occur in every admissible pipeline.
+thereby contributing to the set $\mathcal{M} \subseteq \mathcal{S}$ of steps that must occur in every admissible plan.
 
 Let $\mathcal{C} = \{c_1,\ldots,c_M\}$ be the finite set of candidate algorithms.
 %
@@ -558,10 +558,10 @@ Pipeline steps are not required to be totally ordered in the specification.
 Instead,
 users express only precedence constraints, modelled as a relation of the form:
 $<\ \subseteq \mathcal{S} \times \mathcal{S}$,
-where $s_i < s_j$ means that $s_i$ must precede $s_j$ whenever both steps occur in the same pipeline.
+where $s_i < s_j$ means that $s_i$ must precede $s_j$ whenever both steps occur in the same plan.
 %
 At execution time,
-the system generates pipelines compatible with $<$ and with the remaining constraints.
+the \textbf{pipeline planner} generates plans compatible with $<$ and with the remaining constraints.
 
 The \texttt{ordering} section provides two equivalent syntactic forms:
 \begin{inlinelist}
@@ -574,8 +574,8 @@ The \texttt{ordering} section provides two equivalent syntactic forms:
 Ordering constraints are conditional on step occurrence.
 %
 Hence,
-if a non-mandatory step is absent from a generated pipeline,
-all precedence constraints involving that step become irrelevant for that pipeline.
+if a non-mandatory step is absent from a generated plan,
+all precedence constraints involving that step become irrelevant for that plan.
 %
 This keeps specifications compact (see \Cref{lst:spec-ordering}),
 but also requires enough ordering constraints to avoid an unnecessarily large generation space.
@@ -593,7 +593,7 @@ Declarative constraints encode data-centric assumptions and modelling best pract
 %
 Let
 $\mathcal{P} = (\mathcal{S} \times \mathcal{C})^*$
-be the space of all finite pipelines,
+be the space of all finite plans,
 represented as sequences of step--candidate pairs,
 and
 let $\mathbb{D}$ be the space of datasets.
@@ -624,9 +624,9 @@ In concrete syntax,
 constraints are YAML blocks of the form
 \texttt{\{if: $k_c$, require: $k_r$, forbid: $k_f$\}} (see \Cref{lst:spec-constraints}).
 
-Conditions may refer either to the pipeline or to the dataset.
+Conditions may refer either to the plan or to the dataset.
 %
-Pipeline-level conditions include step names and step--candidate pairs,
+Plan-level conditions include step names and step--candidate pairs,
 such as \texttt{\{step: classification\}} or \texttt{\{step: \{classification: knn\}\}}.
 %
 Dataset-level conditions are expressed through \texttt{feature} predicates,
@@ -652,7 +652,7 @@ choosing \texttt{knn} for \texttt{classification} may require \texttt{normalisat
 while choosing a neural model may forbid \texttt{discretisation}.
 %
 Thus,
-constraints provide the main interface for injecting domain knowledge into the generation and pruning of pipelines.
+constraints provide the main interface for injecting domain knowledge into the generation and pruning of plans.
 %
 % GC: If the final version needs to save space, examples of concrete constraints can be moved to an appendix while keeping the formal definition here.
 %
@@ -675,7 +675,7 @@ budgets are key--value pairs where keys denote resource types and values denote 
 %
 The current syntax (see \Cref{lst:spec-budgets}) supports limits on
 \begin{inlinelist}
-  \item the maximum number of generated or evaluated pipelines,
+  \item the maximum number of plans selected for code generation and execution,
   \item the number of parallel workers,
   \item the maximum number of code-generation attempts per pipeline,
   and
@@ -709,11 +709,12 @@ Budgets cap concurrency and exploration; exhausting a time, pipeline, or retry b
 The system consumes as input:
 \begin{inlinelist}
   \item a dataset,
-  \item a specification compliant with \Cref{sec:specification-language},
-  and
-  \item a computational budget
+  \item and a specification,
 \end{inlinelist}
-and returns the best model found among the admissible pipelines.
+and returns the selected pipeline, hyper-parameter assignment, and trained model.
+\add{A plan specifies steps, candidates, and their order, as derived from the specification.
+A pipeline is its executable implementation; executing it with a hyper-parameter assignment produces a trained model.
+Repair may produce multiple code versions for the same plan.}
 %
 Admissibility is determined by the data-science knowledge encoded in the specification,
 whereas optimality is assessed empirically on the dataset at hand.
@@ -725,7 +726,7 @@ by automating pipeline construction and execution,
 and problem~\ref{prob:explanation}
 by logging the decisions, scripts, metrics, and explanations produced during the process.
 
-The architecture consists of three agent types and one reactive component:
+The architecture consists of three agent types and one reactive component.
 %
 The \textbf{pipeline planner} agent parses the specification,
 resolves dataset conditions,
@@ -735,127 +736,131 @@ The \textbf{pipeline executor} agent turns each plan into executable code,
 runs it,
 and stores the resulting artefacts.
 %
-The \textbf{data catalog} records execution traces,
-including generated scripts,
+The \textbf{evaluator} agent compares the produced models on \add{validation data only (a validation partition, or cross-validation folds)}
+and selects the best trial, returning its pipeline, hyper-parameter assignment, trained model, and explanation.
+%
+The \textbf{pipeline planner} and evaluator are singleton modules,
+whereas executors can be instantiated in parallel,
+thereby supporting budgeted exploration of multiple pipeline implementations.
+
+Finally,
+the \textbf{data catalog} records execution traces,
+including generated code,
 hyper-parameters,
 intermediate artefacts,
 metrics,
 and natural-language explanations.
-%
-Finally,
-the \textbf{evaluator} agent compares the produced models on \add{validation data only (a validation partition, or cross-validation folds)}
-and selects the best model,
-together with its corresponding pipeline and explanation.
-%
-The planner and evaluator are singleton modules,
-whereas executors can be instantiated in parallel,
-thereby supporting budgeted exploration of multiple admissible pipelines.
 
-\add{\paragraph{Governance guarantees and their limits}
-\Cref{tab:guarantees} summarises which governance properties the architecture provides,
-and which component carries out each of them.
-The properties differ in strength:
-plan admissibility (relative to the resolved dataset conditions) and partition immutability hold by construction,
-dataset conditions and plan fidelity are checked heuristically by an \ac{LLM},
-code execution is repaired within the retry budget,
-and lineage and decision rationale are recorded for later inspection.
-Distinguishing these levels is important,
-because only the first kind is a guarantee;
-the experiments in \Cref{sec:experimental-evaluation} quantify how far the heuristic checks go.
+%\add{
+%\paragraph{Governance guarantees and their limits}
+%\Cref{tab:guarantees} summarises which governance properties the architecture provides,
+%and which component carries out each of them.
+%The properties differ in strength:
+%plan admissibility (relative to the resolved dataset conditions) and partition immutability hold by construction,
+%dataset conditions and plan fidelity are checked heuristically by an \ac{LLM},
+%code execution is repaired within the retry budget,
+%and lineage and decision rationale are recorded for later inspection.
+%Distinguishing these levels is important,
+%because only the first kind is a guarantee;
+%the experiments in \Cref{sec:experimental-evaluation} quantify how far the heuristic checks go.
+%}
 
-\begin{table}[t]
-    \centering\iftrackchanges\color{blue}\fi
-    \caption{Governance properties provided by \ourapproach{}, with the component that carries them out and its mechanism.}
-    \label{tab:guarantees}
-    \footnotesize
-    \begin{tabular}{>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}}
-        \hline
-        Property & Component & Mechanism \\
-        \hline
-        Plans satisfy structural rules under resolved dataset conditions & Pipeline planner & \ac{CSP} planning (\Cref{subsec:pipeline-planning}) \\
-        Dataset conditions are resolved correctly & Pipeline planner & \ac{LLM} judgement of dataset evidence (\Cref{subsec:pipeline-planning}) \\
-        Code implements its plan & Pipeline executor & \ac{LLM} judge plus pattern checks, with retries (\Cref{sec:llm-as-a-judge}) \\
-        Code executes & Pipeline executor & Runtime retry loop (\Cref{subsec:pipeline-execution}) \\
-        Frozen, shared data partitions; no test access during selection & Pipeline executor and evaluator & Hashed partitions, validation-only selection (\Cref{par:test-set-separation,subsec:evaluation-model-selection}) \\
-        Lineage of every candidate & Data catalog & Hierarchical tracking and \ac{LLM} tracing (\Cref{subsec:logging}) \\
-        Decision rationale & Pipeline executor & Natural-language explanations (\Cref{subsec:pipeline-execution}) \\
-        \hline
-    \end{tabular}
-\end{table}}
+%\begin{table}[t]
+%    \centering\iftrackchanges\color{blue}\fi
+%    \caption{Governance properties provided by \ourapproach{}, with the component that carries them out and its mechanism.}
+%    \label{tab:guarantees}
+%    \footnotesize
+%    \begin{tabular}{>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}}
+%        \hline
+%        Property & Component & Mechanism \\
+%        \hline
+%        Plans satisfy structural rules under resolved dataset conditions & Pipeline planner & \ac{CSP} planning (\Cref{subsec:pipeline-planning}) \\
+%        Dataset conditions are resolved correctly & Pipeline planner & \ac{LLM} judgement of dataset evidence (\Cref{subsec:pipeline-planning}) \\
+%        Code implements its plan & Pipeline executor & \ac{LLM} judge plus pattern checks, with retries (\Cref{sec:llm-as-a-judge}) \\
+%        Code executes & Pipeline executor & Runtime retry loop (\Cref{subsec:pipeline-execution}) \\
+%        Frozen, shared data partitions; no test access during selection & Pipeline executor and \textbf{evaluator} & Hashed partitions, validation-only selection (\Cref{par:test-set-separation,subsec:evaluation-model-selection}) \\
+%        Lineage of every candidate & Data catalog & Hierarchical tracking and \ac{LLM} tracing (\Cref{subsec:logging}) \\
+%        Decision rationale & Pipeline executor & Natural-language explanations (\Cref{subsec:pipeline-execution}) \\
+%        \hline
+%    \end{tabular}
+%\end{table}}
 
 \subsection{Pipeline Planning}
 \label{subsec:pipeline-planning}
 
 %
-\add{The planner turns the specification into a set of admissible pipelines,
+\add{The \textbf{pipeline planner} turns the specification into a set of admissible plans,
 i.e.\ finite sequences of step--candidate pairs
 $\mathbf{p} = (s_1:c_1,\ s_2:c_2,\ \ldots,\ s_L:c_L)$,
 with $0 \leq L \leq |\mathcal{S}|$, $s_i \in \mathcal{S}$, $c_i \in \mathcal{C}$, and $s_i : c_i$ for $i=1,\ldots,L$,
 that contain all mandatory steps $\mathcal{M}$,
-respect the ordering $<$, and satisfy the constraints $\mathcal{K}$ on the dataset at hand;
-hyper-parameters are left to the executors.
+respect the ordering, %$<$,
+and satisfy the constraints $\mathcal{K}$ on the dataset at hand;
+hyper-parameters are left to the \textbf{pipeline executors}.
 It models admissibility as a finite-domain \ac{CSP},
 solved with the Z3 theorem prover~\cite{DBLP:conf/tacas/MouraB08}:
 for each step, variables record whether it is selected, its position, and its candidate,
 and constraints encode the ordering and the require/forbid rules of the specification.
 Each step occurs at most once, and each included step has exactly one admissible candidate and a distinct position in $\{1,\ldots,L\}$; skipped steps have position $0$.
 Whenever a rule's condition holds, every listed requirement must be present and every listed prohibition absent.
-If the resulting constraints are unsatisfiable, the planner returns no pipelines, without relaxing the specification.
+If the resulting constraints are unsatisfiable, the \textbf{pipeline planner} returns no plans, without relaxing the specification.
+
 Each solution is an admissible plan under the resolved dataset conditions.
-The \texttt{pipelines} budget limits the number of plans explored;
-fidelity of the generated code to these plans is checked separately.
-Before solving, the planner resolves dataset-dependent conditions
+The \texttt{pipelines} budget limits the number of plans explored (i.e. which plans will be actually used for code generation and execution);
+fidelity of the generated code to these plans is checked separately (e.g. due to hallucinations, the generated code can diverge from the pipeline plan).
+Before solving, the \textbf{pipeline planner} resolves dataset-dependent conditions
 by querying an \ac{LLM} with dataset summaries, schema information, and feature statistics:
 e.g.\ if the target is categorical and named like \texttt{class},
 the corresponding rule of \Cref{lst:spec-constraints} is activated,
-and only pipelines with a classification step are admissible.}
+and only plans containing a classification step are admissible.}
 
-\subsection{Code Generation}
+\subsection{Pipeline Execution and Explanation}
+\label{subsec:pipeline-execution}
 % \malasidenote{si potrebbero rimuovere gli import per guadagnare spazio}
 
 %
-\add{For each admissible pipeline,
-an executor asks the \ac{LLM} to generate a parametric Python function, \texttt{train\_model(X\_train, y\_train, ...)},
-that implements exactly the planned candidates, in order,
+\add{
+\Cref{fig:executor-state-machine} shows the control loop of the \textbf{pipeline executors}.	
+For each admissible pipeline plan,
+each \textbf{pipeline executor} asks the \ac{LLM} to generate a parametric Python function, \texttt{train(X\_train, y\_train, X\_val, y\_val, ...)},
+that implements the planned candidates, in order,
 exposes one argument per hyper-parameter declared for them in the specification
 -- i.e.\ per $h \in \mathcal{H}_\mathbf{p} \equiv \bigcup_{\ell=1}^{L} \mathcal{H}_{c_\ell}$, where $\mathcal{H}_c \equiv \{ h \in \mathcal{H} \mid c \dashv h : r \text{ for some } r \}$ --,
-and returns the fitted model, preprocessing included;
-the prompt contains a description of the dataset, the specification, the pipeline, the target, and the validation metric.
-\Cref{fig:executor-state-machine} shows the control loop of the executor.
-Before execution,
-pattern checks verify the interface and the hyper-parameters,
+and returns the trained model, including fitted preprocessing;
+the prompt contains a description of the dataset, the specification, the plan, the target, and the validation metric.
+Then, the code is validated and pattern checks verify the interface and the hyper-parameters,
 and an \ac{LLM} judge~\cite{DBLP:conf/nips/ZhengC00WZL0LXZ23} checks that all and only the planned candidates are implemented;
 when a check fails, its feedback is added to the conversation and the code is regenerated, within the retry budget.\label{sec:llm-as-a-judge}
+Finally, validated code is executed.
+A runtime error triggers another generation round within the retry budget.
 
 \begin{figure}[t]
   \centering\iftrackchanges\color{blue}\fi
   \includegraphics[width=\linewidth]{figures/executor-state-machine.png}
   \caption{
   State machine governing the behavior of executor agents.
-    Starting from an admissible pipeline for the dataset at hand
+    Starting from an admissible plan for the dataset at hand
     the agent iteratively generates Python code,
-    validates its compliance w.r.t. the pipeline,
+    validates its compliance w.r.t. the plan,
     executes it on the training set
     -- multiple times, exploring different hyper-parameter assignments --,
     and finally produces a textual explanation of outcome.
     % Dashed edges denote retry paths triggered by failed validation or failed execution.
   }
   \label{fig:executor-state-machine}
-\end{figure}}
+\end{figure}
+}
 
-\subsection{Pipeline Execution and Explanation}
-\label{subsec:pipeline-execution}
+
 %
-\add{Validated code is then executed;
-a runtime error triggers another generation round, within its own retry budget.
+\add{
 
 \paragraph{Test-set separation}\label{par:test-set-separation}
 Before exploration, the data are separated into disjoint training, validation, and test partitions,
-which are frozen and hashed so that all candidates share the same partitions.
-Executors fit candidates on training data, and the evaluator uses validation scores to select the pipeline and hyper-parameters.
-Any cross-validation used during selection is confined to the training and validation data.
-The test partition remains untouched throughout planning, generation, repair, and model selection;
-only the already selected model is evaluated on it.
+which are frozen so that all candidates share the same partitions.
+Executors fit candidates on training data, and the \textbf{evaluator} uses validation scores to select the pipeline and hyper-parameters.
+%Any cross-validation used during selection is confined to the training and validation data.
+The test partition remains untouched throughout planning, generation, repair, and pipeline selection.
 
 \paragraph{Hyper-parameter exploration and parallelism}
 Each script is run once per assignment $\lambda_\mathbf{p} \in \Lambda_\mathbf{p} \equiv \prod_{h \in \mathcal{H}_\mathbf{p}} \Lambda_h$,
@@ -865,12 +870,41 @@ Executors run in parallel, one per pipeline,
 within the budgets on workers, retries, and time.
 
 \paragraph{Explanation generation}
-Finally,
-the executor asks the \ac{LLM} to summarise the whole generation--validation--execution history of the pipeline
+Each \textbf{pipeline executor} asks the \ac{LLM} to summarise the whole generation--validation--execution history of the pipeline
 -- planned steps, generated code, judge and runtime feedback, and changes across attempts --
 into a natural-language explanation, which is logged with the pipeline;
 explanations document the generation process for human inspection,
 and are not evaluated in this paper.}
+
+\subsection{Evaluation and Model Selection}
+\label{subsec:evaluation-model-selection}
+%
+\add{The \textbf{evaluator} selects the final model empirically, traversing the catalog from the trials up:
+	each trial receives a selection score computed from training and validation data only;
+	the best trial of each pipeline is recorded at pipeline level, and the best of these at experiment level.
+	Failed trials, non-finite scores, and trials completed after the deadline are not eligible,
+	and ties are broken deterministically.
+	The selection is frozen and logged before any test data are accessed:
+	only the selected model is then evaluated once on the unseen test partition.
+	This final test score is reported separately from the validation score used for selection,
+	and cannot trigger further tuning, repair, or replacement of the selected model.
+	All intermediate results remain in the catalog,
+	where users can inspect and compare them through \texttt{MLflow}'s interface (\Cref{fig:mlflow-nested-runs-new}), and override the automatic choice if needed.
+	The selected model is logged in \texttt{MLflow}'s standard model format,
+	the hand-off point to registry, serving, and monitoring infrastructure;
+	deployment is outside the scope of \ourapproach{}.
+	
+	\begin{figure}[t]
+		\centering\iftrackchanges\color{blue}\fi
+		\includegraphics[width=\linewidth]{figures/mlflow/nested-runs.png}
+		\caption{
+			MLflow interface showing the hierarchical structure of nested runs with associated metadata.
+			At the top level, one MLflow experiment corresponds to one \ac{AutoML} problem instance.
+			At the second level, one entry corresponds to one pipeline implementing a plan selected by the \textbf{pipeline planner}.
+			At the third level, one entry corresponds to one trial, i.e.\ one execution of a generated pipeline script under a specific hyper-parameter assignment.
+		}
+		\label{fig:mlflow-nested-runs-new}
+\end{figure}}
 
 \subsection{Data Catalog and Logging}
 \label{subsec:logging}
@@ -888,43 +922,13 @@ and are not evaluated in this paper.}
 All artefacts are tracked in the data catalog, implemented with \texttt{MLflow}~\cite{zaharia2018accelerating},
 with the three-level hierarchy of \Cref{fig:logging-hierarchy}:
 one experiment per \ac{AutoML} problem instance (specification and dataset),
-one entry per planned pipeline (steps, code, and explanation),
+one entry per pipeline, linked to its plan (steps, code, and explanation),
 and one entry per trial, i.e.\ per execution of a pipeline under a hyper-parameter assignment (values, trained model, and scores).
 For each trained model, one can thus recover the data split, the generating script, the pipeline, the hyper-parameters, and the trace that produced it.
 The catalog also records the interactions of the agents with the \ac{LLM} through \texttt{MLflow}'s tracing,
-so that prompts, responses, latencies, and token counts can be inspected alongside the runs they produced;
-in our experiments, traces were retained only for a sample of the calls,
-so lineage is assessed on the run and candidate records (\Cref{subsec:governance-analysis}).}
+so that prompts, responses, latencies, and token counts can be inspected alongside the runs they produced.}
 
-\subsection{Evaluation and Model Selection}
-\label{subsec:evaluation-model-selection}
-%
-\add{The evaluator selects the final model empirically, traversing the catalog from the trials up:
-each trial receives a selection score computed from training and validation data only;
-the best trial of each pipeline is recorded at pipeline level, and the best of these at experiment level.
-Failed trials, non-finite scores, and trials completed after the deadline are not eligible,
-and ties are broken deterministically.
-The selection is frozen and logged before any test data are accessed:
-only the selected model is then evaluated once on the unseen test partition.
-This final test score is reported separately from the validation score used for selection,
-and cannot trigger further tuning, repair, or replacement of the selected model.
-All intermediate results remain in the catalog,
-where users can inspect and compare them through \texttt{MLflow}'s interface (\Cref{fig:mlflow-nested-runs-new}), and override the automatic choice if needed.
-The selected model is logged in \texttt{MLflow}'s standard model format,
-the hand-off point to registry, serving, and monitoring infrastructure;
-deployment is outside the scope of \ourapproach{}.
 
-\begin{figure}[t]
-    \centering\iftrackchanges\color{blue}\fi
-    \includegraphics[width=\linewidth]{figures/mlflow/nested-runs.png}
-    \caption{
-        MLflow interface showing the hierarchical structure of nested runs with associated metadata.
-        At the top level, one MLflow experiment corresponds to one \ac{AutoML} problem instance.
-        At the second level, one entry corresponds to one admissible pipeline selected by the planner.
-        At the third level, one entry corresponds to one trial, i.e.\ one execution of a generated pipeline script under a specific hyper-parameter assignment.
-    }
-    \label{fig:mlflow-nested-runs-new}
-\end{figure}}
 
 \section{Prototype and Experiments}
 \label{sec:experimental-evaluation}
@@ -946,7 +950,7 @@ exploiting \texttt{LangChain}~\cite{Mavroudis2024}\footnote{\url{https://www.lan
 \texttt{MLflow} as the data catalog,
 \texttt{scikit-learn} as the \ac{ML} library for generated pipelines,
 and
-of course our implementations of the pipeline planner, pipeline executor, and evaluator agents,
+of course our implementations of the \textbf{pipeline planner}, \textbf{pipeline executor}, and \textbf{evaluator} agents,
 in compliance with the architecture from \Cref{sec:agentic-architecture-for-specification-driven-automl}.
 %
 The source code of \ourapproach{},
@@ -979,7 +983,7 @@ which separate the governance of the automation from its predictive performance:
 ]
     \item\label{rq1} \add{\emph{Predictive performance}: does governance come at the expense of predictive performance, compared with conventional and agentic \ac{AutoML}?}
     \item\label{rq2} \add{\emph{Operational governance}: is \ourapproach{} reliable, repeatable, robust to the choice of the \ac{LLM}, traceable, and broad in the alternatives it exposes, compared with an agentic baseline?}
-    \item\label{rq3} \add{\emph{Policy compliance}: do the planned pipelines and the generated code of \ourapproach{} comply with the specification?}
+    \item\label{rq3} \add{\emph{Policy compliance}: do the plans and their pipeline implementations in \ourapproach{} comply with the specification?}
     \item\label{rq4} \add{\emph{Safeguards}: which components of \ourapproach{} -- \ac{CSP}-based planning, semantic retry, and runtime retry -- produce these properties, and how does the level of detail of the specification affect the search?}
 \end{enumerate}
 \add{\ref{rq2} concerns how the automation behaves and what it records, and applies to any system;
@@ -1023,8 +1027,8 @@ we do not analyse \ac{LLM} effort and monetary cost.
 \paragraph{Software, budgets, and environment}
 \ourapproach{} is run at version 5.8.2, with an identical source hash and prompt revision in all runs,
 on scikit-learn 1.9.1, imbalanced-learn 0.14.2, \texttt{MLflow} 3.17.2, and Z3 4.16.
-Each run of the reference configuration may plan up to 30 pipelines (one without \ac{CSP}),
-executed by up to 8 parallel workers,
+Each run of the reference configuration selects up to 30 plans (one without \ac{CSP}) for pipeline generation and execution
+by up to 8 parallel workers,
 with up to 10 generation attempts per pipeline for each retry mechanism and no token limit.
 All experiments of \ourapproach{} and MLZero were executed between October and November 2026
 in the same Linux container, with 16 CPUs, 64~GiB of RAM, and Python 3.12.3.
@@ -1136,7 +1140,7 @@ All the following metrics are percentages, higher being better:
     }
     \par\smallskip\footnotesize
     Cross-\ac{LLM} consistency is one value per system.
-    Policy compliance: runs whose selected model implements a pipeline satisfying the general specification, out of 45 (static audit, \Cref{subsubsec:evaluation-protocol}).
+    Policy compliance: runs whose selected model was produced by a pipeline satisfying the general specification, out of 45 (static audit, \Cref{subsubsec:evaluation-protocol}).
     $^{*}$MLZero is not given the specification, so its compliance is reported only to show that an unenforced policy is not followed by default.
 \end{table}
 
@@ -1163,7 +1167,7 @@ with their implementation delegated to code generation.
 \paragraph{Reliability}
 All 90 runs of \ourapproach{} produce an eligible model, against 35 and 38 of 45 for MLZero (\Cref{tab:governance}),
 whose failures are mostly final evaluations still in progress at the deadline.
-\ourapproach{} completes all or nearly all of its 30 planned pipelines on Wilt, Texture, and the regression datasets,
+\ourapproach{} completes all or nearly all pipelines generated from its 30 selected plans on Wilt, Texture, and the regression datasets,
 whereas the deadline truncates its exploration on Madelon, \ac{HAR}, Adult, and especially MNIST\_784 (\Cref{tab:effectiveness});
 its runs last 34--37 minutes on average, whereas MLZero always uses its whole hour.
 
@@ -1194,14 +1198,14 @@ so only 0\% and 3\% of its candidates are complete.
 whose verdicts are not guaranteed to be correct.
 We therefore complement them with a post-hoc deterministic static audit of every registered script--hyper-parameter trial, including failed fits,
 which measures two properties independently of the judge's verdicts.
-\emph{Plan fidelity} is whether a script implements exactly the pipeline planned for it,
+\emph{Plan fidelity} is whether a pipeline script implements exactly its plan,
 which is what the generator is asked to do and the judge to enforce;
 the plan prevails even when it lacks a step a data scientist might add
 -- e.g.\ our default specification deliberately omits categorical encoding,
 so a script adding an encoder deviates from its plan.
 \emph{Specification compliance} is whether a pipeline satisfies the specification.
 The audit reads each script without executing it,
-reconstructs the pipeline it would build -- components, order, and hyper-parameter values --
+reconstructs its implemented structure -- components, order, and hyper-parameter values --
 and compares it with its plan;
 both are then checked against the specification with the checker of \ourapproach{}.
 The audit uses hand-written candidate--class mappings and library defaults,
@@ -1209,10 +1213,10 @@ and resolves constructors, nested pipelines, column transformers, and supported 
 Unparseable or unresolved trials are excluded from deviation rates and never counted as conforming:
 113 of 26,303 trials with G2.5 and 12,062 of 31,440 with G3.1, across all six configurations;
 11,947 of the latter contain unparseable scripts.
-All selected-model scripts were resolved.
+All scripts producing selected models were resolved.
 Code-version rates use distinct resolved scripts per pipeline and run, with any detected deviation across their trials counting against the version;
 selected-model rates use runs with an eligible model.
-We exclude \texttt{max\_iter} mismatches caused by the executor passing one flat parameter name to both an iterative imputer and a neural learner;
+We exclude \texttt{max\_iter} mismatches caused by the \textbf{pipeline executors} passing one flat parameter name to both an iterative imputer and a neural learner;
 since the audit checks structure and parameters, not behaviour,
 the absence of detected deviations does not prove that a script is correct.
 The audit implementation and inputs are pinned at \href{https://github.com/Mala1180/age-ml/tree/395b541b90ca902bc1d149c9aef58537596b55ac}{AGE-ML revision \texttt{395b541}}\footnote{\texttt{scripts/compliance\_audit.py} and \texttt{gpt-analysis/}; tables are aggregated by \href{https://github.com/gciatto/paper-2026-agentic-automl/blob/82139709c7287516087359540bc9c725e731e120/tables/generate_audit_tables.py}{\texttt{tables/generate\_audit\_tables.py}} in the paper repository.}.
@@ -1221,17 +1225,17 @@ The audit implementation and inputs are pinned at \href{https://github.com/Mala1
 
 \paragraph{Plans}
 Plans always satisfy the specification,
-except that with G3.1 the planner admits classifiers for the Ames Housing regression task,
+except that with G3.1 the \textbf{pipeline planner} admits classifiers for the Ames Housing regression task,
 because the \ac{LLM} it consults on dataset conditions deems the target suitable for classification too;
 none of them is selected.
 
 \paragraph{Generated code}
-The selected model implements its plan in 35 and 30 of 45 runs,
+The pipeline producing the selected model implements its plan in 35 and 30 of 45 runs,
 and 80\% and 59\% of the code versions have no detected deviation (\Cref{tab:audit-reference}).
 Code is almost always faithful on numeric datasets;
 deviations concentrate on Adult, California Housing, and Ames Housing,
 where scripts add encoders or categorical imputers that the specification omits on purpose.
-As a result, the selected model violates the specification in 9 and 15 of 45 runs,
+As a result, the pipeline producing the selected model violates the specification in 9 and 15 of 45 runs,
 i.e.\ a policy compliance of 80.00 and 66.67.
 
 \input{tables/audit-judge-gov}
@@ -1243,7 +1247,7 @@ and most rejections concern unplanned components --
 but it also accepts many deviating scripts (\Cref{tab:audit-judge}).
 
 \paragraph{Unenforced policies}
-None of the 73 models selected by MLZero satisfies the specification, 72 being AutoGluon ensembles;
+None of the pipelines producing the 73 models selected by MLZero satisfies the specification; 72 of these models are AutoGluon ensembles;
 since MLZero never receives the specification,
 this only shows that unenforced policies are not followed by default
 (see the variant without \ac{CSP} in \Cref{subsec:safeguards}).
@@ -1259,7 +1263,7 @@ but plan fidelity is not guaranteed, since the judge accepts part of the deviati
 \paragraph{Design}
 The ablation variants disable specification-constrained planning, semantic retry, or runtime retry,
 and are run with both \acp{LLM} on the same data partitions, time and retry budgets, and five repetitions (270 runs per \ac{LLM} across all six configurations).
-The variant labelled \emph{No CSP} lets the \ac{LLM} propose a single pipeline freely from the dataset and task description, without receiving the specification or using the solver;
+The variant labelled \emph{No CSP} lets the \ac{LLM} propose a single plan freely from the dataset and task description, without receiving the specification or using the solver;
 its compliance is assessed afterwards against the reference specification.
 The other two variants retain specification-constrained planning:
 
@@ -1296,11 +1300,11 @@ and \Cref{fig:config-radars} summarises them with the metrics of \ref{rq2} and \
 
 
 \paragraph{Symbolic planning}
-Without the solver, runs fit about one pipeline structure instead of 22,
+Without the solver, runs successfully execute pipelines for about one distinct plan instead of 22,
 and 6 of 45 runs with G2.5 produce no model.
-Although the planner receives no specification, all proposals of G2.5 satisfy the reference specification when checked afterwards,
+Although the \textbf{pipeline planner} receives no specification, all proposals of G2.5 satisfy the reference specification when checked afterwards,
 but 25 of 45 proposals of G3.1 violate it,
-so that its selected models violate the specification in 35 of 45 runs instead of 15.
+so that the pipelines producing its selected models violate the specification in 35 of 45 runs instead of 15.
 Scores are worse on most datasets (W/T/B in \Cref{tab:variation-resources}), sometimes by a wide margin.
 
 \paragraph{Runtime retry}
@@ -1321,7 +1325,7 @@ and \emph{specific} ones, pruned for each dataset by deterministic rules on its 
 (e.g.\ feature selection only above 20 features, rebalancing only above an imbalance ratio of 1.5)
 and with dataset conditions resolved in advance;
 budgets, hyper-parameter grids, and step ordering are unchanged.
-The admissible space shrinks from 1080--3915 (poor) to 272--815 (general) and 16--184 (specific) pipelines.
+The admissible space shrinks from 1080--3915 (poor) to 272--815 (general) and 16--184 (specific) plans.
 No level dominates in predictive performance (W/T/B in \Cref{tab:variation-resources}),
 while specific specifications cut wall time by 37--43\%.
 
@@ -1371,7 +1375,7 @@ with an emphasis on inspectable pipeline construction and execution.}
 designed specifically to capture custom constraints and \ac{ML} best-practices.
 %
 Within the budgets declared in the specification,
-\ourapproach{} enumerates and explores the search space of admissible pipelines,
+\ourapproach{} enumerates and explores the search space of admissible plans,
 implicitly defined by the user through the specification,
 and selects the best-performing pipeline (and model) for the task at hand on validation data.
 %
@@ -1395,7 +1399,7 @@ the main contributions of this work are the following:
 %
 \begin{inlinelist}
     \item specification language for guiding \add{governed} \ac{AutoML} pipeline exploration,
-    \item enumeration of feasible pipelines through a symbolic solver,
+    \item enumeration of feasible plans through a symbolic solver,
     \item automation of code generation and execution process,
 
     \item logging training runs, outcomes, artefacts, and explanations\add{, and}
@@ -1414,8 +1418,8 @@ including both conceptual and technical aspects.
 we intend to automate the writing of the specification itself,
 with agents that derive it from documentation, web resources, or experts;
 to let users edit generated scripts and selectively re-execute them;
-and to replace the random sampling of admissible pipelines with heuristic strategies
-that prioritise promising pipelines when the deadline truncates the exploration.}
+and to replace the random sampling of admissible plans with heuristic strategies
+that prioritise promising plans when the deadline truncates the exploration.}
 
 \paragraph{Technical improvements}
 
@@ -1448,10 +1452,10 @@ or by restructuring how conversations are organised to minimise redundant inform
 Optimistically,
 tokens can be reduced without affecting the quality of generated pipelines.
 
-Our experiments also point to specific improvements of the pipeline executor and of the planner:
+Our experiments also point to specific improvements of the pipeline executor and of the \textbf{pipeline planner}:
 \add{a stricter semantic judge to reduce deviations,
 complemented by deterministic enforcement of plan fidelity for supported constructs (\Cref{subsec:overall-discussion});}
-and a deterministic check of the dataset conditions that the planner currently delegates to the \ac{LLM},
+and a deterministic check of the dataset conditions that the \textbf{pipeline planner} currently delegates to the \ac{LLM},
 which occasionally misjudges them.
 %
 Likewise,
