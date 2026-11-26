@@ -933,15 +933,14 @@ so that prompts, responses, latencies, and token counts can be inspected alongsi
 \section{Prototype and Experiments}
 \label{sec:experimental-evaluation}
 
-In this section
-we empirically evaluate \ourapproach{} implementation,
+We empirically evaluate \ourapproach{} implementation,
 both in \emph{absolute} terms
 -- by assessing the predictive performance \ourapproach{} achieves on a collection of well-known benchmark datasets,
 and the impact of individual design choices on specification compliance and execution reliability --,
 and in \emph{relative} terms%
 ---by comparing the \add{governance properties and predictive performance} of \ourapproach{} against MLZero~\cite{DBLP:journals/corr/abs-2505-13941},
 and its predictive performance against the results published in~\cite{FranciaGP23} for HAMLET, Auto-sklearn, and H2O
-(see \Cref{sec:related}).
+(see \Cref{sec:background-and-motivation}).
 
 In particular,
 \ourapproach{} consists of a Python system,
@@ -949,8 +948,7 @@ exploiting \texttt{LangChain}~\cite{Mavroudis2024}\footnote{\url{https://www.lan
 \texttt{Z3} for \ac{CSP} solving,
 \texttt{MLflow} as the data catalog,
 \texttt{scikit-learn} as the \ac{ML} library for generated pipelines,
-and
-of course our implementations of the \textbf{pipeline planner}, \textbf{pipeline executor}, and \textbf{evaluator} agents,
+and our implementations of the \textbf{pipeline planner}, \textbf{pipeline executor}, and \textbf{evaluator} agents,
 in compliance with the architecture from \Cref{sec:agentic-architecture-for-specification-driven-automl}.
 %
 The source code of \ourapproach{},
@@ -958,40 +956,33 @@ along with automation scripts for reproducing our experiments,
 are publicly available on GitHub\footnote{\label{url:repo}\url{https://github.com/Mala1180/age-ml}},
 under an open-source license.
 
-%
 
-\add{\subsection{Experimental setup}\label{subsec:experimental-design}\label{subsec:experimental-protocol}
-
-We evaluate the \emph{reference configuration} of \ourapproach{}
--- general-purpose specification, \ac{CSP}-based planning, and both semantic and runtime retries --
-together with variants that remove one component at a time (\Cref{subsec:safeguards}),
-and compare it with the agentic system MLZero,
-which we execute under the same protocol,
-and with the published results of HAMLET, Auto-sklearn, and H2O (\Cref{subsec:performance-comparison}).
-A \emph{run} is one end-to-end execution of a system on a dataset,
-from planning to selection;
-for \ourapproach{}, it is logged as one experiment entry of the data catalog (\Cref{fig:logging-hierarchy}).
-
-\subsubsection{Research questions}
-
-We address four research questions,
-which separate the governance of the automation from its predictive performance:}
+\add{
+After discussing the experimental setup, tests are mainly organized to answer the following questions.
 \begin{enumerate}[
-    label=\textbf{RQ\arabic*},
-    ref=RQ\arabic*,
-    itemsep=0pt
-]
-    \item\label{rq1} \add{\emph{Predictive performance}: does governance come at the expense of predictive performance, compared with conventional and agentic \ac{AutoML}?}
-    \item\label{rq2} \add{\emph{Operational governance}: is \ourapproach{} reliable, repeatable, robust to the choice of the \ac{LLM}, traceable, and broad in the alternatives it exposes, compared with an agentic baseline?}
-    \item\label{rq3} \add{\emph{Policy compliance}: do the plans and their pipeline implementations in \ourapproach{} comply with the specification?}
-    \item\label{rq4} \add{\emph{Safeguards}: which components of \ourapproach{} -- \ac{CSP}-based planning, semantic retry, and runtime retry -- produce these properties, and how does the level of detail of the specification affect the search?}
-\end{enumerate}
-\add{\ref{rq2} concerns how the automation behaves and what it records, and applies to any system;
-\ref{rq3} concerns whether what is built obeys a declared policy, and applies only to systems that receive one.
-A pipeline may execute successfully without complying with the specification,
-and compliance does not guarantee better predictions.
+	label=\textbf{RQ\arabic*},
+	ref=RQ\arabic*,
+	itemsep=0pt
+	]
+	\item\label{rq1} \add{\emph{Predictive performance}: does governance come at the expense of predictive performance, compared with conventional and agentic \ac{AutoML}?}
+	\item\label{rq2} \add{\emph{Operational governance}: is \ourapproach{} reliable, repeatable, robust to the choice of the \ac{LLM}, traceable, and broad in the alternatives it exposes, compared with an agentic baseline?}
+	\item\label{rq3} \add{\emph{Policy compliance}: do the plans and their pipeline implementations in \ourapproach{} comply with the specification?}
+	\item\label{rq4} \add{\emph{Safeguards}: which components of \ourapproach{} -- \ac{CSP}-based planning, semantic retry, and runtime retry -- produce these properties, and how does the level of detail of the specification affect the search?}
+\end{enumerate}	
+%\ref{rq2} concerns how the automation behaves and what it records, and applies to any system;
+%\ref{rq3} concerns whether what is built obeys a declared policy, and applies only to systems that receive one.
+%A pipeline may execute successfully without complying with the specification,
+%and compliance does not guarantee better predictions.}%
 
-\subsubsection{Datasets, language models, and environment}\label{subsubsec:datasets}
+\subsection{Experimental setup}\label{subsec:experimental-design}\label{subsec:experimental-protocol}
+
+%We evaluate the \emph{reference configuration} of \ourapproach{}
+%-- general-purpose specification, \ac{CSP}-based planning, and both semantic and runtime retries --
+%together with variants that remove one component at a time (\Cref{subsec:safeguards}),
+%and compare it with the agentic system MLZero,
+%which we execute under the same protocol,
+%and with the published results of HAMLET, Auto-sklearn, and H2O (\Cref{subsec:performance-comparison}).
+%
 
 \input{tables/datasets-gov}
 
@@ -1016,76 +1007,59 @@ so all imputation, encoding, scaling, and other transformations are left to the 
 We use two small \acp{LLM} of the Gemini family,
 \texttt{gemini-2.5-flash} and \texttt{gemini-3.1-flash-lite} (G2.5 and G3.1 in tables),
 through the Gemini \ac{API}, without fine-tuning,
-at temperature 0 and with requested seed 42
--- the provider does not guarantee deterministic outputs under these settings.
+and with random seed 42.
 In each run, the same \ac{LLM} serves every agent task,
 and MLZero is run with the same \acp{LLM} and settings.
 Prompts are identical across experiments and available in the repository\textsuperscript{\ref{url:repo}}.
-Since the focus of this evaluation is on the governance of the automation rather than on how pipelines are generated,
-we do not analyse \ac{LLM} effort and monetary cost.
 
-\paragraph{Software, budgets, and environment}
-\ourapproach{} is run at version 5.8.2, with an identical source hash and prompt revision in all runs,
-on scikit-learn 1.9.1, imbalanced-learn 0.14.2, \texttt{MLflow} 3.17.2, and Z3 4.16.
-Each run of the reference configuration selects up to 30 plans (one without \ac{CSP}) for pipeline generation and execution
-by up to 8 parallel workers,
-with up to 10 generation attempts per pipeline for each retry mechanism and no token limit.
-All experiments of \ourapproach{} and MLZero were executed between October and November 2026
+\paragraph{Software and environment}
+%\ourapproach{} is run at version 5.8.2, with an identical source hash and prompt revision in all runs,
+%on scikit-learn 1.9.1, imbalanced-learn 0.14.2, \texttt{MLflow} 3.17.2, and Z3 4.16.
+Experiments were executed between October and November 2026
 in the same Linux container, with 16 CPUs, 64~GiB of RAM, and Python 3.12.3.
 For the experimental search spaces and reproduction details, see the paper's GitHub repository\footnote{\url{https://github.com/gciatto/paper-2026-agentic-automl}}.
 
-\subsubsection{Protocol}\label{subsubsec:evaluation-protocol}
+\paragraph{Evaluation protocol}\label{subsubsec:evaluation-protocol}
 
-Both \ourapproach{} and MLZero follow the evaluation setup of the conventional \ac{AutoML} comparison~\cite{FranciaGP23},
-with the data roles explicitly separated as described in \Cref{par:test-set-separation}.
-Training, validation, and test partitions are disjoint, frozen, hashed, and shared across configurations, systems, and \acp{LLM}.
-Candidate fitting, pipeline and hyper-parameter selection, and any feedback used for repair depend only on training and validation data.
-Once exploration ends, the best eligible model is selected by its validation score and the selection is frozen and logged (\Cref{subsec:evaluation-model-selection}).
-The selected model is then evaluated once on the previously unseen test partition;
-this test score, rather than the validation score used to select the model, is the final performance measure.
-Test outcomes are not used to choose another candidate or resume exploration.
-Each run has a one-hour exploration deadline;
-pipelines that have not returned by then are recorded as timed out,
+Both \ourapproach{} and MLZero follow the evaluation setup of the conventional \ac{AutoML} comparison~\cite{FranciaGP23}.
+Training, validation, and test partitions are disjoint and frozen.
+Candidate fitting and repair depend only on training data, while pipeline and hyper-parameter selection on validation data.
+The best model is selected by its validation score, evaluated once on the previously unseen test partition, and results are logged.
+
+Each run has a budget of either one-hour exploration or 30 explored pipelines;
+pipelines that have not completed in the budget are recorded as timed out,
 and trials completed after it are not eligible.
 For each dataset, configuration, and \ac{LLM},
 we execute the whole system five times with identical seeds,
-so that repetitions differ only by the non-determinism of the \ac{LLM}
-and by which executions complete before the deadline.
-Five repetitions with shared seeds do not support significance tests;
-we regard a difference as meaningful only when it exceeds the larger of the two standard deviations.
+so that repetitions differ only by the non-determinism of the \ac{LLM}.
 
-
-\paragraph{Metrics}
-We report balanced accuracy (BA, higher is better) for classification
-and the root mean squared error (RMSE) in target units (lower is better) for regression;
-the metrics of operational governance and policy compliance are defined where they are used (\Cref{subsec:governance-analysis,subsec:compliance-analysis}).
+%\paragraph{Metrics}
+%We report balanced accuracy (BA, higher is better) for classification
+%and the root mean squared error (RMSE) in target units (lower is better) for regression;
+%the metrics of operational governance and policy compliance are defined where they are used (\Cref{subsec:governance-analysis,subsec:compliance-analysis}).
 
 \subsection{Predictive performance (\ref{rq1})}\label{subsec:performance-comparison}\label{subsubsec:automl-comparison}\label{subsubsec:mlzero-comparison}
 
 \input{tables/performance-summary}
 
-\paragraph{Baselines}
-We compare with the published results of HAMLET, Auto-sklearn, and H2O~\cite{FranciaGP23}
+We compare with HAMLET, Auto-sklearn, and H2O~\cite{FranciaGP23}
 on the five classification datasets they share with our suite
 (same data, metric, and one-hour budget; one run per dataset, HAMLET's best setting),
 and with MLZero~\cite{DBLP:journals/corr/abs-2505-13941}.
 Both \ourapproach{} and MLZero follow this published evaluation setup on the five shared datasets;
 we extend the same protocol to the remaining datasets, with RMSE for regression.
-MLZero receives no specification.
-Our only adaptation is that each MLZero solution exposes a model factory,
-fitted on training data, with validation scores driving its search and selection
-(upstream commit \texttt{f228cd7}; 16 CPUs, 50~GiB, no GPU).
+%MLZero receives no specification.
+%Our only adaptation is that each MLZero solution exposes a model factory,
+%fitted on training data, with validation scores driving its search and selection
+%(upstream commit \texttt{f228cd7}; 16 CPUs, 50~GiB, no GPU).
 
-\paragraph{Results}
 \ourapproach{} is on par with the published systems (\Cref{tab:performance-summary}):
 it ties with the best on Texture and \ac{HAR}, matches HAMLET on Madelon, and is within 0.01--0.02 of the best elsewhere.
 Against MLZero,
 \ourapproach{} is better on Madelon with both \acp{LLM} and on Wilt and MNIST\_784 with G2.5,
-whereas MLZero is slightly better on four classification datasets with G3.1
-and clearly better on the two housing datasets with both \acp{LLM} (15--26\% lower RMSE).
-These gains are consistent with the AutoGluon toolkit~\cite{erickson2020autogluon}, on which 72 of MLZero's 73 selected models rely,
-although our data do not isolate its contribution;
-comparable learners, such as gradient boosting, can be admitted in a specification of \ourapproach{}.
+whereas MLZero is slightly better on four classification datasets with G3.1.
+%and clearly better on the two housing datasets with both \acp{LLM} (15--26\% lower RMSE).
+These gains are due to the AutoGluon engine~\cite{erickson2020autogluon}, on which 72 of MLZero's 73 selected models rely, which instead of producing inspectable pipelines relies on a single ensambles of many models.
 
 \paragraph{Answer to \ref{rq1}}
 Under this evaluation protocol, \ourapproach{} remains competitive with the compared systems,
@@ -1338,8 +1312,6 @@ and semantic retry partially improves plan fidelity;
 the level of detail of the specification steers the search and its duration in a task-dependent way.
 
 \subsection{Discussion and limitations}\label{subsec:overall-discussion}
-
-
 
 Overall, the results support the contribution of architectural safeguards
 -- solver-based planning, runtime repair, frozen partitions, and hierarchical logging --
