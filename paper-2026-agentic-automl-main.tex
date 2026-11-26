@@ -153,14 +153,14 @@ These limitations can be read as requirements that automation must meet to be \e
 }
 
 \add{\ourapproach{} is a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.
-Thanks to \ac{LLM}-based intelligent agents\add{ operating under an explicit specification}, it
+Thanks to \ac{LLM}-based intelligent agents operating under an explicit specification, it
 \begin{inlinelist}
     \item enables structured integration of expert knowledge into automated processes
-    (via a declarative, human-editable specification\add{ that acts as a versionable policy}),
+    (via a declarative, human-editable specification that acts as a versionable policy),
     \item plans only structures admissible under the policy and the resolved dataset conditions
     (via symbolic constraint solving),
     \item reduces operational load for data scientists
-    (by automating generation\add{, validation, repair,} and execution of low-level coding and tuning tasks),
+    (by automating generation, validation, repair, and execution of low-level coding and tuning tasks),
     \item records the full lineage of every evaluated candidate
     (code, configuration, data split, seed, outcome, and model identity),
     and
@@ -964,10 +964,10 @@ After discussing the experimental setup, tests are mainly organized to answer th
 	ref=RQ\arabic*,
 	itemsep=0pt
 	]
-	\item\label{rq1} \add{\emph{Predictive performance}: does governance come at the expense of predictive performance, compared with conventional and agentic \ac{AutoML}?}
-	\item\label{rq2} \add{\emph{Operational governance}: is \ourapproach{} reliable, repeatable, robust to the choice of the \ac{LLM}, traceable, and broad in the alternatives it exposes, compared with an agentic baseline?}
-	\item\label{rq3} \add{\emph{Policy compliance}: do the plans and their pipeline implementations in \ourapproach{} comply with the specification?}
-	\item\label{rq4} \add{\emph{Safeguards}: which components of \ourapproach{} -- \ac{CSP}-based planning, semantic retry, and runtime retry -- produce these properties, and how does the level of detail of the specification affect the search?}
+	\item\label{rq1} \emph{Predictive performance}: does governance come at the expense of predictive performance, compared with conventional and agentic \ac{AutoML}?
+	\item\label{rq2} \emph{Operational governance}: is \ourapproach{} reliable, repeatable, robust to the choice of the \ac{LLM}, traceable, and broad in the alternatives it exposes, compared with an agentic baseline?
+	\item\label{rq3} \emph{Policy compliance}: do the plans and their pipeline implementations in \ourapproach{} comply with the specification?
+	\item\label{rq4} \emph{Safeguards}: which components of \ourapproach{} -- \ac{CSP}-based planning, semantic retry, and runtime retry -- produce these properties, and how does the level of detail of the specification affect the search?
 \end{enumerate}	
 %\ref{rq2} concerns how the automation behaves and what it records, and applies to any system;
 %\ref{rq3} concerns whether what is built obeys a declared policy, and applies only to systems that receive one.
@@ -1040,14 +1040,16 @@ so that repetitions differ only by the non-determinism of the \ac{LLM}.
 
 \subsection{Predictive performance (\ref{rq1})}\label{subsec:performance-comparison}\label{subsubsec:automl-comparison}\label{subsubsec:mlzero-comparison}
 
-\input{tables/performance-summary}
+%\input{tables/performance-summary} % original table: all systems and both LLMs
+\input{tables/performance-g31}
+\input{tables/performance-llm}
 
 We compare with HAMLET, Auto-sklearn, and H2O~\cite{FranciaGP23}
 on the five classification datasets they share with our suite
 (same data, metric, and one-hour budget; one run per dataset, HAMLET's best setting),
 and with MLZero~\cite{DBLP:journals/corr/abs-2505-13941}.
 Both \ourapproach{} and MLZero follow this published evaluation setup on the five shared datasets;
-we extend the same protocol to the remaining datasets, with RMSE for regression.
+we extend the same protocol to the remaining datasets, with the normalised root mean squared error (nRMSE, the RMSE divided by that of predicting the mean of the training folds; lower is better) for regression.
 %MLZero receives no specification.
 %Our only adaptation is that each MLZero solution exposes a model factory,
 %fitted on training data, with validation scores driving its search and selection
@@ -1055,9 +1057,9 @@ we extend the same protocol to the remaining datasets, with RMSE for regression.
 
 \ourapproach{} is on par with the published systems (\Cref{tab:performance-summary}):
 it ties with the best on Texture and \ac{HAR}, matches HAMLET on Madelon, and is within 0.01--0.02 of the best elsewhere.
-Against MLZero,
-\ourapproach{} is better on Madelon with both \acp{LLM} and on Wilt and MNIST\_784 with G2.5,
-whereas MLZero is slightly better on four classification datasets with G3.1.
+Against MLZero (\Cref{tab:performance-llm}),
+\ourapproach{} is better on Madelon with both \acp{LLM} and on Wilt, \ac{HAR}, Adult, and MNIST\_784 with G2.5,
+whereas MLZero is better on Ames Housing with both \acp{LLM}, on California Housing with G2.5, and on Adult with G3.1; the remaining results are within 0.01, or MLZero produced a model in fewer than three of five runs.
 %and clearly better on the two housing datasets with both \acp{LLM} (15--26\% lower RMSE).
 These gains are due to the AutoGluon engine~\cite{erickson2020autogluon}, on which 72 of MLZero's 73 selected models rely, which instead of producing inspectable pipelines relies on a single ensambles of many models.
 
@@ -1067,28 +1069,26 @@ while MLZero achieves better scores on the housing datasets.
 
 \subsection{Operational governance (\ref{rq2})}\label{subsec:governance-analysis}\label{subsec:effectiveness-analysis}
 
-\paragraph{Metrics}
 To aggregate across datasets,
-we normalise the score of each run to $[0,1]$:
-for classification, $\nu = (\mathrm{BA} - 1/k)/(1 - 1/k)$, where $k$ is the number of classes, so that $0$ is chance level;
-for regression, $\nu = 1 - \mathrm{RMSE}/\mathrm{RMSE}_0$, where $\mathrm{RMSE}_0$ is the error of predicting the training-data mean;
-negative values, and runs without a model, count as $0$.
-All the following metrics are percentages, higher being better:
+we express the score of each run in $[0,1]$, higher being better:
 \begin{itemize}[leftmargin=*,itemsep=0pt]
-    \item \emph{reliability} is the share of runs that produce a model;
-    \item \emph{repeatability} is $100\,(1 - 2\bar\sigma)$,
+	\item \emph{reliability} is the share of runs that produce a model;
+	\item \emph{predictive performance} is the mean $\nu$ over successful runs, so that failures affect reliability only. For classification, $\nu = \mathrm{BA}$;
+	for regression, $\nu = 1 - \mathrm{nRMSE}$;
+	negative values, and runs without a model, count as $0$.
+    \item \emph{repeatability} is $(1 - 2\bar\sigma)$,
     where $\bar\sigma$ is the mean population standard deviation of $\nu$ across successful runs,
-    \add{over datasets with at least two successful runs}
+    over datasets with at least two successful runs
     (the factor 2 maps the largest possible standard deviation of a $[0,1]$ variable to $0$);
-    \item \emph{cross-\ac{LLM} consistency} is $100\,(1 - \bar\Delta)$,
+    \item \emph{cross-\ac{LLM} consistency} is $(1 - \bar\Delta)$,
     where $\bar\Delta$ is the mean over datasets of the absolute difference between the mean $\nu$ obtained with the two \acp{LLM};
     \item \emph{lineage completeness} is the share of evaluated candidates
     -- trials of \ourapproach{}, generated solutions of MLZero --
     whose record contains their code, configuration, data split, seed, and outcome,
     and, if successful, the identity of the trained model;
-    \item \emph{explored alternatives} is $100 \log(1+n)/\log(101)$, capped at $100$,
-    where $n$ is the mean number of candidates per run with a recorded selection score;
-    \item \emph{predictive performance} is the mean $\nu$ over successful runs, so that failures affect reliability only.
+    \item \emph{explored alternatives} is $\log(1+n)/\log(101)$, capped at $1$,
+    where $n$ is the mean number of candidates per run with a recorded selection score.
+
 \end{itemize}
 
 \begin{table}[t]
@@ -1102,12 +1102,12 @@ All the following metrics are percentages, higher being better:
         Metric & G2.5 & G3.1 & G2.5 & G3.1 \\
         \hline
         Reliability & \textbf{100.00} & \textbf{100.00} & 77.78 & 84.44 \\
-        Repeatability & \textbf{99.00} & \textbf{99.96} & 73.58 & 97.18 \\
-        Cross-\ac{LLM} consistency & \textbf{99.79} & \textbf{99.79} & 75.07 & 75.07 \\
+        Repeatability & \textbf{99.06} & \textbf{99.96} & 78.49 & 98.54 \\
+        Cross-\ac{LLM} consistency & \textbf{99.81} & \textbf{99.81} & 75.45 & 75.45 \\
         Lineage completeness & \textbf{100.00} & \textbf{100.00} & 0.00 & 3.16 \\
-        Explored alternatives & \textbf{97.60} & \textbf{97.72} & 23.66 & 35.05 \\
+        Explored alternatives & \textbf{97.60} & \textbf{97.72} & 23.64 & 35.06 \\
         \quad (scored candidates per run) & (89.40) & (89.91) & (1.98) & (4.04) \\
-        Predictive performance (successful runs) & 76.61 & 76.59 & 64.94 & \textbf{79.35} \\
+        Predictive performance (successful runs) & 80.43 & 80.39 & 70.34 & \textbf{82.53} \\
         \hline
         Policy compliance & 80.00 & 66.67 & 0.00$^{*}$ & 0.00$^{*}$ \\
         \hline
@@ -1128,16 +1128,9 @@ All the following metrics are percentages, higher being better:
     \label{fig:governance-radar}
 \end{figure}
 
-\paragraph{Why not conventional AutoML}
 We do not report these metrics for HAMLET, Auto-sklearn, and H2O.
-Their published results consist of a single run per dataset
-and expose neither failed runs nor the explored candidates,
-so reliability, repeatability, lineage, and explored alternatives cannot be measured from them,
-and consistency across \acp{LLM} does not apply, since they use none.
 These systems search supported components rather than generating their implementations,
 so the plan-to-code fidelity measured here (\Cref{subsec:compliance-analysis}) does not directly apply.
-\ourapproach{} instead allows users to declare candidates and structural constraints in the specification,
-with their implementation delegated to code generation.
 
 \paragraph{Reliability}
 All 90 runs of \ourapproach{} produce an eligible model, against 35 and 38 of 45 for MLZero (\Cref{tab:governance}),
@@ -1151,7 +1144,7 @@ its runs last 34--37 minutes on average, whereas MLZero always uses its whole ho
 \paragraph{Repeatability and robustness to the LLM}
 The scores of \ourapproach{} are almost identical across repetitions and across \acp{LLM}:
 the two \acp{LLM} reach the same balanced accuracy on all classification datasets,
-and differ by at most 2\% of the RMSE on the regression ones.
+and differ by at most 0.01 in nRMSE on the regression ones.
 MLZero is consistent with G3.1 but not with G2.5,
 where some runs select near-constant predictors (balanced accuracy 0.10--0.18 on \ac{HAR} and MNIST\_784),
 and its outcome changes with the \ac{LLM}, e.g.\ from 0.57 to 0.96 on \ac{HAR}.

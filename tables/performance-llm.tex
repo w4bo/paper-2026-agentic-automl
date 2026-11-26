@@ -1,0 +1,35 @@
+% !TEX root = ../paper-2026-agentic-automl-main.tex
+% Predictive performance of MLZero and AGE-ML per LLM.
+% Values from tables/performance-summary.tex (now commented out in the paper).
+\begin{table}[t]
+    \centering\iftrackchanges\color{blue}\fi
+    \caption{Predictive performance of MLZero and \ourapproach{} per \ac{LLM}.
+        Standard deviation over the five repetitions that produced an eligible model, whose number is given in parentheses when lower than five; same data partitions, \ac{LLM} settings, and one-hour budget.
+    %Published values: a single run per dataset within one hour under the evaluation setup of~\cite{FranciaGP23}, HAMLET's being the best across its knowledge settings; -- marks datasets not reported in~\cite{FranciaGP23}; n.r.: not reported.
+    Values are rounded to two decimals.
+    In grey: means over fewer than three of five runs, not eligible for bold.
+    In bold: the eligible values within 0.01 of the best per dataset.}
+    \label{tab:performance-llm}
+    \resizebox{\linewidth}{!}{
+    \begin{tabular}{llcccc}
+        \hline
+        & & \multicolumn{2}{c}{G2.5} & \multicolumn{2}{c}{G3.1} \\
+        Dataset & Metric & MLZero & \ourapproach{} & MLZero & \ourapproach{} \\
+        \hline
+        Wilt & BA $\uparrow$ & 0.94 $\pm$ 0.03 & \textbf{0.97 $\pm$ 0.00} & \textbf{0.96 $\pm$ 0.01} & \textbf{0.97 $\pm$ 0.00} \\
+        Texture & BA $\uparrow$ & \textbf{1.00 $\pm$ 0.00 (4)} & \textbf{1.00 $\pm$ 0.00} & \textbf{1.00 $\pm$ 0.00} & \textbf{1.00 $\pm$ 0.00} \\
+        Madelon & BA $\uparrow$ & 0.82 $\pm$ 0.05 (4) & \textbf{0.88 $\pm$ 0.00} & 0.80 $\pm$ 0.05 & \textbf{0.88 $\pm$ 0.00} \\
+        HAR & BA $\uparrow$ & 0.57 $\pm$ 0.46 (4) & \textbf{0.96 $\pm$ 0.00} & \textbf{0.96 $\pm$ 0.00} & \textbf{0.96 $\pm$ 0.00} \\
+        Adult & BA $\uparrow$ & 0.80 $\pm$ 0.03 (3) & \textbf{0.82 $\pm$ 0.00} & \textbf{0.85 $\pm$ 0.00} & 0.82 $\pm$ 0.00 \\
+        MNIST\_784 & BA $\uparrow$ & 0.39 $\pm$ 0.51 (3) & \textbf{0.97 $\pm$ 0.00} & \textcolor{gray}{0.98 $\pm$ 0.00 (2)} & \textbf{0.97 $\pm$ 0.00} \\
+        California Housing & nRMSE $\downarrow$ & \textbf{0.52 $\pm$ 0.03} & 0.61 $\pm$ 0.01 & \textcolor{gray}{0.49 (1)} & \textbf{0.60 $\pm$ 0.00} \\
+        Ames Housing & nRMSE $\downarrow$ & \textbf{0.34 $\pm$ 0.02 (3)} & 0.42 $\pm$ 0.04 & \textbf{0.32 $\pm$ 0.00} & 0.43 $\pm$ 0.00 \\
+        Auto MPG & nRMSE $\downarrow$ & \textbf{0.33 $\pm$ 0.01 (4)} & \textbf{0.33 $\pm$ 0.00} & \textbf{0.32 $\pm$ 0.00} & \textbf{0.33 $\pm$ 0.00} \\
+        \hline
+        \multicolumn{2}{l}{Runs with an eligible model} & 35/45 & \textbf{45/45} & 38/45 & \textbf{45/45} \\
+        %\multicolumn{2}{l}{W/T/L of MLZero vs \ourapproach{}} & \multicolumn{2}{c}{2/5/2} & \multicolumn{2}{c}{2/4/3} \\
+        \hline
+    \end{tabular}
+    }
+    %\par\smallskip\footnotesize Notation as in \Cref{tab:performance-summary}; bold and W/T/L compare the two systems with the same \ac{LLM}.
+\end{table}
