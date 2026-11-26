@@ -593,8 +593,8 @@ Declarative constraints encode data-centric assumptions and modelling best pract
 %
 Let
 $\mathcal{P} = (\mathcal{S} \times \mathcal{C})^*$
-be the space of all finite plans,
-represented as sequences of step--candidate pairs,
+be the space of all finite candidate sequences of step--candidate pairs,
+\add{of which admissible plans form a subset,}
 and
 let $\mathbb{D}$ be the space of datasets.
 %\teonote{perché la pipeline non è semplicemente la sequenza dei candidati? è per comodità dei vincoli?}
@@ -717,7 +717,7 @@ A pipeline is its executable implementation; executing it with a hyper-parameter
 Repair may produce multiple code versions for the same plan.}
 %
 Admissibility is determined by the data-science knowledge encoded in the specification,
-whereas optimality is assessed empirically on the dataset at hand.
+whereas predictive quality is assessed empirically on the dataset at hand.
 %
 Accordingly,
 the architecture addresses
@@ -736,7 +736,7 @@ The \textbf{pipeline executor} agent turns each plan into executable code,
 runs it,
 and stores the resulting artefacts.
 %
-The \textbf{evaluator} agent compares the produced models on \add{validation data only (a validation partition, or cross-validation folds)}
+The \textbf{evaluator} agent compares the produced models on \add{validation data only}
 and selects the best trial, returning its pipeline, hyper-parameter assignment, trained model, and explanation.
 %
 The \textbf{pipeline planner} and evaluator are singleton modules,
@@ -789,15 +789,21 @@ and natural-language explanations.
 \label{subsec:pipeline-planning}
 
 %
-\add{The \textbf{pipeline planner} turns the specification into a set of admissible plans,
+\add{
+The \textbf{pipeline planner} turns the specification into a set of admissible plans,
 i.e.\ finite sequences of step--candidate pairs
 $\mathbf{p} = (s_1:c_1,\ s_2:c_2,\ \ldots,\ s_L:c_L)$,
 with $0 \leq L \leq |\mathcal{S}|$, $s_i \in \mathcal{S}$, $c_i \in \mathcal{C}$, and $s_i : c_i$ for $i=1,\ldots,L$,
 that contain all mandatory steps $\mathcal{M}$,
-respect the ordering, %$<$,
-and satisfy the constraints $\mathcal{K}$ on the dataset at hand;
-hyper-parameters are left to the \textbf{pipeline executors}.
-It models admissibility as a finite-domain \ac{CSP},
+respect the ordering $<$,
+and satisfy the constraints $\mathcal{K}$ (indices denote positions in the selected plan). %; hyper-parameters are left to the \textbf{pipeline executors}.
+The planner also resolves dataset-dependent conditions
+by querying an \ac{LLM} with dataset summaries, schema information, and feature statistics:
+e.g.\ if the target is categorical and named like \texttt{class},
+the corresponding rule of \Cref{lst:spec-constraints} is activated,
+and only plans containing a classification step are admissible.
+
+Admissibility is modeled as a finite-domain \ac{CSP},
 solved with the Z3 theorem prover~\cite{DBLP:conf/tacas/MouraB08}:
 for each step, variables record whether it is selected, its position, and its candidate,
 and constraints encode the ordering and the require/forbid rules of the specification.
@@ -808,11 +814,7 @@ If the resulting constraints are unsatisfiable, the \textbf{pipeline planner} re
 Each solution is an admissible plan under the resolved dataset conditions.
 The \texttt{pipelines} budget limits the number of plans explored (i.e. which plans will be actually used for code generation and execution);
 fidelity of the generated code to these plans is checked separately (e.g. due to hallucinations, the generated code can diverge from the pipeline plan).
-Before solving, the \textbf{pipeline planner} resolves dataset-dependent conditions
-by querying an \ac{LLM} with dataset summaries, schema information, and feature statistics:
-e.g.\ if the target is categorical and named like \texttt{class},
-the corresponding rule of \Cref{lst:spec-constraints} is activated,
-and only plans containing a classification step are admissible.}
+}
 
 \subsection{Pipeline Execution and Explanation}
 \label{subsec:pipeline-execution}
@@ -825,7 +827,7 @@ For each admissible pipeline plan,
 each \textbf{pipeline executor} asks the \ac{LLM} to generate a parametric Python function, \texttt{train(X\_train, y\_train, X\_val, y\_val, ...)},
 that implements the planned candidates, in order,
 exposes one argument per hyper-parameter declared for them in the specification
--- i.e.\ per $h \in \mathcal{H}_\mathbf{p} \equiv \bigcup_{\ell=1}^{L} \mathcal{H}_{c_\ell}$, where $\mathcal{H}_c \equiv \{ h \in \mathcal{H} \mid c \dashv h : r \text{ for some } r \}$ --,
+-- i.e.\ per $(c,h) \in \mathcal{H}_\mathbf{p} \equiv \bigcup_{\ell=1}^{L} (\{c_\ell\} \times \mathcal{H}_{c_\ell})$, where $\mathcal{H}_c \equiv \{ h \in \mathcal{H} \mid c \dashv h : r \text{ for some } r \}$ --,
 and returns the trained model, including fitted preprocessing;
 the prompt contains a description of the dataset, the specification, the plan, the target, and the validation metric.
 Then, the code is validated and pattern checks verify the interface and the hyper-parameters,
@@ -856,17 +858,15 @@ A runtime error triggers another generation round within the retry budget.
 \add{
 
 \paragraph{Test-set separation}\label{par:test-set-separation}
-Before exploration, the data are separated into disjoint training, validation, and test partitions,
-which are frozen so that all candidates share the same partitions.
-Executors fit candidates on training data, and the \textbf{evaluator} uses validation scores to select the pipeline and hyper-parameters.
+All \textbf{pipeline executors} use the same fixed, disjoint training, validation, and test partitions; they fit candidates on training data, and the \textbf{evaluator} later uses validation scores to select the best pipeline and hyper-parameters.
 %Any cross-validation used during selection is confined to the training and validation data.
 The test partition remains untouched throughout planning, generation, repair, and pipeline selection.
 
 \paragraph{Hyper-parameter exploration and parallelism}
-Each script is run once per assignment $\lambda_\mathbf{p} \in \Lambda_\mathbf{p} \equiv \prod_{h \in \mathcal{H}_\mathbf{p}} \Lambda_h$,
-where $\Lambda_h$ is the finite domain of $h$ in the specification,
-each run yielding a trained model.
-Executors run in parallel, one per pipeline,
+Each script is run once per explored assignment $\lambda_\mathbf{p} \in \Lambda_\mathbf{p} \equiv \prod_{(c,h) \in \mathcal{H}_\mathbf{p}} \Lambda_{c,h}$,
+where $\Lambda_{c,h}$ is the finite domain specified by $c \dashv h : \Lambda_{c,h}$,
+and each successful trial yields a trained model.
+Executors run in parallel, one per selected plan,
 within the budgets on workers, retries, and time.
 
 \paragraph{Explanation generation}
@@ -889,7 +889,7 @@ and are not evaluated in this paper.}
 	This final test score is reported separately from the validation score used for selection,
 	and cannot trigger further tuning, repair, or replacement of the selected model.
 	All intermediate results remain in the catalog,
-	where users can inspect and compare them through \texttt{MLflow}'s interface (\Cref{fig:mlflow-nested-runs-new}), and override the automatic choice if needed.
+	where users can inspect and compare them through \texttt{MLflow}'s interface (\Cref{fig:mlflow-nested-runs-new}), and override the automatic choice before selection is frozen and test evaluation begins.
 	The selected model is logged in \texttt{MLflow}'s standard model format,
 	the hand-off point to registry, serving, and monitoring infrastructure;
 	deployment is outside the scope of \ourapproach{}.
@@ -922,7 +922,7 @@ and are not evaluated in this paper.}
 All artefacts are tracked in the data catalog, implemented with \texttt{MLflow}~\cite{zaharia2018accelerating},
 with the three-level hierarchy of \Cref{fig:logging-hierarchy}:
 one experiment per \ac{AutoML} problem instance (specification and dataset),
-one entry per pipeline, linked to its plan (steps, code, and explanation),
+one entry per pipeline, recording its plan, code, and explanation,
 and one entry per trial, i.e.\ per execution of a pipeline under a hyper-parameter assignment (values, trained model, and scores).
 For each trained model, one can thus recover the data split, the generating script, the pipeline, the hyper-parameters, and the trace that produced it.
 The catalog also records the interactions of the agents with the \ac{LLM} through \texttt{MLflow}'s tracing,
@@ -1103,7 +1103,8 @@ All the following metrics are percentages, higher being better:
 \begin{itemize}[leftmargin=*,itemsep=0pt]
     \item \emph{reliability} is the share of runs that produce a model;
     \item \emph{repeatability} is $100\,(1 - 2\bar\sigma)$,
-    where $\bar\sigma$ is the mean over datasets of the standard deviation of $\nu$ across the successful runs
+    where $\bar\sigma$ is the mean population standard deviation of $\nu$ across successful runs,
+    \add{over datasets with at least two successful runs}
     (the factor 2 maps the largest possible standard deviation of a $[0,1]$ variable to $0$);
     \item \emph{cross-\ac{LLM} consistency} is $100\,(1 - \bar\Delta)$,
     where $\bar\Delta$ is the mean over datasets of the absolute difference between the mean $\nu$ obtained with the two \acp{LLM};
