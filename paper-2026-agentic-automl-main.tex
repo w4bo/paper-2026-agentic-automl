@@ -43,20 +43,18 @@
 %
 
 %
-\add{\ac{MLOps} requires automation that is reliable, repeatable, policy-compliant, and auditable.
-Conventional \ac{AutoML} systems constrain search through predefined components,
-whereas extending those components may require additional implementation work.
-Agentic \ac{AutoML} systems based on \acp{LLM} are flexible,
-but their behaviour is hard to constrain, to reproduce, and to audit.}
+\add{\ac{MLOps} requires automation that is reliable, policy-compliant, and auditable.
+However, the management of end-to-end \ac{ML} pipelines is increasingly delegated to black-box solutions.
+On the one hand, conventional \ac{AutoML} systems implement pipelines by constraining search in predefined space (e.g., fixed algorithm sequences and hyper-parameter space).
+On the other hand, Agentic \ac{AutoML} systems based on \acp{LLM} provide flexible generation,
+but their behaviour is hard to constrain, to reproduce, and to audit.
 %
-\add{\ourapproach{} is a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.
-It automates end-to-end \ac{ML} pipeline generation and execution within a declared search space,
+In this paper, \ourapproach{} is a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.
+It provides governance for end-to-end \ac{ML} pipeline generation and execution,
 and records inspectable execution artefacts.}
 %
-\ourapproach{} is centred on an explicit specification language
-through which practitioners can encode
-their data science knowledge
-in a form that is both human- and machine-interpretable\add{,
+In \ourapproach{}, pipeline generation is grounded through a specification language
+that practitioners can use to encode their data science knowledge in a form that is both human- and machine-interpretable\add{,
 and that acts as a versionable, reviewable policy for the automation}.
 %
 On top of this representation,
@@ -69,14 +67,10 @@ run them systematically,
 and
 trace the decisions taken throughout the process\add{, recording the full lineage of every evaluated candidate}.
 %
-An evaluation on nine benchmark datasets with two \acp{LLM} shows that \ourapproach{} produces a model in every run,
-\add{with predictive performance on par} with the published results of established \ac{AutoML} systems%
-\add{.
-Compared with the agentic system MLZero under the same protocol and \acp{LLM},
-\ourapproach{} is more reliable, repeatable, and consistent across \acp{LLM},
-traces every evaluated candidate,
-and exposes a much broader exploration,
-whereas MLZero is  more accurate on some datasets when it succeeds.}
+\add{The empirical evaluation on different datasets and \acp{LLM} shows that \ourapproach{} produces stable and governed results 
+while retaining predictive performance aligned with the state-of-the art.
+Compared with (agentic) AutoML approaches,
+\ourapproach{} is reliable and consistent across \acp{LLM} and enables a much broader exploration.}
 %
 It also shows that symbolic planning and runtime repair are key to reliability,
 whereas the level of detail of the specification steers the search in a task-dependent way.
@@ -98,7 +92,6 @@ whereas the level of detail of the specification steers the search in a task-dep
 %% Keywords
 \begin{keyword}
 MLOps \sep
-
 Agentic AI\sep
 AutoML\sep
 LLMs\sep
@@ -115,22 +108,18 @@ LLMs\sep
 \section{Introduction}
 
 \add{Automating \ac{ML} workflows in \ac{MLOps} requires control over what the automation may build
-and records of how its decisions were made~\cite{DBLP:conf/nips/SculleyHGDPECYC15,mlopsGoogle2024}.
-This is a governance problem: pipeline generation must combine flexibility with explicit constraints and inspectable execution.}
-
-\add{\ac{AutoML} and \ac{MLOps} automate different aspects of \ac{ML}:
+and how its decisions were made~\cite{DBLP:conf/nips/SculleyHGDPECYC15,mlopsGoogle2024}.
+This is a governance problem: pipeline generation must combine flexibility with explicit constraints and inspectable execution.
+\ac{AutoML} and \ac{MLOps} automate different aspects of \ac{ML}:
 \ac{AutoML} automates the search and optimisation over candidate models or pipelines~\cite{he2021automl},
 whereas \ac{MLOps} automates the operational lifecycle of \ac{ML} systems
 -- reproducible training, versioning, deployment, monitoring, and controlled updates~\cite{DBLP:conf/nips/SculleyHGDPECYC15,mlopsGoogle2024} --
-through workflows that must remain reproducible and inspectable.}
-
-\add{Data-centric \ac{AI} highlights the importance of data quality and curation~\cite{zha2025data}.
-For pipeline construction, this motivates making expertise about preprocessing, feature engineering, and validation explicit~\cite{DBLP:conf/pakdd/FranciaGG24}.
+through workflows that must remain reproducible and inspectable.
+Additionally, data-centric \ac{AI} highlights the importance of data quality and curation during that automation~\cite{zha2025data}, requiring explicit expertise about preprocessing, feature engineering, and validation~\cite{DBLP:conf/pakdd/FranciaGG24}.
 Although \ac{AutoML} systems can expose search histories and configuration options,
-practitioners also need to express which preparation steps a pipeline requires, for which data, and with which models.}
+practitioners also need to express which preparation steps a pipeline requires and to inspect the generated pipelines to verify possible errors.
 
-\add{Here, \emph{governance} refers specifically to control over pipeline construction and to the reliability, stability, and traceability of its execution;
-it does not encompass the full organisational or regulatory governance of deployed models.
+Here, \emph{governance} refers specifically to control over pipeline construction and to the reliability and traceability of its execution.
 Conventional \ac{AutoML} systems constrain search through supported components and configuration interfaces;
 adding components or constraints beyond those interfaces may require implementation changes.
 Conversely,
@@ -139,41 +128,35 @@ use \acp{LLM} to write and repair arbitrary pipeline code,
 which makes them flexible,
 but also hard to constrain, to reproduce across runs and \acp{LLM}, and to audit;
 and they are mostly evaluated on final predictive performance alone~\cite{du2026assessing}.
-The challenge is to combine the flexibility of generated code with explicit control over admissible workflows.}
-
-
-\add{\paragraph{Governance requirements}
-These limitations can be read as requirements that automation must meet to be \emph{governed} within \ac{MLOps}.
-We consider five of them, which we later measure:
+The challenge is to combine the flexibility of generated code with explicit control over admissible workflows.
+These limitations can be read as requirements that automation must meet to be \emph{governed} within \ac{MLOps}:
 \begin{inlinelist}
   \item \emph{reliability}, i.e.\ every launched job delivers a usable model rather than failing silently;
   \item \emph{repeatability}, i.e.\ rerunning the same job with the same inputs yields the same outcome;
-  \item \emph{robustness to the underlying \ac{LLM}}, since providers retire and replace models during a project's lifetime;
+  \item \emph{robustness to the underlying \ac{LLM}}, since frontier models are expensive, it is important to achieve comparable performance even with older/smaller ones;
   \item \emph{lineage}, i.e.\ every evaluated candidate can be reconstructed from recorded code, configuration, data, seed, and outcome;
   and
-  \item \emph{inspectable exploration}, i.e.\ the alternatives considered during the search are exposed, not only the winner.
+  \item \emph{inspectable exploration}, i.e.\ the alternatives considered during the search are exposed, not only the winner;
+  \item \emph{policy compliance}, applies whenever the organisation declares what automation may or may not do.
 \end{inlinelist}
-A sixth requirement, \emph{policy compliance}, applies whenever the organisation declares what automation may or may not do;
-it is measurable only for systems that accept such a declaration.}
+}
 
-\paragraph{Contribution}
-
-\add{In this paper we propose \ourapproach{}: a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.}
+\add{\ourapproach{} is a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.
 Thanks to \ac{LLM}-based intelligent agents\add{ operating under an explicit specification}, it
 \begin{inlinelist}
     \item enables structured integration of expert knowledge into automated processes
     (via a declarative, human-editable specification\add{ that acts as a versionable policy}),
-    \item \add{plans only structures admissible under the policy and the resolved dataset conditions
-    (via symbolic constraint solving),}
-    \item it reduces operational load for data scientists
+    \item plans only structures admissible under the policy and the resolved dataset conditions
+    (via symbolic constraint solving),
+    \item reduces operational load for data scientists
     (by automating generation\add{, validation, repair,} and execution of low-level coding and tuning tasks),
-    \item \add{records the full lineage of every evaluated candidate
-    (code, configuration, data split, seed, outcome, and model identity),}
+    \item records the full lineage of every evaluated candidate
+    (code, configuration, data split, seed, outcome, and model identity),
     and
     \item it supports modularity and reusability of knowledge
     (data scientists' knowledge can be encoded, extended, and shared over time).
 \end{inlinelist}
-\add{We evaluate these properties alongside predictive performance, using conventional and agentic baselines where applicable.}
+}
 
 %
 \begin{figure*}%[t]
@@ -203,7 +186,7 @@ Thanks to \ac{LLM}-based intelligent agents\add{ operating under an explicit spe
 % GC answer: sì, la creazione della specifica è un future work
 
 %
-\ourapproach{}
+\add{While specification, validation, and governance assessment could be applied atop different solutions, in this implementation} \ourapproach{}
 (\Cref{fig:research-line})
 delegates \ac{ML} pipelines' design and implementation to a \ac{MAS} where agents interleave
 symbolic reasoning,
@@ -239,7 +222,6 @@ and aligned with domain requirements.
 %and symbolic planning and runtime repair prove key to its reliability.
 
 The remainder of the paper is organised as follows.
-
 \add{\Cref{sec:background-and-motivation} reviews related work on conventional and agentic \ac{AutoML} and positions \ourapproach{} with respect to it.}
 \Cref{sec:problem-statement-and-assumptions} defines the problem and the research line overview.
 \Cref{sec:specification-language} describes the specification language and constraints.
@@ -272,13 +254,13 @@ The remainder of the paper is organised as follows.
 % %
 % Once the data is refined, further model refinements may yield additional gains.
 
-\add{\subsection{Conventional AutoML and MLOps}}
+\add{\subsection{Conventional AutoML and MLOps}
 
 %
 
 
 
-\add{Conventional \ac{AutoML} systems use algorithmic techniques to search structured, constrained spaces,
+Conventional \ac{AutoML} systems use algorithmic techniques to search structured, constrained spaces,
 with varying support for configuration and extension.
 TPOT~\cite{olson2016tpot}, Auto-WEKA~\cite{DBLP:conf/kdd/ThorntonHHL13}, and Auto-Sklearn~\cite{DBLP:journals/jmlr/FeurerEFLH22}
 address the \ac{CASH} problem, i.e.\ the joint selection of algorithms and hyper-parameters,
@@ -291,12 +273,12 @@ the extent to which intermediate search decisions are exposed varies by system.
 On the operational side,
 \ac{MLOps} platforms such as \texttt{MLflow}~\cite{zaharia2018accelerating} record lineage and support monitoring,
 but do not generate pipelines;
-\ourapproach{} builds on them as its data catalog.}
+\ourapproach{} builds on them as its data catalog.
 
-\add{\subsection{LLM-based agents and agentic AutoML}\label{subsec:agentic-ai-for-controlled-automation}}
+\subsection{LLM-based agents and agentic AutoML}\label{subsec:agentic-ai-for-controlled-automation}
 
 %
-\add{``Agentic'' \ac{AI} refers to systems in which \acp{LLM} act as the reasoning core of goal-directed agents
+``Agentic'' \ac{AI} refers to systems in which \acp{LLM} act as the reasoning core of goal-directed agents
 that plan, decide, and call software tools to accomplish complex tasks~\cite{DBLP:conf/uist/ParkOCMLB23}.
 \Acp{LLM} are Transformer-based next-token predictors~\cite{DBLP:conf/nips/VaswaniSPUJGKP17}
 whose generation is inherently stochastic, although its degree of randomness can be controlled through the \emph{temperature}.
@@ -310,9 +292,9 @@ that uses \acp{LLM} for deliberation and generation~\cite{wang2024survey}
 and software tools for precise operations.
 In \ourapproach{},
 symbolic reasoning handles specifications, constraints, and admissible pipeline structures,
-whereas \acp{LLM} interpret data, generate code, and summarise decisions.}
+whereas \acp{LLM} interpret data, generate code, and summarise decisions.
 
-\add{From a governance viewpoint,
+From a governance viewpoint,
 the outputs of \acp{LLM} must be validated before use,
 since decoding parameters give no semantic guarantee on them~\cite{DBLP:conf/iclr/HoltzmanBDFC20}.
 A common strategy is ``\ac{LLM}-as-a-judge'',
@@ -329,9 +311,9 @@ Agentic \ac{AutoML} systems should therefore
 delegate to deterministic tools whenever possible,
 constrain what the \ac{LLM} may do,
 and record what it did:
-these are the design principles of \ourapproach{}.}
+these are the design principles of \ourapproach{}.
 
-\add{\paragraph{LLM-based frameworks}
+\paragraph{LLM-based frameworks}
 \ac{LLM}-based systems generate complete pipelines as code,
 which makes their solution spaces flexible and potentially unbounded,
 at the price of lower reproducibility and weaker guarantees.
@@ -340,9 +322,9 @@ MLZero~\cite{DBLP:journals/corr/abs-2505-13941} combines perception agents with 
 relying on the AutoGluon toolkit~\cite{erickson2020autogluon} for learning;
 AutoML-Agent~\cite{DBLP:conf/icml/TriratJH25} decomposes the full pipeline, up to deployment, into specialised agents,
 and surveys older contributions.
-None of them accepts an explicit policy constraining what may be built.}
+None of them accepts an explicit policy constraining what may be built.
 
-\add{\paragraph{Towards governable agentic AutoML}
+\paragraph{Towards governable agentic AutoML}
 More recent systems start addressing the reliability of agentic \ac{AutoML}.
 iML~\cite{iml2026} profiles the data, drafts a structured plan, and generates modular code with interface checks and iterative debugging,
 targeting executable and problem-grounded solutions;
@@ -353,17 +335,17 @@ and propose to assess their intermediate decisions,
 while GRACE-DS~\cite{tsymbalov2026graceds} tests \ac{AutoML} agents before deployment against hidden checks on leakage, reproducibility, and protocol compliance.
 These works support the need for governance-aware evaluation that motivates \Cref{subsec:governance-analysis};
 \ourapproach{} differs in that it provides such properties by construction or by recording,
-rather than detecting their violation after the fact.}
+rather than detecting their violation after the fact.
 
-\add{\subsection{Positioning of \ourapproach{}}\label{sec:related}}
+\subsection{Positioning of \ourapproach{}}\label{sec:related}}
 
 
 \input{tables/feature_comparison.tex}
 
 \add{\Cref{tbl:automl_papers} highlights the distinguishing characteristics of recent \ac{AutoML} approaches,
-positioning \ourapproach{} with respect to both non-\ac{LLM} and \ac{LLM}-based frameworks.}
+positioning \ourapproach{} with respect to both non-\ac{LLM} and \ac{LLM}-based frameworks.
 %
-\add{Conventional systems such as HAMLET and FLAML provide constrained generation
+Conventional systems such as HAMLET and FLAML provide constrained generation
 within their supported search spaces;
 \ac{LLM}-based systems provide flexible end-to-end construction and some validation,
 but without explicit, user-declared constraints.
@@ -475,9 +457,9 @@ Together,
 the three problems define what we call \emph{governed} \ac{AutoML}:
 automation that is flexible in what it can build,
 but whose behaviour is bounded by an explicit policy (\ref{prob:knowledge-encoding}, \ref{prob:workflow-automation})
-and can be reconstructed and audited afterwards (\ref{prob:explanation}).}
+and can be reconstructed and audited afterwards (\ref{prob:explanation}).
 
-\add{\subsection{Approach Overview}}
+\subsection{Approach Overview}}
 \label{subsec:overview-of-the-research-line}
 
 %
@@ -806,9 +788,9 @@ code execution is repaired within the retry budget,
 and lineage and decision rationale are recorded for later inspection.
 Distinguishing these levels is important,
 because only the first kind is a guarantee;
-the experiments in \Cref{sec:experimental-evaluation} quantify how far the heuristic checks go.}
+the experiments in \Cref{sec:experimental-evaluation} quantify how far the heuristic checks go.
 
-\add{\begin{table}[t]
+\begin{table}[t]
     \centering\iftrackchanges\color{blue}\fi
     \caption{Governance properties provided by \ourapproach{}, with the component that carries them out and its mechanism.}
     \label{tab:guarantees}
@@ -870,9 +852,9 @@ the prompt contains a description of the dataset, the specification, the pipelin
 Before execution,
 pattern checks verify the interface and the hyper-parameters,
 and an \ac{LLM} judge~\cite{DBLP:conf/nips/ZhengC00WZL0LXZ23} checks that all and only the planned candidates are implemented;
-when a check fails, its feedback is added to the conversation and the code is regenerated, within the retry budget.\label{sec:llm-as-a-judge}}
+when a check fails, its feedback is added to the conversation and the code is regenerated, within the retry budget.\label{sec:llm-as-a-judge}
 
-\add{\begin{figure}[t]
+\begin{figure}[t]
   \centering\iftrackchanges\color{blue}\fi
   \includegraphics[width=\linewidth]{figures/executor-state-machine.png}
   \caption{
@@ -892,24 +874,24 @@ when a check fails, its feedback is added to the conversation and the code is re
 \label{subsec:pipeline-execution}
 %
 \add{Validated code is then executed;
-a runtime error triggers another generation round, within its own retry budget.}
+a runtime error triggers another generation round, within its own retry budget.
 
-\add{\paragraph{Test-set separation}\label{par:test-set-separation}
+\paragraph{Test-set separation}\label{par:test-set-separation}
 Before exploration, the data are separated into disjoint training, validation, and test partitions,
 which are frozen and hashed so that all candidates share the same partitions.
 Executors fit candidates on training data, and the evaluator uses validation scores to select the pipeline and hyper-parameters.
 Any cross-validation used during selection is confined to the training and validation data.
 The test partition remains untouched throughout planning, generation, repair, and model selection;
-only the already selected model is evaluated on it.}
+only the already selected model is evaluated on it.
 
-\add{\paragraph{Hyper-parameter exploration and parallelism}
+\paragraph{Hyper-parameter exploration and parallelism}
 Each script is run once per assignment $\lambda_\mathbf{p} \in \Lambda_\mathbf{p} \equiv \prod_{h \in \mathcal{H}_\mathbf{p}} \Lambda_h$,
 where $\Lambda_h$ is the finite domain of $h$ in the specification,
 each run yielding a trained model.
 Executors run in parallel, one per pipeline,
-within the budgets on workers, retries, and time.}
+within the budgets on workers, retries, and time.
 
-\add{\paragraph{Explanation generation}
+\paragraph{Explanation generation}
 Finally,
 the executor asks the \ac{LLM} to summarise the whole generation--validation--execution history of the pipeline
 -- planned steps, generated code, judge and runtime feedback, and changes across attempts --
@@ -928,9 +910,9 @@ and are not evaluated in this paper.}
     Dotted arrows denote metadata associations for entries at different levels of the hierarchy.
   }
   \label{fig:logging-hierarchy}
-\end{figure}}
+\end{figure}
 
-\add{All artefacts are tracked in the data catalog, implemented with \texttt{MLflow}~\cite{zaharia2018accelerating},
+All artefacts are tracked in the data catalog, implemented with \texttt{MLflow}~\cite{zaharia2018accelerating},
 with the three-level hierarchy of \Cref{fig:logging-hierarchy}:
 one experiment per \ac{AutoML} problem instance (specification and dataset),
 one entry per planned pipeline (steps, code, and explanation),
@@ -957,9 +939,9 @@ All intermediate results remain in the catalog,
 where users can inspect and compare them through \texttt{MLflow}'s interface (\Cref{fig:mlflow-nested-runs-new}), and override the automatic choice if needed.
 The selected model is logged in \texttt{MLflow}'s standard model format,
 the hand-off point to registry, serving, and monitoring infrastructure;
-deployment is outside the scope of \ourapproach{}.}
+deployment is outside the scope of \ourapproach{}.
 
-\add{\begin{figure}[t]
+\begin{figure}[t]
     \centering\iftrackchanges\color{blue}\fi
     \includegraphics[width=\linewidth]{figures/mlflow/nested-runs.png}
     \caption{
@@ -1001,9 +983,9 @@ under an open-source license.
 
 %
 
-\add{\subsection{Experimental setup}\label{subsec:experimental-design}\label{subsec:experimental-protocol}}
+\add{\subsection{Experimental setup}\label{subsec:experimental-design}\label{subsec:experimental-protocol}
 
-\add{We evaluate the \emph{reference configuration} of \ourapproach{}
+We evaluate the \emph{reference configuration} of \ourapproach{}
 -- general-purpose specification, \ac{CSP}-based planning, and both semantic and runtime retries --
 together with variants that remove one component at a time (\Cref{subsec:safeguards}),
 and compare it with the agentic system MLZero,
@@ -1011,11 +993,11 @@ which we execute under the same protocol,
 and with the published results of HAMLET, Auto-sklearn, and H2O (\Cref{subsec:performance-comparison}).
 A \emph{run} is one end-to-end execution of a system on a dataset,
 from planning to selection;
-for \ourapproach{}, it is logged as one experiment entry of the data catalog (\Cref{fig:logging-hierarchy}).}
+for \ourapproach{}, it is logged as one experiment entry of the data catalog (\Cref{fig:logging-hierarchy}).
 
-\add{\subsubsection{Research questions}}
+\subsubsection{Research questions}
 
-\add{We address four research questions,
+We address four research questions,
 which separate the governance of the automation from its predictive performance:}
 \begin{enumerate}[
     label=\textbf{RQ\arabic*},
@@ -1030,13 +1012,13 @@ which separate the governance of the automation from its predictive performance:
 \add{\ref{rq2} concerns how the automation behaves and what it records, and applies to any system;
 \ref{rq3} concerns whether what is built obeys a declared policy, and applies only to systems that receive one.
 A pipeline may execute successfully without complying with the specification,
-and compliance does not guarantee better predictions.}
+and compliance does not guarantee better predictions.
 
-\add{\subsubsection{Datasets, language models, and environment}\label{subsubsec:datasets}}
+\subsubsection{Datasets, language models, and environment}\label{subsubsec:datasets}
 
-\add{\input{tables/datasets-gov}}
+\input{tables/datasets-gov}
 
-\add{\paragraph{Datasets}
+\paragraph{Datasets}
 We use nine OpenML datasets (\Cref{tab:datasets}),
 six for classification and three for regression,
 chosen to expose different workflow requirements:
@@ -1051,9 +1033,9 @@ i.e.\ the 1460 instances of the Kaggle \emph{House Prices} training set.
 The suite primarily assesses tabular workflows:
 flattened MNIST does not demonstrate image-native processing.
 Datasets are passed to the systems as they are,
-so all imputation, encoding, scaling, and other transformations are left to the generated pipelines.}
+so all imputation, encoding, scaling, and other transformations are left to the generated pipelines.
 
-\add{\paragraph{Language models}
+\paragraph{Language models}
 We use two small \acp{LLM} of the Gemini family,
 \texttt{gemini-2.5-flash} and \texttt{gemini-3.1-flash-lite} (G2.5 and G3.1 in tables),
 through the Gemini \ac{API}, without fine-tuning,
@@ -1063,21 +1045,21 @@ In each run, the same \ac{LLM} serves every agent task,
 and MLZero is run with the same \acp{LLM} and settings.
 Prompts are identical across experiments and available in the repository\textsuperscript{\ref{url:repo}}.
 Since the focus of this evaluation is on the governance of the automation rather than on how pipelines are generated,
-we do not analyse \ac{LLM} effort and monetary cost.}
+we do not analyse \ac{LLM} effort and monetary cost.
 
-\add{\paragraph{Software, budgets, and environment}
+\paragraph{Software, budgets, and environment}
 \ourapproach{} is run at version 5.8.2, with an identical source hash and prompt revision in all runs,
 on scikit-learn 1.9.1, imbalanced-learn 0.14.2, \texttt{MLflow} 3.17.2, and Z3 4.16.
 Each run of the reference configuration may plan up to 30 pipelines (one without \ac{CSP}),
 executed by up to 8 parallel workers,
 with up to 10 generation attempts per pipeline for each retry mechanism and no token limit.
 All experiments of \ourapproach{} and MLZero were executed between October and November 2026
-in the same Linux container, with 16 CPUs, 64~GiB of RAM, and Python 3.12.3.}
-\add{For the experimental search spaces and reproduction details, see the paper's GitHub repository\footnote{\url{https://github.com/gciatto/paper-2026-agentic-automl}}.}
+in the same Linux container, with 16 CPUs, 64~GiB of RAM, and Python 3.12.3.
+For the experimental search spaces and reproduction details, see the paper's GitHub repository\footnote{\url{https://github.com/gciatto/paper-2026-agentic-automl}}.
 
-\add{\subsubsection{Protocol}\label{subsubsec:evaluation-protocol}}
+\subsubsection{Protocol}\label{subsubsec:evaluation-protocol}
 
-\add{Both \ourapproach{} and MLZero follow the evaluation setup of the conventional \ac{AutoML} comparison~\cite{FranciaGP23},
+Both \ourapproach{} and MLZero follow the evaluation setup of the conventional \ac{AutoML} comparison~\cite{FranciaGP23},
 with the data roles explicitly separated as described in \Cref{par:test-set-separation}.
 Training, validation, and test partitions are disjoint, frozen, hashed, and shared across configurations, systems, and \acp{LLM}.
 Candidate fitting, pipeline and hyper-parameter selection, and any feedback used for repair depend only on training and validation data.
@@ -1093,19 +1075,19 @@ we execute the whole system five times with identical seeds,
 so that repetitions differ only by the non-determinism of the \ac{LLM}
 and by which executions complete before the deadline.
 Five repetitions with shared seeds do not support significance tests;
-we regard a difference as meaningful only when it exceeds the larger of the two standard deviations.}
+we regard a difference as meaningful only when it exceeds the larger of the two standard deviations.
 
 
-\add{\paragraph{Metrics}
+\paragraph{Metrics}
 We report balanced accuracy (BA, higher is better) for classification
 and the root mean squared error (RMSE) in target units (lower is better) for regression;
-the metrics of operational governance and policy compliance are defined where they are used (\Cref{subsec:governance-analysis,subsec:compliance-analysis}).}
+the metrics of operational governance and policy compliance are defined where they are used (\Cref{subsec:governance-analysis,subsec:compliance-analysis}).
 
-\add{\subsection{Predictive performance (\ref{rq1})}\label{subsec:performance-comparison}\label{subsubsec:automl-comparison}\label{subsubsec:mlzero-comparison}}
+\subsection{Predictive performance (\ref{rq1})}\label{subsec:performance-comparison}\label{subsubsec:automl-comparison}\label{subsubsec:mlzero-comparison}
 
-\add{\input{tables/performance-summary}}
+\input{tables/performance-summary}
 
-\add{\paragraph{Baselines}
+\paragraph{Baselines}
 We compare with the published results of HAMLET, Auto-sklearn, and H2O~\cite{FranciaGP23}
 on the five classification datasets they share with our suite
 (same data, metric, and one-hour budget; one run per dataset, HAMLET's best setting),
@@ -1115,9 +1097,9 @@ we extend the same protocol to the remaining datasets, with RMSE for regression.
 MLZero receives no specification.
 Our only adaptation is that each MLZero solution exposes a model factory,
 fitted on training data, with validation scores driving its search and selection
-(upstream commit \texttt{f228cd7}; 16 CPUs, 50~GiB, no GPU).}
+(upstream commit \texttt{f228cd7}; 16 CPUs, 50~GiB, no GPU).
 
-\add{\paragraph{Results}
+\paragraph{Results}
 \ourapproach{} is on par with the published systems (\Cref{tab:performance-summary}):
 it ties with the best on Texture and \ac{HAR}, matches HAMLET on Madelon, and is within 0.01--0.02 of the best elsewhere.
 Against MLZero,
@@ -1126,15 +1108,15 @@ whereas MLZero is slightly better on four classification datasets with G3.1
 and clearly better on the two housing datasets with both \acp{LLM} (15--26\% lower RMSE).
 These gains are consistent with the AutoGluon toolkit~\cite{erickson2020autogluon}, on which 72 of MLZero's 73 selected models rely,
 although our data do not isolate its contribution;
-comparable learners, such as gradient boosting, can be admitted in a specification of \ourapproach{}.}
+comparable learners, such as gradient boosting, can be admitted in a specification of \ourapproach{}.
 
-\add{\paragraph{Answer to \ref{rq1}}
+\paragraph{Answer to \ref{rq1}}
 Under this evaluation protocol, \ourapproach{} remains competitive with the compared systems,
-while MLZero achieves better scores on the housing datasets.}
+while MLZero achieves better scores on the housing datasets.
 
-\add{\subsection{Operational governance (\ref{rq2})}\label{subsec:governance-analysis}\label{subsec:effectiveness-analysis}}
+\subsection{Operational governance (\ref{rq2})}\label{subsec:governance-analysis}\label{subsec:effectiveness-analysis}
 
-\add{\paragraph{Metrics}
+\paragraph{Metrics}
 To aggregate across datasets,
 we normalise the score of each run to $[0,1]$:
 for classification, $\nu = (\mathrm{BA} - 1/k)/(1 - 1/k)$, where $k$ is the number of classes, so that $0$ is chance level;
@@ -1155,9 +1137,9 @@ All the following metrics are percentages, higher being better:
     \item \emph{explored alternatives} is $100 \log(1+n)/\log(101)$, capped at $100$,
     where $n$ is the mean number of candidates per run with a recorded selection score;
     \item \emph{predictive performance} is the mean $\nu$ over successful runs, so that failures affect reliability only.
-\end{itemize}}
+\end{itemize}
 
-\add{\begin{table}[t]
+\begin{table}[t]
     \centering\iftrackchanges\color{blue}\fi
     \caption{Governance metrics of \ourapproach{} and MLZero (\ref{rq2}), over 45 runs per system and \ac{LLM}; all values in $[0,100]$, higher is better.}
     \label{tab:governance}
@@ -1183,18 +1165,18 @@ All the following metrics are percentages, higher being better:
     Cross-\ac{LLM} consistency is one value per system.
     Policy compliance: runs whose selected model implements a pipeline satisfying the general specification, out of 45 (static audit, \Cref{subsubsec:evaluation-protocol}).
     $^{*}$MLZero is not given the specification, so its compliance is reported only to show that an unenforced policy is not followed by default.
-\end{table}}
+\end{table}
 
-\add{\begin{figure}[t]
+\begin{figure}[t]
     \centering\iftrackchanges\color{blue}\fi
     \includegraphics[width=\linewidth]{figures/campaign/governance-radar}
     \caption{Governance and predictive-performance profile of \ourapproach{} and MLZero (\Cref{tab:governance}),
     per \ac{LLM}.
     The area of the polygons has no meaning; each axis is defined in \Cref{subsec:governance-analysis}.}
     \label{fig:governance-radar}
-\end{figure}}
+\end{figure}
 
-\add{\paragraph{Why not conventional AutoML}
+\paragraph{Why not conventional AutoML}
 We do not report these metrics for HAMLET, Auto-sklearn, and H2O.
 Their published results consist of a single run per dataset
 and expose neither failed runs nor the explored candidates,
@@ -1203,38 +1185,38 @@ and consistency across \acp{LLM} does not apply, since they use none.
 These systems search supported components rather than generating their implementations,
 so the plan-to-code fidelity measured here (\Cref{subsec:compliance-analysis}) does not directly apply.
 \ourapproach{} instead allows users to declare candidates and structural constraints in the specification,
-with their implementation delegated to code generation.}
+with their implementation delegated to code generation.
 
-\add{\paragraph{Reliability}
+\paragraph{Reliability}
 All 90 runs of \ourapproach{} produce an eligible model, against 35 and 38 of 45 for MLZero (\Cref{tab:governance}),
 whose failures are mostly final evaluations still in progress at the deadline.
 \ourapproach{} completes all or nearly all of its 30 planned pipelines on Wilt, Texture, and the regression datasets,
 whereas the deadline truncates its exploration on Madelon, \ac{HAR}, Adult, and especially MNIST\_784 (\Cref{tab:effectiveness});
-its runs last 34--37 minutes on average, whereas MLZero always uses its whole hour.}
+its runs last 34--37 minutes on average, whereas MLZero always uses its whole hour.
 
-\add{\input{tables/exploration-gov}}
+\input{tables/exploration-gov}
 
-\add{\paragraph{Repeatability and robustness to the LLM}
+\paragraph{Repeatability and robustness to the LLM}
 The scores of \ourapproach{} are almost identical across repetitions and across \acp{LLM}:
 the two \acp{LLM} reach the same balanced accuracy on all classification datasets,
 and differ by at most 2\% of the RMSE on the regression ones.
 MLZero is consistent with G3.1 but not with G2.5,
 where some runs select near-constant predictors (balanced accuracy 0.10--0.18 on \ac{HAR} and MNIST\_784),
-and its outcome changes with the \ac{LLM}, e.g.\ from 0.57 to 0.96 on \ac{HAR}.}
+and its outcome changes with the \ac{LLM}, e.g.\ from 0.57 to 0.96 on \ac{HAR}.
 
-\add{\paragraph{Traceability and explored alternatives}
+\paragraph{Traceability and explored alternatives}
 All the 6477 and 8248 candidates logged by \ourapproach{} have a complete lineage record;
 MLZero records the code of almost all its solutions,
 but neither their configuration (AutoGluon's internal choices) nor their trained models,
 so only 0\% and 3\% of its candidates are complete.
-\ourapproach{} also exposes 89--90 scored alternatives per run, against 2--4 for MLZero.}
+\ourapproach{} also exposes 89--90 scored alternatives per run, against 2--4 for MLZero.
 
-\add{\paragraph{Answer to \ref{rq2}}
-\ourapproach{} leads on the defined operational governance metrics for both tested \acp{LLM}.}
+\paragraph{Answer to \ref{rq2}}
+\ourapproach{} leads on the defined operational governance metrics for both tested \acp{LLM}.
 
-\add{\subsection{Policy compliance (\ref{rq3})}\label{subsec:compliance-analysis}}
+\subsection{Policy compliance (\ref{rq3})}\label{subsec:compliance-analysis}
 
-\add{\paragraph{Metrics}
+\paragraph{Metrics}
 \ourapproach{} relies on an \ac{LLM} judge to check generated code (\Cref{sec:llm-as-a-judge}),
 whose verdicts are not guaranteed to be correct.
 We therefore complement them with a post-hoc deterministic static audit of every registered script--hyper-parameter trial, including failed fits,
@@ -1260,48 +1242,48 @@ selected-model rates use runs with an eligible model.
 We exclude \texttt{max\_iter} mismatches caused by the executor passing one flat parameter name to both an iterative imputer and a neural learner;
 since the audit checks structure and parameters, not behaviour,
 the absence of detected deviations does not prove that a script is correct.
-The audit implementation and inputs are pinned at \href{https://github.com/Mala1180/age-ml/tree/395b541b90ca902bc1d149c9aef58537596b55ac}{AGE-ML revision \texttt{395b541}}\footnote{\texttt{scripts/compliance\_audit.py} and \texttt{gpt-analysis/}; tables are aggregated by \href{https://github.com/gciatto/paper-2026-agentic-automl/blob/82139709c7287516087359540bc9c725e731e120/tables/generate_audit_tables.py}{\texttt{tables/generate\_audit\_tables.py}} in the paper repository.}.}
+The audit implementation and inputs are pinned at \href{https://github.com/Mala1180/age-ml/tree/395b541b90ca902bc1d149c9aef58537596b55ac}{AGE-ML revision \texttt{395b541}}\footnote{\texttt{scripts/compliance\_audit.py} and \texttt{gpt-analysis/}; tables are aggregated by \href{https://github.com/gciatto/paper-2026-agentic-automl/blob/82139709c7287516087359540bc9c725e731e120/tables/generate_audit_tables.py}{\texttt{tables/generate\_audit\_tables.py}} in the paper repository.}.
 
-\add{\input{tables/audit-reference-gov}}
+\input{tables/audit-reference-gov}
 
-\add{\paragraph{Plans}
+\paragraph{Plans}
 Plans always satisfy the specification,
 except that with G3.1 the planner admits classifiers for the Ames Housing regression task,
 because the \ac{LLM} it consults on dataset conditions deems the target suitable for classification too;
-none of them is selected.}
+none of them is selected.
 
-\add{\paragraph{Generated code}
+\paragraph{Generated code}
 The selected model implements its plan in 35 and 30 of 45 runs,
 and 80\% and 59\% of the code versions have no detected deviation (\Cref{tab:audit-reference}).
 Code is almost always faithful on numeric datasets;
 deviations concentrate on Adult, California Housing, and Ames Housing,
 where scripts add encoders or categorical imputers that the specification omits on purpose.
 As a result, the selected model violates the specification in 9 and 15 of 45 runs,
-i.e.\ a policy compliance of 80.00 and 66.67.}
+i.e.\ a policy compliance of 80.00 and 66.67.
 
-\add{\input{tables/audit-judge-gov}}
+\input{tables/audit-judge-gov}
 
-\add{\paragraph{Role of the judge}
+\paragraph{Role of the judge}
 The judge targets the right deviations
 -- versions of pipelines it never rejects deviate in 21--34\% of the cases, against 43--75\% for those it rejects,
 and most rejections concern unplanned components --
-but it also accepts many deviating scripts (\Cref{tab:audit-judge}).}
+but it also accepts many deviating scripts (\Cref{tab:audit-judge}).
 
-\add{\paragraph{Unenforced policies}
+\paragraph{Unenforced policies}
 None of the 73 models selected by MLZero satisfies the specification, 72 being AutoGluon ensembles;
 since MLZero never receives the specification,
 this only shows that unenforced policies are not followed by default
-(see the variant without \ac{CSP} in \Cref{subsec:safeguards}).}
+(see the variant without \ac{CSP} in \Cref{subsec:safeguards}).
 
-\add{\paragraph{Answer to \ref{rq3}}
+\paragraph{Answer to \ref{rq3}}
 Plans comply by construction, up to the dataset conditions judged by the \ac{LLM};
 code mostly implements its plan,
-but plan fidelity is not guaranteed, since the judge accepts part of the deviating code.}
+but plan fidelity is not guaranteed, since the judge accepts part of the deviating code.
 
-\add{\subsection{Safeguards and ablation study (\ref{rq4})}\label{subsec:safeguards}\label{subsubsec:variation-results}}
+\subsection{Safeguards and ablation study (\ref{rq4})}\label{subsec:safeguards}\label{subsubsec:variation-results}
 
 
-\add{\paragraph{Design}
+\paragraph{Design}
 The ablation variants disable specification-constrained planning, semantic retry, or runtime retry,
 and are run with both \acp{LLM} on the same data partitions, time and retry budgets, and five repetitions (270 runs per \ac{LLM} across all six configurations).
 The variant labelled \emph{No CSP} lets the \ac{LLM} propose a single pipeline freely from the dataset and task description, without receiving the specification or using the solver;
@@ -1311,13 +1293,13 @@ The other two variants retain specification-constrained planning:
 without semantic retry, rejected code is executed as is;
 without runtime retry, a pipeline is abandoned at its first error.
 \Cref{tab:variation-resources,tab:audit-conditions} report the results,
-and \Cref{fig:config-radars} summarises them with the metrics of \ref{rq2} and \ref{rq3}.}
+and \Cref{fig:config-radars} summarises them with the metrics of \ref{rq2} and \ref{rq3}.
 
-\add{\input{tables/resources-gov1}}
+\input{tables/resources-gov1}
 
-\add{\input{tables/audit-conditions-gov}}
+\input{tables/audit-conditions-gov}
 
-\add{\begin{figure*}[t]
+\begin{figure*}[t]
     \centering\iftrackchanges\color{blue}\fi
     \begin{subfigure}{\linewidth}
         \centering
@@ -1337,29 +1319,29 @@ and \Cref{fig:config-radars} summarises them with the metrics of \ref{rq2} and \
     lineage completeness is omitted, being 100 for every configuration.
     The area of the polygons has no meaning.}
     \label{fig:config-radars}
-\end{figure*}}
+\end{figure*}
 
 
-\add{\paragraph{Symbolic planning}
+\paragraph{Symbolic planning}
 Without the solver, runs fit about one pipeline structure instead of 22,
 and 6 of 45 runs with G2.5 produce no model.
 Although the planner receives no specification, all proposals of G2.5 satisfy the reference specification when checked afterwards,
 but 25 of 45 proposals of G3.1 violate it,
 so that its selected models violate the specification in 35 of 45 runs instead of 15.
-Scores are worse on most datasets (W/T/B in \Cref{tab:variation-resources}), sometimes by a wide margin.}
+Scores are worse on most datasets (W/T/B in \Cref{tab:variation-resources}), sometimes by a wide margin.
 
-\add{\paragraph{Runtime retry}
+\paragraph{Runtime retry}
 Without runtime retry, 76\% and 91\% of the pipelines fail,
 6 and 10 runs produce no model,
 coverage drops to 2--5 structures per run,
-and scores never improve.}
+and scores never improve.
 
-\add{\paragraph{Semantic retry}
+\paragraph{Semantic retry}
 Without semantic retry, scores do not change,
 but about one fifth of the completed pipelines run code the judge had rejected,
-and the code versions deviating from their plan grow from 20\% to 28\% (G2.5) and from 41\% to 44\% (G3.1).}
+and the code versions deviating from their plan grow from 20\% to 28\% (G2.5) and from 41\% to 44\% (G3.1).
 
-\add{\paragraph{Level of detail of the specification}
+\paragraph{Level of detail of the specification}
 Besides the general specification,
 we consider a \emph{poor} one, without the constraints that mention specific operators,
 and \emph{specific} ones, pruned for each dataset by deterministic rules on its meta-features
@@ -1368,20 +1350,20 @@ and with dataset conditions resolved in advance;
 budgets, hyper-parameter grids, and step ordering are unchanged.
 The admissible space shrinks from 1080--3915 (poor) to 272--815 (general) and 16--184 (specific) pipelines.
 No level dominates in predictive performance (W/T/B in \Cref{tab:variation-resources}),
-while specific specifications cut wall time by 37--43\%.}
+while specific specifications cut wall time by 37--43\%.
 
-\add{\paragraph{Answer to \ref{rq4}}
+\paragraph{Answer to \ref{rq4}}
 Across the two tested \acp{LLM}, architectural safeguards support the observed governance properties:
 symbolic planning constrains plans under the resolved dataset conditions,
 runtime repair improves reliability,
 and semantic retry partially improves plan fidelity;
-the level of detail of the specification steers the search and its duration in a task-dependent way.}
+the level of detail of the specification steers the search and its duration in a task-dependent way.
 
-\add{\subsection{Discussion and limitations}\label{subsec:overall-discussion}}
+\subsection{Discussion and limitations}\label{subsec:overall-discussion}
 
 
 
-\add{Overall, the results support the contribution of architectural safeguards
+Overall, the results support the contribution of architectural safeguards
 -- solver-based planning, runtime repair, frozen partitions, and hierarchical logging --
 across both tested \acp{LLM};
 compliance still varies with the \ac{LLM}, despite similar predictive scores.
@@ -1389,9 +1371,9 @@ Plan fidelity remains the weakest property,
 since the \ac{LLM} judge accepts part of the deviating code:
 a stricter judge may reduce deviations, but a guarantee of plan fidelity would require sound deterministic enforcement of the supported pipeline constructs.
 A positive semantic judgement does not establish code correctness,
-and logged explanations do not establish model-level explainability.}
+and logged explanations do not establish model-level explainability.
 
-\add{\paragraph{Limitations}
+\paragraph{Limitations}
 First, \ourapproach{} relies on \acp{LLM}, whose errors are mitigated, not eliminated, by validation and repair;
 we do not analyse \ac{LLM} cost, which is higher than MLZero's.
 Second, the baselines are one agentic system, with a different search space and no specification,
@@ -1421,10 +1403,10 @@ implicitly defined by the user through the specification,
 and selects the best-performing pipeline (and model) for the task at hand on validation data.
 %
 %
-\add{The experimental evaluation addresses predictive performance, operational governance, policy compliance, and the role of each safeguard.}
+\add{The experimental evaluation addresses predictive performance, operational governance, policy compliance, and the role of each safeguard.
 %
 %
-\add{Across the measured tasks, \ourapproach{} combines competitive predictive performance
+Across the measured tasks, \ourapproach{} combines competitive predictive performance
 with reliable execution and inspectable exploration.
 The audit also identifies the principal limit of this control:
 admissibility of symbolic plans does not guarantee compliance of generated code,
