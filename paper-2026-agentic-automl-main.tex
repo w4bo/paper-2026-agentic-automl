@@ -333,10 +333,10 @@ keeps end-to-end automation while introducing \textit{validation},
 and makes the whole search \emph{traceable and searchable} through the data catalog.
 It can also run with a default specification when no prior knowledge is available.}
 
-\section{Problem Statement and Formalisation}
+\section{Problem Statement}
 \label{sec:problem-statement-and-assumptions}
 
-\ac{ML} workflows are commonly described as sequential pipelines from data provisioning to model training, validation, and deployment.
+\ac{ML} workflows are commonly described as pipelines from data provisioning to model training, validation, and deployment.
 %
 In practice,
 however,
@@ -368,36 +368,36 @@ This limits
 Although \ac{AutoML} has substantially advanced algorithm selection and hyper-parameter tuning,
 and \ac{MLOps} has improved orchestration, traceability, and lifecycle management,
 neither perspective fully supports the explicit representation, execution, and explanation of data-science knowledge across the whole workflow.
-%
-We therefore address three problems:
+
+We therefore address three problems.
 %
 \begin{enumerate*}[label=(\textbf{P\arabic*})]
-    \item\label{prob:knowledge-encoding}provide data scientists with a way to express their data-science knowledge\add{ as a policy that automation must respect}; % in a human- and machine-interpretable form;
+    \item\label{prob:knowledge-encoding}provide data scientists with a way to express/inject their data-science knowledge\add{ as a policy that automation must respect}; % in a human- and machine-interpretable form;
     %
-    \item\label{prob:workflow-automation}leverage such knowledge to automate the execution of the whole \ac{ML} workflow\add{ within the declared policy}; %, not just isolated sub-tasks;
+    \item\label{prob:workflow-automation}leverage such knowledge to automate the generation and execution of the whole \ac{ML} workflow\add{ within the declared policy}; %, not just isolated sub-tasks;
     %
-    \item\label{prob:explanation}trace\add{, audit,} and explain the sequence of decisions that leads %from a dataset and a predictive goal
+    \item\label{prob:explanation}trace \add{and audit} the sequence of decisions that leads %from a dataset and a predictive goal
     to a satisfactory model selection.
 \end{enumerate*}
+
 
 Problem \ref{prob:knowledge-encoding} concerns the design of a language that is both human- and machine-interpretable.
 %
 Such a language should let practitioners specify and revise:
 %
-\begin{inlinelist}
+\begin{itemize}
     \item the admissible workflow steps and their ordering,
-    e.g., preprocessing $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training;
+    e.g., normalization $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training;
     %
-    \item the algorithms or procedures implementing each step,
+    \item the algorithms  implementing each step,
     e.g., missing-value imputation, one-hot encoding, or model families;
     %
     \item the corresponding hyper-parameters,
     e.g., imputation strategy or the value of $k$ in $k$-NN;
     %
-    \item the conditions under which choices are required, forbidden, or preferable,
-    e.g., imputation is required only when missing values occur,
-    whereas one-hot encoding is relevant only for categorical features and models requiring numerical inputs.
-\end{inlinelist}
+    \item the conditions under which choices are required, forbidden, or preferable. 
+    \add{For instance, a specification may require (i) imputation when missing values occur, while allowing a feature to be dropped when too many of its values are missing and imputing them would rely on insufficient observed information, and (ii) categorical encoding for learners expecting numerical inputs.}
+\end{itemize}
 
 Problem \ref{prob:workflow-automation} concerns the execution of workflows defined by such specifications.
 %
@@ -410,9 +410,8 @@ Operationally,
 the workflow is a computational process that takes an \ac{ML} problem instance as input and returns a trained model together with the artefacts required for evaluation and deployment.
 %
 In this work,
-we focus on supervised predictive tasks where the target variable is already present in the dataset:
-classification when the target is categorical,
-and regression when it is numerical.
+we focus on supervised classification and regression tasks,
+with a specified target variable already present in the dataset.
 
 Problem \ref{prob:explanation} concerns the intelligibility \add{and auditability} of automated decisions.
 %
@@ -426,28 +425,24 @@ why a preprocessing step was enabled or inhibited,
 why a model family was explored,
 and how data evidence or intermediate evaluation results affected later choices.
 %
-The resulting explanation should let users assess the correctness, completeness, and practical adequacy of the generated workflow.
+The resulting explanation supports inspection of the generated workflow and its documented design choices.
 \add{In this work,
 explanation refers to the traceability and natural-language documentation of the pipeline-generation process,
-rather than to post-hoc explanations of individual model predictions.
-Together,
+rather than to post-hoc explanations of individual model predictions.}
+
+
+\add{Together,
 the three problems define what we call \emph{governed} \ac{AutoML}:
 automation that is flexible in what it can build,
-but whose behaviour is bounded by an explicit policy (\ref{prob:knowledge-encoding}, \ref{prob:workflow-automation})
-and can be reconstructed and audited afterwards (\ref{prob:explanation}).
-
-\subsection{Approach Overview}}
-\label{subsec:overview-of-the-research-line}
-
-%
-\add{\Cref{fig:research-line} summarises how we address the three problems.
+but whose behaviour is bounded by an explicit policy %(\ref{prob:knowledge-encoding}, \ref{prob:workflow-automation})
+and can be reconstructed and audited afterwards. %(\ref{prob:explanation}).
+\Cref{fig:research-line} summarises how we address them.
 An explicit specification encodes methodological knowledge (\ref{prob:knowledge-encoding}; \Cref{sec:specification-language});
 an agentic system operationalises it,
 selecting admissible steps, algorithms, and hyper-parameters through symbolic reasoning
 and generating executable code for state-of-the-art libraries such as \texttt{scikit-learn} through \acp{LLM} (\ref{prob:workflow-automation});
 and every explored pipeline, run, and artefact is recorded and summarised for inspection (\ref{prob:explanation}; \Cref{sec:agentic-architecture-for-specification-driven-automl}).
 }
-
 % The result is an iterative human-in-the-loop cycle:
 % the data scientist inspects the generated workflow and its explanations,
 % revises the specification when needed,
