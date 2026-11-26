@@ -455,8 +455,6 @@ and every explored pipeline, run, and artefact is recorded and summarised for in
 \section{A Specification Language for \add{governed} \ac{AutoML}}
 \label{sec:specification-language}
 
-We address problem~\ref{prob:knowledge-encoding} through a lightweight specification language for expressing data-science knowledge as an executable search-space description.
-%
 A specification defines
 \begin{inlinelist}
   \item admissible pipeline steps,
@@ -468,7 +466,16 @@ A specification defines
   \item execution budgets.
 \end{inlinelist}
 %
-We adopt a YAML-like concrete syntax to keep specifications readable by practitioners,
+\add{From an \ac{MLOps} perspective,
+a specification is \emph{policy as code}:
+a plain-text artefact that can be versioned, reviewed, and approved like any other configuration,
+and that bounds what the automation may build.
+Its structural parts -- steps, candidates, hyper-parameter domains, ordering, and require/forbid rules -- are enforced by construction.%;
+%dataset-dependent conditions are instead resolved by consulting an \ac{LLM},
+%and are therefore enforced only as reliably as the \ac{LLM} judges them (\Cref{subsec:compliance-analysis}).
+}
+
+We adopt a YAML-like syntax to keep specifications readable and extensible by practitioners, addressing problem~\ref{prob:knowledge-encoding},
 parsable by software components,
 and
 amenable to \ac{LLM}-based generation and revision.
@@ -481,15 +488,14 @@ The file comprises four main sections:
 \texttt{ordering},
 \texttt{constraints},
 and
-\texttt{budgets},
-each one described in the following.
-\add{From an \ac{MLOps} perspective,
-a specification is \emph{policy as code}:
-a plain-text artefact that can be versioned, reviewed, and approved like any other configuration,
-and that bounds what the automation may build.
-Its structural parts -- steps, candidates, hyper-parameter domains, ordering, and require/forbid rules -- are enforced by construction by the planner (\Cref{subsec:pipeline-planning});
-dataset-dependent conditions are instead resolved by consulting an \ac{LLM},
-and are therefore enforced only as reliably as the \ac{LLM} judges them (\Cref{subsec:compliance-analysis}).}
+\texttt{budgets}.
+
+\add{\Cref{lst:spec-steps,lst:spec-ordering,lst:spec-constraints,lst:spec-budgets} form a small working example:
+steps are ordered from imputation to modelling,
+classification and regression exclude each other,
+\texttt{knn} requires normalisation and feature preparation,
+a categorical target named like \texttt{class} requires classification,
+and illustrative budgets bound the search.}
 
 % \listingFromFile{yaml}{lst:spec-stub}{spec-stub.yml}{
 %   Overall structure of the specification language, highlighting the main sections of a specification file.
@@ -676,15 +682,10 @@ The current syntax (see \Cref{lst:spec-budgets}) supports limits on
   \item the total execution time.
 \end{inlinelist}
 %
-Reaching any budget bound terminates the corresponding execution phase and returns the best pipeline found so far.
+Budgets cap concurrency and exploration; exhausting a time, pipeline, or retry budget stops the corresponding activity.
 
 %
-\add{\Cref{lst:spec-steps,lst:spec-ordering,lst:spec-constraints,lst:spec-budgets} form a small working example:
-steps are ordered from imputation to modelling,
-classification and regression exclude each other,
-\texttt{knn} requires normalisation and feature preparation,
-a categorical target named like \texttt{class} requires classification,
-and illustrative budgets bound the search (they differ from those of our experiments, \Cref{subsubsec:datasets}).}
+
 
 \section{Agentic Architecture for Specification-Driven AutoML}
 \label{sec:agentic-architecture-for-specification-driven-automl}
