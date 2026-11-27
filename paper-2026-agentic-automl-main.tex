@@ -1033,12 +1033,12 @@ it ties with the best on Texture and \ac{HAR}, matches HAMLET on Madelon, and is
 \input{tables/performance-llm}
 In the comparison with MLZero across G2.5 and G3.1 (\Cref{tab:performance-llm}),
 \ourapproach{} is better on Madelon with both \acp{LLM} and on Wilt, \ac{HAR}, Adult, and MNIST\_784 with G2.5,
-whereas MLZero is better on Ames Housing with both \acp{LLM}, on California Housing with G2.5, and on Adult with G3.1; the remaining results are within 0.01.
+whereas MLZero is better on Ames Housing with both \acp{LLM}, on California Housing with G2.5, and on Adult with G3.1; the remaining results are within 0.01, or MLZero produced a model in fewer than three of five runs.
 %and clearly better on the two housing datasets with both \acp{LLM} (15--26\% lower RMSE).
 %These gains are due to the AutoGluon engine~\cite{erickson2020autogluon}, on which 72 of MLZero's 73 selected models rely, which instead of producing inspectable pipelines relies on a single ensambles of many models.
 
 \paragraph{Answer to \ref{rq1}}
-\ourapproach{} is competitive on the five shared classification datasets. Across the nine datasets, its average $\nu$ is 0.80 with both Gemini variants at the reported precision, while MLZero scores 0.70 with G2.5 and 0.83 with G3.1, proving the \ourapproach{} is much stabler than MLZero across LLMs.
+\ourapproach{} is competitive on the five shared classification datasets. Across the nine datasets, its average $\nu$ is 0.80 with both Gemini variants at the reported precision, while MLZero scores 0.70 with G2.5 and 0.83 with G3.1, i.e.\ \ourapproach{} is more stable than MLZero across \acp{LLM} (see \ref{rq2}).
 
 \subsection{Operational governance (\ref{rq2})}\label{subsec:governance-analysis}\label{subsec:effectiveness-analysis}
 
@@ -1053,7 +1053,7 @@ whereas MLZero is better on Ames Housing with both \acp{LLM}, on California Hous
 
 \begin{table}[t]
     \centering
-    \caption{Governance metrics over 45 runs per system and \ac{LLM}. Higher percentages are better. Repeatability and cross-\ac{LLM} consistency are estimated from the rounded values in \Cref{tab:performance-llm}.}
+    \caption{Governance metrics over 45 runs per system and \ac{LLM}. Higher percentages are better.}
     \label{tab:governance}
     \resizebox{\linewidth}{!}{
     \begin{tabular}{l|cc|cc|}
@@ -1062,8 +1062,8 @@ whereas MLZero is better on Ames Housing with both \acp{LLM}, on California Hous
         Metric & MLZero & \ourapproach{} & MLZero & \ourapproach{} \\
         \hline
         Reliability & 77.78 & \textbf{100.00} & 84.44 & \textbf{100.00} \\
-        Repeatability & 78.64 & \textbf{99.01} & 98.66 & \textbf{100.00} \\
-        Cross-\ac{LLM} consistency & 75.53 & \textbf{99.78} & 75.53 & \textbf{99.78} \\
+        Repeatability & 78.49 & \textbf{99.06} & 98.54 & \textbf{99.96} \\
+        Cross-\ac{LLM} consistency & 75.45 & \textbf{99.81} & 75.45 & \textbf{99.81} \\
         Explored alternatives & 6.59 & \textbf{74.15} & 13.48 & \textbf{71.93} \\
         Evaluated alternatives (count) & 89 & 1001 & 182 & 971 \\
         \hline
@@ -1079,9 +1079,13 @@ whereas MLZero is better on Ames Housing with both \acp{LLM}, on California Hous
 \end{figure}
 
 
+All 90 runs of \ourapproach{} produce an eligible model, against 35 and 38 of 45 for MLZero,
+whose failed runs mostly end at the deadline without an exported model;
+e.g.\ in four G3.1 runs on California Housing the only generated program trains an AutoGluon ensemble without a time limit until the deadline.
+\ourapproach{} also evaluates about 22 alternatives per run, against 2--4 for MLZero.
 
 \paragraph{Answer to \ref{rq2}}
-\ourapproach{} has higher reliability and score repeatability with both \acp{LLM}, higher cross-\ac{LLM} consistency, and more evaluated alternatives. Since these metrics refers to the stability of generated pipelines, the comparison does not apply to conventional baselines.
+\ourapproach{} has higher reliability and score repeatability with both \acp{LLM}, higher cross-\ac{LLM} consistency, and more evaluated alternatives. Since these metrics refer to the stability of generated pipelines, the comparison does not apply to conventional baselines.
 
 \newcommand{\mycomment}[1]{}
 \mycomment{
@@ -1226,7 +1230,7 @@ and selects the best-performing pipeline (and model) for the task at hand on val
 %
 %
 Across the measured tasks, \ourapproach{} combines competitive predictive performance
-with reliable execution and inspectable exploration.
+with reliable execution\add{ and a broad exploration of alternatives}.
 % The audit also identifies the principal limit of this control:
 % admissibility of symbolic plans does not guarantee compliance of generated code,
 % which remains dependent on heuristic validation and repair.
@@ -1251,7 +1255,7 @@ Future works will focus on addressing the current limitations of \ourapproach{},
 including both conceptual and technical aspects.
 
 \add{On the conceptual side,
-we intend to (i) enfore more deterministic validation without only relying on LLM-as-a-judge solution and (ii) automate the writing of the specification itself,
+we intend to (i) enforce more deterministic validation without only relying on LLM-as-a-judge solution and (ii) automate the writing of the specification itself,
 with agents that derive it from documentation, web resources, or experts.}
 
 On the technical side,
@@ -1259,8 +1263,7 @@ a single provider (Google) and few models (\add{G2.5 and G3.1}) have been used.
 %
 The integration of newer models and providers is straightforward in the current implementation,
 and it is worth addressing,
-since our results show that the choice of the \ac{LLM} affects reliance on repair and compliance with the specification,
-even when scores do not change.
+\add{although our results show that G2.5 and G3.1 behave similarly within \ourapproach{} (the ablation reports G3.1 only for brevity).}
 %
 In particular:
 \begin{inlinelist}
@@ -1272,9 +1275,7 @@ In particular:
 Another technical aspect to be addressed is token usage.
 %
 During the development of this work we designed prompts to optimise effectiveness and correctness of generated pipelines,
-without optimising for token efficiency:
-indeed,
-\ourapproach{} consumes considerably more tokens than MLZero.
+without optimising for token efficiency.
 %
 Strategies for reducing token usage should be investigated,
 for instance by redesigning prompts to be more concise and structured,
@@ -1284,10 +1285,7 @@ Optimistically,
 tokens can be reduced without affecting the quality of generated pipelines.
 
 Our experiments also point to specific improvements of the \textbf{pipeline executor} and of the \textbf{pipeline planner}:
-\add{a stricter semantic judge to reduce deviations,
-complemented by deterministic enforcement of plan fidelity for supported constructs;}
-and a deterministic check of the dataset conditions that the \textbf{pipeline planner} currently delegates to the \ac{LLM},
-which occasionally misjudges them.
+\add{more deterministic checks of the generated code and of the dataset conditions, rather than relying mainly on the \ac{LLM} as a judge.}
 
 \section*{Acknowledgement}
 
