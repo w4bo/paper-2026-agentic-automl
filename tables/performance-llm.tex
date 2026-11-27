@@ -3,12 +3,7 @@
 % Values from tables/performance-summary.tex (now commented out in the paper).
 \begin{table}[t]
     \centering
-    \caption{Predictive performance of MLZero and \ourapproach{} per \ac{LLM}.
-        Standard deviation over the five repetitions that produced an eligible model, whose number is given in parentheses when lower than five; same data partitions, \ac{LLM} settings, and one-hour budget.
-    %Published values: a single run per dataset within one hour under the evaluation setup of~\cite{FranciaGP23}, HAMLET's being the best across its knowledge settings; -- marks datasets not reported in~\cite{FranciaGP23}; n.r.: not reported.
-    Values are rounded to two decimals.
-    In grey: means over fewer than three of five runs, not eligible for bold.
-    In bold: the eligible values within 0.01 of the best per dataset.}
+    \caption{Predictive performance of MLZero and \ourapproach{} per \ac{LLM}. Results are mean $\pm$ sample standard deviation over up to five eligible runs. Counts below five appear in parentheses. Grey marks fewer than three successful runs. Bold marks displayed scores within 0.01 of the best non-grey score per dataset for the same \ac{LLM}.}
     \label{tab:performance-llm}
     \resizebox{\linewidth}{!}{
     \begin{tabular}{ll|cc|cc|}
@@ -28,12 +23,11 @@
         \hline
         \multicolumn{2}{l|}{Runs with an eligible model} & 35/45 & \textbf{45/45} & 38/45 & \textbf{45/45} \\
         %\multicolumn{2}{l}{W/T/L of MLZero vs \ourapproach{}} & \multicolumn{2}{c}{2/5/2} & \multicolumn{2}{c}{2/4/3} \\
-        Average classification & BA $\uparrow$ & 0.75 & \textbf{0.93} & \textbf{0.93} & \textbf{0.93} \\
-        Average regression & nRMSE $\downarrow$ & 0.40 & \textbf{0.45} & \textbf{0.38} & 0.45 \\
-        Average overall & $\nu\uparrow$ & 0.70 & \textbf{0.80} & \textbf{0.83} & 0.80 \\
+        Average classification & BA $\uparrow$ & 0.75 & 0.93 & 0.93 & 0.93 \\
+        Average regression & nRMSE $\downarrow$ & 0.40 & 0.45 & 0.38 & 0.45 \\
+        Average overall & $\nu\uparrow$ & 0.70 & 0.80 & 0.83 & 0.80 \\
         \hline
     \end{tabular}
     }
-    %\par\smallskip\footnotesize Notation as in \Cref{tab:performance-summary}; bold and W/T/L compare the two systems with the same \ac{LLM}.
-    \par\smallskip\footnotesize Averages weight datasets equally and use successful-run means; overall uses $\nu=\mathrm{BA}$ or $\max(0,1-\mathrm{nRMSE})$.
+    %\par\smallskip\footnotesize Averages weight datasets equally and include grey successful-run means. The overall average uses $\nu$.
 \end{table}

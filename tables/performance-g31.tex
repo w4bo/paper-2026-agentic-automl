@@ -3,16 +3,7 @@
 % Values from tables/performance-summary.tex (now commented out in the paper).
 \begin{table}[t]
     \centering
-    \caption{Predictive performance.
-        %\par\smallskip\footnotesize %BA: balanced accuracy; nRMSE: root mean squared error divided by that of predicting the mean of the training folds (1 = no better than the mean).
-    %MLZero and \ourapproach{}: mean $\pm$ 
-    Standard deviation over the five repetitions that produced an eligible model, whose number is given in parentheses when lower than five; same data partitions, \ac{LLM} settings, and one-hour budget.
-    %Published values: a single run per dataset within one hour under the evaluation setup of~\cite{FranciaGP23}, HAMLET's being the best across its knowledge settings; -- marks datasets not reported in~\cite{FranciaGP23}; n.r.: not reported.
-    Values are rounded to two decimals.
-    In grey: means over fewer than three of five runs, not eligible for bold.
-    In bold: the eligible values within 0.01 of the best per dataset.
-    %W/T/L: datasets on which a system is better than, tied with, or worse than \ourapproach{} (published systems: over their five datasets); a difference counts only if it exceeds both 0.01 and the larger of the two standard deviations, and grey values or missing models count as worse.
-    }
+    \caption{Published scores for conventional systems and G3.1 results for agentic systems. Agentic results are mean $\pm$ sample standard deviation over up to five eligible runs. Counts below five appear in parentheses. Grey marks fewer than three successful runs. Bold marks values within 0.01 of the best non-grey score per dataset. Dashes indicate unavailable values.}
     \label{tab:performance-summary}
     \resizebox{\linewidth}{!}{
     \begin{tabular}{llccccc}
@@ -33,11 +24,11 @@
 		Average regression & nRMSE $\downarrow$ & -- & -- & -- & 0.38 & 0.45 \\
 		Average overall & $\nu\uparrow$ & 0.93 & 0.92 & 0.92 & 0.83 & 0.80 \\
 		\hline
-        \multicolumn{2}{l}{Runs with an eligible model} & \textbf{45/45} & \textbf{45/45} & \textbf{45/45} & 38/45 & \textbf{45/45} \\
+        \multicolumn{2}{l}{Runs with an eligible model} & -- & -- & -- & 38/45 & \textbf{45/45} \\
         %\multicolumn{2}{l}{W/T/L vs \ourapproach{}} & 0/5/0 & 1/3/1 & 0/3/2 & 2/4/3 & -- \\
         \hline
    \end{tabular}
     }
 
-    %\smallskip\footnotesize Averages weight datasets equally and use successful-run means; overall uses $\nu=\mathrm{BA}$ or $\max(0,1-\mathrm{nRMSE})$. Published systems cover five classification datasets; MLZero and \ourapproach{} cover six classification and three regression datasets.
+    %\par\smallskip\footnotesize Averages weight available datasets equally. Published systems cover five classification datasets. Agentic systems cover six classification and three regression datasets.
 \end{table}
