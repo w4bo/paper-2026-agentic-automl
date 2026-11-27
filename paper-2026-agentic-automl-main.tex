@@ -1209,6 +1209,18 @@ Specific specifications reduce mean wall time from 36.6 to 23.2 minutes with G2.
 In the G3.1 ablations, runtime retry helps more runs produce a model. The variants without constrained planning or semantic retry produce winners with detected specification violations. Specification detail changes the number of admissible plans and the time spent searching.
 
 
+\subsection{Limitations}\label{subsec:limitations}
+The reported scores are the cross-validated scores used for model selection, without an independent test set.
+Five repetitions with a fixed seed and temperature do not support significance tests,
+and results on nine tabular datasets, with MNIST\_784 flattened, may not generalise to other data types.
+We use two \acp{LLM} from a single provider, and the ablation is reported for G3.1 only.
+The conventional baselines are published single runs on five datasets,
+and MLZero, the only agentic baseline, receives no specification and searches a different space (mostly AutoGluon ensembles).
+The specification check of winning pipelines is static: it verifies structure and hyper-parameters, not behaviour,
+so the absence of detected violations does not prove that a pipeline is correct.
+Finally, the governance metrics depend on our definitions, e.g.\ the reference of 30 alternatives per run,
+and we do not analyse the cost of \ac{LLM} usage.
+
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
 
