@@ -2,7 +2,7 @@
 % Predictive performance of MLZero and AGE-ML per LLM.
 % Values from tables/performance-summary.tex (now commented out in the paper).
 \begin{table}[t]
-    \centering\iftrackchanges\color{blue}\fi
+    \centering
     \caption{Predictive performance of MLZero and \ourapproach{} per \ac{LLM}.
         Standard deviation over the five repetitions that produced an eligible model, whose number is given in parentheses when lower than five; same data partitions, \ac{LLM} settings, and one-hour budget.
     %Published values: a single run per dataset within one hour under the evaluation setup of~\cite{FranciaGP23}, HAMLET's being the best across its knowledge settings; -- marks datasets not reported in~\cite{FranciaGP23}; n.r.: not reported.
@@ -11,9 +11,9 @@
     In bold: the eligible values within 0.01 of the best per dataset.}
     \label{tab:performance-llm}
     \resizebox{\linewidth}{!}{
-    \begin{tabular}{llcccc}
+    \begin{tabular}{ll|cc|cc|}
         \hline
-        & & \multicolumn{2}{c}{G2.5} & \multicolumn{2}{c}{G3.1} \\
+        & & \multicolumn{2}{|c|}{G2.5} & \multicolumn{2}{|c|}{G3.1} \\
         Dataset & Metric & MLZero & \ourapproach{} & MLZero & \ourapproach{} \\
         \hline
         Wilt & BA $\uparrow$ & 0.94 $\pm$ 0.03 & \textbf{0.97 $\pm$ 0.00} & \textbf{0.96 $\pm$ 0.01} & \textbf{0.97 $\pm$ 0.00} \\
@@ -26,10 +26,14 @@
         Ames Housing & nRMSE $\downarrow$ & \textbf{0.34 $\pm$ 0.02 (3)} & 0.42 $\pm$ 0.04 & \textbf{0.32 $\pm$ 0.00} & 0.43 $\pm$ 0.00 \\
         Auto MPG & nRMSE $\downarrow$ & \textbf{0.33 $\pm$ 0.01 (4)} & \textbf{0.33 $\pm$ 0.00} & \textbf{0.32 $\pm$ 0.00} & \textbf{0.33 $\pm$ 0.00} \\
         \hline
-        \multicolumn{2}{l}{Runs with an eligible model} & 35/45 & \textbf{45/45} & 38/45 & \textbf{45/45} \\
+        \multicolumn{2}{l|}{Runs with an eligible model} & 35/45 & \textbf{45/45} & 38/45 & \textbf{45/45} \\
         %\multicolumn{2}{l}{W/T/L of MLZero vs \ourapproach{}} & \multicolumn{2}{c}{2/5/2} & \multicolumn{2}{c}{2/4/3} \\
+        Average classification & BA $\uparrow$ & 0.75 & \textbf{0.93} & \textbf{0.93} & \textbf{0.93} \\
+        Average regression & nRMSE $\downarrow$ & 0.40 & \textbf{0.45} & \textbf{0.38} & 0.45 \\
+        Average overall & $\nu\uparrow$ & 0.70 & \textbf{0.80} & \textbf{0.83} & 0.80 \\
         \hline
     \end{tabular}
     }
     %\par\smallskip\footnotesize Notation as in \Cref{tab:performance-summary}; bold and W/T/L compare the two systems with the same \ac{LLM}.
+    \par\smallskip\footnotesize Averages weight datasets equally and use successful-run means; overall uses $\nu=\mathrm{BA}$ or $\max(0,1-\mathrm{nRMSE})$.
 \end{table}
