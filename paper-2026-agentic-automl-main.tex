@@ -1161,13 +1161,13 @@ We vary the planner and executor safeguards and the specification detail. \Cref{
 
 \input{tables/resources-gov1}
 
-\noindent \Cref{fig:ablation-radar} summarises the results. For No CSP and No semantic retry, we statically check each winning pipeline's components, ordering, and hyper-parameter values against the reference specification. A confirmed violation sets that winner's $\nu$ to zero ($^*$ symbol in \Cref{tab:variation-resources}). Reliability counts every run with an eligible winner.
+\noindent \Cref{fig:ablation-radar} summarises the results. For No CSP and No semantic retry, we statically check each winning pipeline's components, ordering, and hyper-parameter values against the reference specification. A confirmed violation sets that winner's $\nu$ to zero ($^*$ symbol in \Cref{tab:variation-resources}). Figure~\ref{fig:ablation-radar} reports reliability as the percentage of runs with an eligible winner, using the counts in \Cref{tab:variation-resources}.
 
 \paragraph{No CSP (i.e., plain LLM)}
-We disable specification-constrained planning and let the \ac{LLM} propose a single plan from the dataset and task description, without the specification or solver. Of 45 winners, 35 have a detected specification violation. The adjusted score is 0.19.
+We disable specification-constrained planning and let the \ac{LLM} propose a single plan from the dataset and task description, without the specification or solver. The audit detects violations in 35 of the 45 selected winners, leaving 10 eligible winners. The adjusted score is 0.19.
 
 \paragraph{No semantic retry}
-The executor skips regeneration after a failed semantic check, so rejected code may be executed. Of 45 winners, 20 have a detected specification violation. The adjusted score is 0.49.
+The executor skips regeneration after a failed semantic check, so rejected code may be executed. The audit detects violations in 20 of the 45 selected winners, leaving 25 eligible winners. The adjusted score is 0.49.
 
 \paragraph{No runtime retry}
 The executor abandons a pipeline after its first runtime error. We record 100 completed pipelines and 1235 runtime failures, and 35 of 45 runs produce an eligible winner.
@@ -1175,14 +1175,14 @@ The executor abandons a pipeline after its first runtime error. We record 100 co
 \begin{figure}[t]
 \centering
 \includegraphics[width=.8\linewidth]{figures/campaign/ablation-radar}
-    \caption{G3.1 ablations. Reliability counts runs with an eligible winner. Asterisks mark variants whose predictive score assigns zero to winners with a detected specification violation. Cross-\ac{LLM} consistency uses both models.}
+    \caption{\ourapproach{} (G3.1) ablations. Reliability is the percentage of runs with an eligible winner in \Cref{tab:variation-resources}. Asterisks mark variants whose predictive score assigns zero to winners with a detected specification violation. Cross-\ac{LLM} consistency uses both models (G3.1 and G2.5).}
     \label{fig:ablation-radar}
 \end{figure}
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=.8\linewidth]{figures/campaign/specification-radar}
-    \caption{G3.1 results for the specification variants. Cross-\ac{LLM} consistency uses both models.}
+    \caption{\ourapproach{} (G3.1) results for the specification variants. Cross-\ac{LLM} consistency uses both models (G3.1 and G2.5).}
     \label{fig:specification-radar}
 \end{figure}
 
@@ -1205,12 +1205,6 @@ Specific specifications reduce mean wall time from 36.6 to 23.2 minutes with G2.
 \paragraph{Answer to \ref{rq3}}
 In the G3.1 ablations, runtime retry helps more runs produce a model. The variants without constrained planning or semantic retry produce winners with detected specification violations. Specification detail changes the number of admissible plans and the time spent searching.
 
-\subsection{Discussion and limitations}\label{subsec:overall-discussion}
-
-The G3.1 ablations assess planning and retry safeguards. The audit checks structural and hyper-parameter compliance. Predictive scores are conditional on producing an eligible model except where a failure or compliance penalty is stated.
-
-A positive semantic judgement does not establish code correctness,
-and logged explanations do not establish model-level explainability.
 
 \section{Conclusion and Future Work}
 \label{sec:conclusion}

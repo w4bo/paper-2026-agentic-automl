@@ -2,12 +2,12 @@
 % Updated by tables/update_resources_gov.py; G2.5 remains commented out.
 \begin{table}[t]
     \centering
-    \caption{G3.1 ablation and specification variants. Eligible counts runs with an eligible winner (i.e., no semantic and budget violations). The next three columns count completed, failed, and timed-out pipeline records.}
+    \caption{G3.1 ablation and specification variants. Eligible counts runs with an eligible winner (i.e., no semantic and budget violations) out of 5 runs per 9 datasets. The next three columns count completed, failed, and timed-out pipeline records. Finally, $\nu$ is the average predictive performance.}
     \label{tab:variation-resources}
     \footnotesize
     \setlength{\tabcolsep}{2pt}
     \resizebox{\linewidth}{!}{
-    \begin{tabular}{l|c|c|c|c|c|}
+    \begin{tabular}{l|c|ccc|c|}
         \hline
         Configuration & Eligible $\uparrow$ & \#Pip. Compl. $\uparrow$  & \#Pip. Failed $\downarrow$ & \#Pip. TO $\downarrow$ & $\nu \uparrow$ \\
         \hline
