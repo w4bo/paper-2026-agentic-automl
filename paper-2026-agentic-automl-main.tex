@@ -325,7 +325,9 @@ rather than to post-hoc explanations of individual model predictions.}
 the three problems define what we call \emph{governed} \ac{AutoML}:
 automation that is flexible in what it can build,
 but whose behaviour is bounded by an explicit policy %
-and can be reconstructed and audited afterwards. %
+% GC: W7 says logging != demonstrated auditability; we claim what the architecture provides (records for inspection/audit), not that audits were performed
+and whose decisions and artefacts are recorded for later inspection and audit.
+%
 \Cref{fig:research-line} summarises how we address them.
 An explicit specification encodes methodological knowledge (\ref{prob:knowledge-encoding}; \Cref{sec:specification-language});
 an agentic system operationalises it,
@@ -1122,14 +1124,22 @@ Future works will focus on addressing the current limitations of \ourapproach{},
 including both conceptual and technical aspects.
 
 \add{On the conceptual side,
-we intend to (i) enforce more deterministic validation without only relying on LLM-as-a-judge solution and (ii) automate the writing of the specification itself,
-with agents that derive it from documentation, web resources, or experts.}
+we intend to
+(i) enforce more deterministic validation without only relying on LLM-as-a-judge solution,
+(ii) automate the writing of the specification itself,
+with agents that derive it from documentation, web resources, or experts,
+% GC: W7 asks for an audit/replay study and for an evaluation of explanations; we defer both here
+and
+(iii) evaluate the inspectability and auditability of the approach.}
 
 On the technical side,
 a single provider (Google) and few models (\add{G2.5 and G3.1}) have been used.
+%
 The integration of newer models and providers is straightforward in the current implementation,
 and it is worth addressing,
-\add{although our results show that G2.5 and G3.1 behave similarly within \ourapproach{} (the ablation reports G3.1 only for brevity).}
+\add{although our results show that G2.5 and G3.1 behave similarly within \ourapproach{}
+(the ablation reports G3.1 only for brevity).}
+%
 In particular:
 \begin{inlinelist}
     \item it would allow for a wider evaluation of the system's capabilities across different \acp{LLM},
@@ -1146,8 +1156,18 @@ or by restructuring how conversations are organised to minimise redundant inform
 Optimistically,
 tokens can be reduced without affecting the quality of generated pipelines.
 
-Our experiments also point to specific improvements of the \textbf{pipeline executor} and of the \textbf{pipeline planner}:
-\add{more deterministic checks of the generated code and of the dataset conditions, rather than relying mainly on the \ac{LLM} as a judge.}
+% GC: already mentioned in the point above
+% Our experiments also point to specific improvements of the \textbf{pipeline executor} and of the \textbf{pipeline planner}:
+% \add{more deterministic checks of the generated code and of the dataset conditions, rather than relying mainly on the \ac{LLM} as a judge.}
+
+% GC: final future work: user experience and human-in-the-loop, towards interactive usage (long-term goal)
+\add{Finally, we plan to improve the user experience of \ourapproach{}.
+Beyond the user interface,
+we aim to support human-in-the-loop usage,
+letting users who wish to do so inspect the generated code, edit it, and re-run specific pipelines after manual changes.
+Further research is also needed to let \acp{LLM} provide users with useful insights and explanations.
+Combined with editing the specification and devising it semi-automatically (point (ii) above),
+these features would enable an interactive usage of \ourapproach{}, which is a long-term goal of ours.}
 
 \section*{Acknowledgement}
 
