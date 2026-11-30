@@ -78,9 +78,9 @@ LLMs\sep
 	\centering
 	\includegraphics[width=\linewidth]{figures/agentic-automl-research-line.png}
 	\caption{
-		Overview of \ourapproach{}: (i) data scientists encode their \ac{ML} knowledge in a structured specification, to feed the agentic system,
-		(ii) agents (in blue), using LLM as a service, can optionally read and extend the specification, and
-		(iii) agents (in green) exploit the full specification to generate end-to-end \ac{ML} code leveraging well-known \ac{ML} libraries as tools..
+		In \ourapproach{}, data scientists encode their \ac{ML} knowledge in a structured specification.
+		The agents shown in green use that specification to plan, generate, and execute \ac{ML} pipelines.
+		The blue agent illustrates future work on automated specification authoring.
 	}
 	\label{fig:research-line}
 \end{figure*}
@@ -367,8 +367,8 @@ The file comprises four main sections:
 and
 \texttt{budgets}.
 
-\add{\Cref{lst:spec-steps,lst:spec-ordering,lst:spec-constraints,lst:spec-budgets} form a small working example:
-steps are ordered from imputation to modelling,
+\add{\Cref{lst:spec-steps,lst:spec-ordering,lst:spec-constraints,lst:spec-budgets} show illustrative specification excerpts.
+In these excerpts, steps are ordered from imputation to modelling,
 classification and regression exclude each other,
 \texttt{knn} requires normalisation and feature preparation,
 a categorical target named like \texttt{class} requires classification,
