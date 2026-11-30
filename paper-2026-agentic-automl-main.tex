@@ -829,7 +829,10 @@ Following the HAMLET protocol~\cite{FranciaGP23}, all competitors use the same t
 Candidates are fitted on the training folds and scored on the held-out fold, and pipeline and hyper-parameter selection use these validation scores.
 We report the cross-validation scores used for model selection. An independent test set can be used to evaluate the selected pipeline.
 
-For each of the nine datasets, we execute five runs per configuration and \ac{LLM}, with the same seed in every repetition so that \ac{LLM} responses can vary under fixed inputs and settings.
+For each of the nine datasets, we execute five runs per configuration and \ac{LLM}.
+% GC: seed policy per author statement (R1.7): fixed seed for LLM-based systems, varying seeds for conventional ones
+For the \ac{LLM}-based systems (\ourapproach{} and MLZero), the seed is the same in every repetition, so that the variability reflects \ac{LLM} generation under fixed inputs and settings;
+for the conventional systems (HAMLET and FLAML), the seed changes across repetitions.
 Each \ourapproach{} run is capped at 30 pipeline iterations and one hour of computation.
 A pipeline is eligible if it completes within the run budget with a finite score and passes the applicable checks for conformity to its specification-derived plan.
 MLZero has no specification plan, so eligibility uses the budget and score criteria.

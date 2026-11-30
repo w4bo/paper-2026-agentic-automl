@@ -70,7 +70,7 @@
 
 Dear Editor and Reviewers,
 
-thank you for your careful and constructive reviews.
+we thank the Reviewers for their careful and constructive reviews.
 They led us to a substantial revision, whose main changes are the following.
 \begin{itemize}
   \item The paper is reframed around \emph{governed} agentic AutoML:
@@ -87,7 +87,7 @@ They led us to a substantial revision, whose main changes are the following.
   (ablations of CSP-based planning, semantic retry, and runtime retry, plus three levels of specification detail).
   \item Claims on explainability and interactive human refinement have been removed or turned into future work.
 \end{itemize}
-Below, we report your comments and our responses, organised by reviewer and comment.
+Below, we report the Reviewers' comments and our responses, organised by reviewer and comment.
 Section, table, and figure numbers refer to the revised manuscript.
 
 \section*{Reviewer 1}
@@ -106,7 +106,7 @@ We agree, and we rebuilt the evaluation around three research questions, each wi
 Each research question ends with an explicit answer.
 The headline claims now match these measurements:
 the introduction lists the governance requirements that RQ2 operationalises,
-and the unmeasured claims you quote (repositioning automation, iterative refinement, data-centricity) have been removed from the title, abstract, and contributions.
+and the unmeasured claims quoted in this comment (repositioning automation, iterative refinement, data-centricity) have been removed from the title, abstract, and contributions.
 }{
 New title and abstract; revised introduction and conclusion;
 Section~\mref{sec:experimental-evaluation} restructured around RQ1--RQ3, with metric definitions (Section~\mref{subsec:governance-analysis}) and limitations (Section~\mref{subsec:limitations}).
@@ -118,19 +118,32 @@ A generic LLM-coding-agent loop on the same Gemini backbones and the same datase
 The authors specifically argue small Gemini models suffice for AGE-ML; the natural follow-up "does a generic agent on the same model fail or underperform?" is the single most weakening absence.
 \end{reviewcomment}
 \reviewresponse{
-We added MLZero (NeurIPS 2025), an open-source agentic system that generates, runs, and debugs code end to end.
-It is executed with the same two Gemini LLMs, on the same datasets and folds, with the same budget and five runs per dataset.
-Section~\mref{subsec:performance-comparison} explains the choice: among the peer-reviewed agentic systems we discuss, it automates the whole pipeline,
-can be run with the same LLMs, and reports the strongest published results.
-The answer to your question is now measured.
-With the same LLMs, MLZero produces no eligible model in 17 of 90 runs, against none for \ourapproach{} (Table~\mref{tab:governance}),
-and its average predictive performance changes markedly with the LLM (0.70 with G2.5, 0.83 with G3.1),
-whereas that of \ourapproach{} is 0.80 with both (Section~\mref{subsec:performance-comparison}).
-MLZero does score better on some datasets, which we report (Tables~\mref{tab:performance-summary}--\mref{tab:performance-llm}).
-We also state that this is a system-level comparison, since the two systems differ in search strategy, estimator families, and deadline handling (Section~\mref{subsec:governance-analysis}).
+We agree, and the revision answers the question raised in this comment in two complementary ways.
+
+\emph{A generic agent on the same LLMs.}
+We added MLZero (NeurIPS 2025), an open-source agentic system that generates, runs, and debugs code end to end,
+and we run it with the same two Gemini LLMs, datasets, folds, and budget as \ourapproach{}, five times per dataset;
+Section~\mref{subsec:performance-comparison} motivates this choice.
+On the same LLMs, MLZero fails more often: it yields no eligible model in 17 of 90 runs, against none for \ourapproach{}.
+It also depends more on the LLM: its average predictive performance is 0.70 with G2.5 and 0.83 with G3.1,
+whereas that of \ourapproach{} is 0.80 with both.
+Finally, it explores 2--4 alternatives per run, against about 22 for \ourapproach{}.
+MLZero scores better on some datasets, and we report it (Tables~\mref{tab:performance-summary}--\mref{tab:governance}).
+
+\emph{The same LLM without our planning.}
+In the No CSP ablation, the LLM plans the pipeline directly from the specification, while the rest of \ourapproach{} is unchanged.
+Only 10 of 45 runs then yield an eligible model, against 45 with symbolic planning,
+and 35 selected winners violate the specification although it is in the prompt (Section~\mref{subsubsec:ablation}, Table~\mref{tab:variation-resources}).
+
+Together, these results support the claim mentioned by the reviewer:
+small LLMs suffice when the architecture, rather than the LLM, takes charge of planning and execution control.
+% GC: MLZero comparison is system-level (Sec. 6.3 says so); No CSP keeps executor, retries, and judge, so it is not a generic agent -- framed as complementary, not as the requested baseline.
 % GC: no minimal generic scaffold (e.g. AIDE) is run; MLZero is the stronger and peer-reviewed choice, so we do not mention the alternative.
 }{
-Sections~\mref{subsec:experimental-design}--\mref{subsec:governance-analysis}: MLZero setup, rationale, results (Tables~\mref{tab:performance-summary}--\mref{tab:governance}, Figure~\mref{fig:governance-radar}), and discussion of the comparison.
+Section~\mref{subsec:experimental-design} (MLZero setup);
+Section~\mref{subsec:performance-comparison} (rationale and predictive performance, Tables~\mref{tab:performance-summary}--\mref{tab:performance-llm});
+Section~\mref{subsec:governance-analysis} (reliability, consistency, exploration, Table~\mref{tab:governance} and Figure~\mref{fig:governance-radar});
+Section~\mref{subsubsec:ablation} (No CSP).
 }
 
 \begin{reviewcomment}{R1.3}
@@ -200,7 +213,7 @@ No-spec, no-CSP (LLM proposes from spec directly), no-validation.
 \reviewresponse{
 Section~\mref{subsec:safeguards} adds the requested study, changing one factor at a time with respect to the reference configuration.
 \begin{itemize}
-  \item \emph{No CSP}, as you suggested, lets the LLM propose the plan directly from the specification, without the solver.
+  \item \emph{No CSP}, as suggested in this comment, lets the LLM propose the plan directly from the specification, without the solver.
   Although the LLM is given the specification, 35 of the 45 selected winners violate it.
   \item \emph{No semantic retry} executes code even when the judge rejects it, i.e.\ it removes validation from the loop:
   20 of 45 winners violate the specification.
@@ -225,20 +238,22 @@ At least n >= 3 seeds with mean +-SD, and a paired test or win/loss tally.
 \reviewresponse{
 Every configuration is now run five times per dataset and LLM, and all tables report mean $\pm$ standard deviation,
 together with the number of runs producing an eligible model.
-We keep the seed fixed across repetitions on purpose:
-the variability then comes from the sources you mention (LLM generation and the resulting retry paths)
-rather than from different data partitions.
+For the LLM-based systems (\ourapproach{} and MLZero), we keep the seed fixed across repetitions on purpose,
+to assess their stability with respect to LLM generation:
+the variability then comes from the sources mentioned in this comment (stochastic generation and the resulting retry paths).
+% rather than from different data partitions.
+For the conventional systems (HAMLET and FLAML), the seed changes across repetitions.
 Section~\mref{subsec:governance-analysis} turns this variability into a metric, score repeatability, which is above 99 for \ourapproach{} with both LLMs.
 Differences are highlighted only beyond a stated threshold (0.01),
 and Section~\mref{subsec:limitations} states that five repetitions do not support significance tests,
 so we avoid claims that would require them.
-% GC: no distinct-seed runs, no paired test, no W/T/L tally (the W/T/L row of Table 2 is commented out); not mentioned.
+% GC: no distinct-seed runs for LLM-based systems, no paired test, no W/T/L tally (the W/T/L row of Table 2 is commented out); not mentioned.
 }{
 Section~\mref{subsec:experimental-design} (repetition policy); Tables~\mref{tab:performance-summary}--\mref{tab:variation-resources} (mean $\pm$ SD and eligible runs); Section~\mref{subsec:governance-analysis} (score repeatability); Section~\mref{subsec:limitations} (limits of inference).
 }
 
 \begin{reviewcomment}{R1.8}
-The combination pf YAML spec + CSP-checked admissibility + LLM code generation is properly engineered,
+The combination of YAML spec + CSP-checked admissibility + LLM code generation is properly engineered,
 but the broader idea of symbolic constraints over LLM generation isn't new, and the closest neighbours
 (HAMLET, MLZero, AutoML-Agent) are already cited.
 The novelty is the specific substrate: a declarative YAML spec compiled into a finite-domain CSP.
@@ -246,7 +261,7 @@ That could be reasonable contribution for a journal, provided the substrate is s
 which is precisely what the missing ablations and same-backbone baseline would establish.
 \end{reviewcomment}
 \reviewresponse{
-We agree with this characterisation of the contribution, and the revision provides both pieces of evidence you mention.
+We agree with this characterisation of the contribution, and the revision provides both pieces of evidence mentioned by the reviewer.
 The ablations show that the substrate matters:
 without the solver, the LLM violates the specification in most runs even when the specification is in its prompt,
 and runtime repair is needed for every run to produce a model (Section~\mref{subsec:safeguards}).
@@ -295,7 +310,7 @@ since the differences between the two models are attributed to a factor that is 
 If the recomputed results confirm that exploration does not explain the gap, saying so plainly would be an informative and credible result in its own right.
 \end{reviewcomment}
 \reviewresponse{
-Thank you for this careful analysis: we agree with it, and we removed both the flawed selection step and the interpretation built on it.
+We thank the reviewer for this careful analysis: we agree with it, and we removed both the flawed selection step and the interpretation built on it.
 The evaluator now selects pipelines and hyper-parameters on validation scores only;
 when an independent test set is available, selection is frozen before it is accessed,
 and only the selected model is evaluated on it, once (Sections~\mref{subsec:pipeline-execution}--\mref{subsec:evaluation-model-selection}).
@@ -304,7 +319,7 @@ To compare with HAMLET under its own protocol, these follow its ten-fold cross-v
 applied identically to all systems:
 the reported scores are those of the model selected by each system, on the folds used for selection,
 as stated in Section~\mref{subsec:experimental-design}, in the caption of Table~\mref{tab:performance-summary}, and among the limitations (Section~\mref{subsec:limitations}).
-As you anticipated, exploration does not explain the earlier gap:
+As the reviewer anticipated, exploration does not explain the earlier gap:
 with five repetitions, \ourapproach{} reaches the same average performance with both LLMs (0.80), and explores a similar share of alternatives with them (Table~\mref{tab:governance}).
 The paper no longer attributes performance differences to exploration, which is now reported only as a governance property.
 The original results remain in supplementary \sref{sec:historical-campaign}, with their protocol.
@@ -338,12 +353,12 @@ All baselines are now executed under the same protocol as \ourapproach{}: same f
   so that both systems search the same space;
   as HAMLET supports classification only, it runs on the six classification datasets.
   \item \emph{FLAML} is added as a second conventional AutoML system.
-  \item \emph{MLZero}, which you indicate as the closest alternative in spirit, is the agentic baseline.
+  \item \emph{MLZero}, which this comment indicates as the closest alternative in spirit, is the agentic baseline.
   It runs with the same two LLMs as \ourapproach{}, and Section~\mref{subsec:performance-comparison} explains why we chose it.
 \end{itemize}
 Kaggle notebooks are no longer used.
 For regression, we report the RMSE on the original target scale, normalised by that of a baseline predicting the training-fold mean (Section~\mref{subsec:performance-comparison}):
-this answers your question on Ames Housing and makes scores comparable across datasets.
+this answers the question on Ames Housing raised in this comment and makes scores comparable across datasets.
 }{
 Sections~\mref{subsec:experimental-design}--\mref{subsec:governance-analysis} and Tables~\mref{tab:performance-summary}--\mref{tab:governance}; Kaggle baselines and the feature table removed; supplementary \sref{sec:historical-campaign} for the superseded results.
 % GC: no auto-sklearn/AutoGluon (HAMLET + FLAML = two conventional baselines); no AIDE (not peer-reviewed, cf. rationale in 6.2); no token budget declared for MLZero. None mentioned.
@@ -362,19 +377,19 @@ the final predictive performance, and the time and monetary cost.
 This is the experiment that gives meaning to the specification language, and I would expect it to produce the strongest result in the paper.
 \end{reviewcomment}
 \reviewresponse{
-We ran the experiment you describe (Section~\mref{subsubsec:specification-detail}).
+We ran the experiment described in this comment (Section~\mref{subsubsec:specification-detail}).
 Besides the general-purpose specification, we use a \emph{poor} one, without the constraints on specific operators,
 and \emph{specific} ones, which encode data-science knowledge as rules on each dataset's characteristics
 (e.g.\ feature selection only above 20 features, rebalancing only above an imbalance ratio of 1.5).
 Budgets, hyper-parameter grids, and step ordering are unchanged, and each configuration runs five times on all nine datasets.
-We report the quantities you list:
+We report the quantities it lists:
 \begin{itemize}
   \item \emph{admissible space}: 1080--3915 plans (poor), 272--815 (general), and 16--184 (specific);
   \item \emph{generated and executed pipelines}: completed, failed, and timed-out pipelines, and runs with an eligible model (Table~\mref{tab:variation-resources});
   \item \emph{predictive performance}: an average $\nu$ of 0.77 (poor), 0.80 (general), and 0.80 (specific);
   \item \emph{time}: the specific specifications cut mean wall time by 37--43\% with both LLMs.
 \end{itemize}
-As you expected, this is a strong result:
+As the reviewer expected, this is a strong result:
 richer knowledge shrinks the admissible space from hundreds or thousands of plans to at most 184, and saves time without losing predictive performance,
 whereas the poor specification is slightly worse.
 }{
@@ -397,11 +412,11 @@ Or a task based evaluation testing whether the explanation lets a practitioner l
 If none of these is feasible within the revision period, the claim should be removed from the abstract, from the list of contributions and from Section 6
 \end{reviewcomment}
 \reviewresponse{
-We followed your last option.
+We followed the last option suggested in this comment.
 Explanation quality is no longer an evaluation axis, nor a claim of the abstract or of the contributions.
 Section~\mref{sec:problem-statement-and-assumptions} clarifies that, in this paper, explanation means traceability and natural-language documentation of the pipeline-generation process,
 not explanation of model predictions, and Section~\mref{subsec:pipeline-execution} states that the generated explanations are not evaluated.
-The evaluation methods you suggest are a valuable plan for future work:
+The evaluation methods suggested by the reviewer are a valuable plan for future work:
 Section~\mref{subsec:future-works} now includes an evaluation of auditability and of the usefulness of explanations with independent evaluators.
 The example explanation remains in supplementary \sref{sec:prompts-and-artefacts}, for illustration only.
 }{
