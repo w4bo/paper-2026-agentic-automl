@@ -833,7 +833,14 @@ For the No CSP and No semantic retry ablations, \Cref{tab:variation-resources} a
 \input{tables/performance-g31}
 
 We compare with the conventional \ac{AutoML} systems HAMLET~\cite{FranciaGP23} and FLAML~\cite{DBLP:conf/mlsys/0001WWZ21}, and with MLZero~\cite{DBLP:journals/corr/abs-2505-13941}, run with both \acp{LLM}.
-All competitors are executed under the same protocol as \ourapproach{}: same data splits, metrics, and one-hour and 30-iteration budget, with five runs per dataset.
+%
+Among the peer-reviewed agentic systems discussed in \Cref{subsec:agentic-ai-for-controlled-automation},
+we select MLZero because it automates the whole pipeline, is open source, can be run with the same \acp{LLM} as \ourapproach{},
+and reports the strongest published results.
+%
+All competitors are executed under the same protocol as \ourapproach{}:
+same data splits, metrics, and one-hour and 30-iteration budget, with five runs per dataset.
+%
 HAMLET, which supports classification only, is run on the six classification datasets with the operators, hyper-parameter domains, and constraints of the \ourapproach{} specification, and searches until the one-hour budget expires, without an iteration cap.
 We report balanced accuracy (BA, higher is better) for classification and normalised root mean squared error (nRMSE, lower is better) for regression. For average aggregation across datasets we use $\nu=\mathrm{BA}$ for classification and $\nu=\max(0,1-\mathrm{nRMSE})$ for regression.
 
@@ -889,6 +896,12 @@ whereas MLZero is better on Ames Housing with both \acp{LLM}, on California Hous
 All 90 runs of \ourapproach{} produce an eligible model, against 35 and 38 of 45 for MLZero,
 whose failed runs mostly end at the deadline without an exported model;
 e.g.\ in four G3.1 runs on California Housing the only generated program trains an AutoGluon ensemble without a time limit until the deadline.
+The comparison is at system level:
+the two systems differ in search strategy, estimator families, and deadline handling,
+and \ourapproach{} also benefits from the knowledge in its specification.
+Most MLZero failures stem from deadline handling:
+\ourapproach{} runs many trials and keeps the best model completed before the deadline (\Cref{subsec:evaluation-model-selection}),
+whereas a single MLZero program without a time limit may end without exporting any model.
 \ourapproach{} also evaluates about 22 alternatives per run, against 2--4 for MLZero.
 
 \paragraph{Answer to \ref{rq2}}
