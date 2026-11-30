@@ -48,7 +48,7 @@ synthesise executable -- and inspectable -- implementations,
 run them systematically,
 and
 record the decisions and artefacts produced during the process.
-\add{The empirical evaluation on different datasets and \acp{LLM} shows that \ourapproach{} produces stable and governed results 
+\add{The empirical evaluation on different datasets and \acp{LLM} shows that \ourapproach{} produces stable and governed results
 while retaining predictive performance aligned with the state-of-the art.
 Compared with (agentic) AutoML approaches,
 \ourapproach{} is reliable and consistent across \acp{LLM} and enables a much broader exploration.}
@@ -291,7 +291,7 @@ Such a language should let practitioners specify and revise:
     e.g., missing-value imputation, one-hot encoding, or model families;
     \item the corresponding hyper-parameters,
     e.g., imputation strategy or the value of $k$ in $k$-NN;
-    \item the conditions under which choices are required, forbidden, or preferable. 
+    \item the conditions under which choices are required, forbidden, or preferable.
     \add{For instance, a specification may require (i) imputation when missing values occur, while allowing a feature to be dropped when too many of its values are missing and imputing them would rely on insufficient observed information, and (ii) categorical encoding for learners expecting numerical inputs.}
 \end{itemize}
 
@@ -351,7 +351,10 @@ A specification defines
 a specification is \emph{policy as code}:
 a plain-text artefact that can be versioned, reviewed, and approved like any other configuration,
 and that bounds what the automation may build.
-Its structural parts -- steps, candidates, hyper-parameter domains, ordering, and require/forbid rules -- are enforced by construction.%
+Its structural parts
+-- steps, candidates, hyper-parameter domains, ordering, and require/forbid rules --
+are enforced by construction on the plans the automation may build;
+generated code is then checked against its plan (\Cref{sec:llm-as-a-judge}).%
 }
 
 We adopt a YAML-like syntax to keep specifications readable and extensible by practitioners, addressing problem~\ref{prob:knowledge-encoding},
@@ -614,7 +617,7 @@ fidelity of the generated code to these plans is checked separately (e.g. due to
 \label{subsec:pipeline-execution}
 
 \add{
-\Cref{fig:executor-state-machine} shows the control loop of the \textbf{pipeline executors}.	
+\Cref{fig:executor-state-machine} shows the control loop of the \textbf{pipeline executors}.
 For each admissible pipeline plan,
 each \textbf{pipeline executor} asks the \ac{LLM} to generate a parametric Python function, \texttt{train(X\_train, y\_train, X\_val, y\_val, ...)},
 that implements the planned candidates, in order,
@@ -681,7 +684,7 @@ and are not evaluated in this paper.}
 	The selected model is logged in \texttt{MLflow}'s standard model format,
 	the hand-off point to registry, serving, and monitoring infrastructure;
 	deployment is outside the scope of \ourapproach{}.
-	
+
 	\begin{figure}[t]
 		\centering\iftrackchanges\color{blue}\fi
 		\includegraphics[width=\linewidth]{figures/mlflow/nested-runs}
@@ -801,7 +804,7 @@ Candidates are fitted on the training folds and scored on the held-out fold, and
 We report the cross-validation scores used for model selection. An independent test set can be used to evaluate the selected pipeline.
 
 For each of the nine datasets, we execute five runs per configuration and \ac{LLM}, with the same seed in every repetition so that \ac{LLM} responses can vary under fixed inputs and settings.
-Each \ourapproach{} run is capped at 30 pipeline iterations and one hour of computation. 
+Each \ourapproach{} run is capped at 30 pipeline iterations and one hour of computation.
 A pipeline is eligible if it completes within the run budget with a finite score and passes the applicable checks for conformity to its specification-derived plan.
 MLZero has no specification plan, so eligibility uses the budget and score criteria.
 For the No CSP and No semantic retry ablations, \Cref{tab:variation-resources} also excludes winners with a violation found by the post-hoc specification check.
@@ -950,16 +953,38 @@ We vary the planner and executor safeguards and the specification detail. \Cref{
 
 \input{tables/resources-gov1}
 
-\noindent \Cref{fig:ablation-radar} summarises the results. For No CSP and No semantic retry, we statically check each winning pipeline's components, ordering, and hyper-parameter values against the reference specification. A confirmed violation sets that winner's $\nu$ to zero ($^*$ symbol in \Cref{tab:variation-resources}). Figure~\ref{fig:ablation-radar} reports reliability as the percentage of runs with an eligible winner, using the counts in \Cref{tab:variation-resources}.
+\noindent
+\Cref{fig:ablation-radar} summarises the results.
+%
+For No CSP and No semantic retry,
+a post-hoc specification check statically compares each winning pipeline's components, ordering, and hyper-parameter values
+with the reference specification.
+%
+A detected violation sets that winner's $\nu$ to zero
+($^*$ symbol in \Cref{tab:variation-resources}).
+%
+\Cref{fig:ablation-radar} reports reliability as the percentage of runs with an eligible winner,
+using the counts in \Cref{tab:variation-resources}.
 
 \paragraph{No CSP (i.e., plain LLM)}
-We disable specification-constrained planning and let the \ac{LLM} propose a single plan from the dataset and task description, without the specification or solver. The audit detects violations in 35 of the 45 selected winners, leaving 10 eligible winners. The adjusted score is 0.19.
+We disable specification-constrained planning and let the \ac{LLM} propose a single plan from the dataset and task description,
+without the specification or solver.
+%
+The post-hoc check detects violations in 35 of the 45 selected winners, leaving 10 eligible winners.
+%
+The adjusted score is 0.19.
 
 \paragraph{No semantic retry}
-The executor skips regeneration after a failed semantic check, so rejected code may be executed. The audit detects violations in 20 of the 45 selected winners, leaving 25 eligible winners. The adjusted score is 0.49.
+The executor skips regeneration after a failed semantic check, so rejected code may be executed.
+%
+The post-hoc check detects violations in 20 of the 45 selected winners, leaving 25 eligible winners.
+%
+The adjusted score is 0.49.
 
 \paragraph{No runtime retry}
-The executor abandons a pipeline after its first runtime error. We record 100 completed pipelines and 1235 runtime failures, and 35 of 45 runs produce an eligible winner.
+The executor abandons a pipeline after its first runtime error.
+%
+We record 100 completed pipelines and 1235 runtime failures, and 35 of 45 runs produce an eligible winner.
 
 \begin{figure}[t]
 \centering
@@ -1000,7 +1025,7 @@ The reported cross-validation scores were used for model selection. We report no
 Five repetitions with a fixed seed and temperature do not support significance tests,
 and results on nine tabular datasets, with MNIST\_784 flattened, may not generalise to other data types.
 We use two \acp{LLM} from a single provider, and the ablation is reported for G3.1 only.
-The specification check of winning pipelines is static: it verifies structure and hyper-parameters, not behaviour,
+The post-hoc specification check of winning pipelines is static: it verifies structure and hyper-parameters, not behaviour,
 so the absence of detected violations does not prove that a pipeline is correct.
 Finally, the governance metrics depend on our definitions, e.g.\ the reference of 30 alternatives per run,
 and we do not analyse the cost of \ac{LLM} usage.
