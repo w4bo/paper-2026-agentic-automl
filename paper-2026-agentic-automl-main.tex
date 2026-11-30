@@ -857,11 +857,31 @@ whereas MLZero is better on Ames Housing with both \acp{LLM}, on California Hous
 
 \subsection{Operational governance (\ref{rq2})}\label{subsec:governance-analysis}\label{subsec:effectiveness-analysis}
 
+We measure the governance requirements stated in the introduction with four run-level metrics,
+computed for \ourapproach{} and MLZero over 45 runs per \ac{LLM} and scaled to 0--100
+(higher is better):
+%
 \begin{itemize}[leftmargin=*,itemsep=0pt]
-    \item \emph{Reliability} is $100$ times the share of runs that produce an eligible model.
-    \item \emph{Repeatability} measures score dispersion among successful runs. It is $100\max(0,1-2\bar\sigma)$, where $\bar\sigma$ is the average population standard deviation across datasets with $n\geq2$ successful runs. %
-    \item \emph{Cross-\ac{LLM} consistency} is $100(1-\bar\Delta)$, where $\bar\Delta$ averages the absolute difference between the two \acp{LLM} across the nine datasets. For each dataset and \ac{LLM}, we multiply the mean $\nu$ over successful runs by $n/5$, assigning zero to runs without an eligible model.
-    \item \emph{Explored alternatives} is $100$ times the average number of alternatives evaluated successfully per run divided by the budget (30 iterations). This metric counts distinct alternatives with a successful evaluation per run.
+    \item \emph{Reliability} is $100$ times the share of runs that produce an eligible
+    (cf. \Cref{subsubsec:evaluation-protocol}) model.
+    %
+    % GC: renamed "Repeatability" -> "Score repeatability" (also in the table) to match the intro and what is measured; W6 notes similar scores may come from different pipelines
+    \item (Score) \emph{repeatability} measures score dispersion among successful runs.
+    %
+    It is $100\max(0,1-2\bar\sigma)$,
+    where $\bar\sigma$ is the average population standard deviation across datasets with $n\geq2$ successful runs.
+    %
+    \item \emph{Cross-\ac{LLM} consistency} is $100(1-\bar\Delta)$,
+    where $\bar\Delta$ averages the absolute difference between the two \acp{LLM} across the nine datasets.
+    %
+    For each dataset and \ac{LLM},
+    we multiply the mean $\nu$ over successful runs by $n/5$,
+    assigning zero to runs without an eligible model.
+    %
+    \item \emph{Explored alternatives} is $100$ times the average number of alternatives evaluated successfully per run
+    divided by the budget (30 iterations).
+    %
+    This metric counts distinct alternatives with a successful evaluation per run.
 \end{itemize}
 
 \Cref{tab:governance} reports the metrics. \Cref{fig:governance-radar} also shows average predictive performance $\nu$.
