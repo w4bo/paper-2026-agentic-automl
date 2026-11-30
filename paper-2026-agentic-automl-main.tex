@@ -73,6 +73,7 @@ LLMs\sep
 \acresetall
 
 \section{Introduction}
+\label{sec:introduction}
 
 \begin{figure*}%
 	\centering
@@ -325,7 +326,7 @@ rather than to post-hoc explanations of individual model predictions.}
 the three problems define what we call \emph{governed} \ac{AutoML}:
 automation that is flexible in what it can build,
 but whose behaviour is bounded by an explicit policy %
-% GC: W7 says logging != demonstrated auditability; we claim what the architecture provides (records for inspection/audit), not that audits were performed
+% GC: logging != demonstrated auditability; we claim what the architecture provides (records for inspection/audit), not that audits were performed
 and whose decisions and artefacts are recorded for later inspection and audit.
 %
 \Cref{fig:research-line} summarises how we address them.
@@ -784,7 +785,11 @@ The experiments address three research questions.
 \input{tables/datasets-gov}
 
 \paragraph{Reference configuration}
-The reference configuration of \ourapproach{} uses a general-purpose specification defining candidate operators, hyper-parameter domains, and pipeline constraints, with eight workers, \ac{CSP}-based planning and both semantic and runtime retries enabled.
+% GC: R1.4 asked to state that a single general-purpose specification is shared by all datasets (dataset-specific ones appear only in Sec. 6.4.2)
+The reference configuration of \ourapproach{} uses a single general-purpose specification,
+shared by all datasets,
+defining candidate operators, hyper-parameter domains, and pipeline constraints, with eight workers, \ac{CSP}-based planning and both semantic and runtime retries enabled.
+%
 The full implementation and specifications are available in the AGE-ML GitHub repository cited above.
 
 \paragraph{Software and environment}
@@ -844,7 +849,12 @@ All competitors are executed under the same protocol as \ourapproach{}:
 same data splits, metrics, and one-hour and 30-iteration budget, with five runs per dataset.
 %
 HAMLET, which supports classification only, is run on the six classification datasets with the operators, hyper-parameter domains, and constraints of the \ourapproach{} specification, and searches until the one-hour budget expires, without an iteration cap.
-We report balanced accuracy (BA, higher is better) for classification and normalised root mean squared error (nRMSE, lower is better) for regression. For average aggregation across datasets we use $\nu=\mathrm{BA}$ for classification and $\nu=\max(0,1-\mathrm{nRMSE})$ for regression.
+We report balanced accuracy (BA, higher is better) for classification and normalised root mean squared error (nRMSE, lower is better) for regression.
+% GC: definition inferred from figures/campaign/generate_radars.py (rmse_of_mean_predictor, normalise); answers R2.2's question on which RMSE is reported
+The nRMSE is the RMSE on the original target scale divided by that of a baseline predicting the mean target of the training folds,
+on the same folds.
+%
+For average aggregation across datasets we use $\nu=\mathrm{BA}$ for classification and $\nu=\max(0,1-\mathrm{nRMSE})$ for regression.
 
 \ourapproach{} is on par with the conventional systems (\Cref{tab:performance-summary}):
 it ties with the best on Texture, \ac{HAR}, and MNIST\_784, is better on Wilt, Madelon, and Auto MPG, and matches HAMLET on Adult, whereas FLAML is better on California and Ames Housing.
@@ -1004,6 +1014,7 @@ but plan fidelity is not guaranteed, since the judge accepts part of the deviati
 We vary the planner and executor safeguards and the specification detail. \Cref{tab:variation-resources} reports the G3.1 results.
 
 \subsubsection{Ablation}
+\label{subsubsec:ablation}
 
 \input{tables/resources-gov1}
 
@@ -1061,6 +1072,7 @@ We record 100 completed pipelines and 1235 runtime failures, and 35 of 45 runs p
 \end{figure}
 
 \subsubsection{Level of detail of the specification}
+\label{subsubsec:specification-detail}
 
 
 
@@ -1119,6 +1131,7 @@ the main contributions of this work are the following:
 \end{inlinelist}
 
 \subsection{Future Works}
+\label{subsec:future-works}
 
 Future works will focus on addressing the current limitations of \ourapproach{},
 including both conceptual and technical aspects.
@@ -1128,7 +1141,6 @@ we intend to
 (i) enforce more deterministic validation without only relying on LLM-as-a-judge solution,
 (ii) automate the writing of the specification itself,
 with agents that derive it from documentation, web resources, or experts,
-% GC: W7 asks for an audit/replay study and for an evaluation of explanations; we defer both here
 and
 (iii) evaluate the inspectability and auditability of the approach.}
 

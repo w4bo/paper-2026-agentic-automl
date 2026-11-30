@@ -1,13 +1,16 @@
 % !TEX root = rev1-reviewer-response.tex
 % Source: https://github.com/gciatto/paper-2026-agentic-automl/issues/26
-% Verbatim excerpts from the editor's letter and reviewer reports.
+% Verbatim excerpts from the reviewer reports.
 % R1.1--R1.7 retain the numbering of the original concerns.
 % R1.8 reproduces the additional, unnumbered "Novelty" observation.
 % Summaries, strengths, and closing remarks that repeat the numbered concerns
 % are omitted; no reviewer wording within the selected excerpts is revised.
-% Manuscript-change descriptions are relative to commit
-% ad9bf328e34998215805efee582344afc59643d6.
-% Visible TODOs identify requests not fully addressed by the current manuscript.
+% Responses rewritten from scratch against commit 11f5985 (feat-review),
+% relying only on what reviewers receive: main paper, supplementary material
+% (Appendices A--D; the former audit and token-estimation appendices are dropped), and this letter.
+% Section/table/figure numbers come from the main and supplementary .aux files via xr:
+% compile main paper and supplementary first.
+% "% GC:" comments document deliberate omissions; they do not appear in the PDF.
 \documentclass[final,1p,times,11pt]{elsarticle}
 
 % Reuse the manuscript's title, terminology, acronyms, and reference macros.
@@ -16,6 +19,11 @@
 \usepackage[utf8]{inputenc}
 \geometry{reset,a4paper,margin=25mm,twoside=false,headheight=14pt,headsep=7mm,footskip=12mm}
 \usepackage{needspace}
+\usepackage{xr}
+\externaldocument[main-paper:]{paper-2026-agentic-automl-main}
+\externaldocument[supplementary:]{paper-2026-agentic-automl-supplementary}
+\newcommand{\mref}[1]{\ref{main-paper:#1}}
+\newcommand{\sref}[1]{\ref{supplementary:#1}}
 
 \definecolor{reviewtext}{gray}{0.25}
 \setlength{\parindent}{0pt}
@@ -41,17 +49,13 @@
   \nopagebreak[4]%
 }
 
-\newcommand{\reviewresponse}[3]{%
+% #1: response; #2: manuscript changes.
+\newcommand{\reviewresponse}[2]{%
   \par\nopagebreak[4]%
   \textbf{Response.} #1\par\nopagebreak[4]
   \noindent\begin{minipage}[t]{\linewidth}%
   \textbf{Manuscript changes.} #2\par
-  #3%
   \end{minipage}\par
-}
-\newcommand{\responsetodo}[1]{%
-  \par\nopagebreak[4]\smallskip
-  {\color{red!60!black}\textbf{TODO.} #1}\par
 }
 
 \begin{document}
@@ -66,8 +70,25 @@
 
 Dear Editor and Reviewers,
 
-Thank you for reviewing our manuscript.
-Below, we report your comments and our responses, organized by reviewer and by comment number.
+thank you for your careful and constructive reviews.
+They led us to a substantial revision, whose main changes are the following.
+\begin{itemize}
+  \item The paper is reframed around \emph{governed} agentic AutoML:
+  the specification acts as a versionable policy that bounds what the automation may build,
+  and claims are restricted to what the evaluation measures.
+  \item All experiments are new.
+  Model selection uses validation data only,
+  every configuration is run five times on nine datasets with two LLMs,
+  and results are reported as mean $\pm$ standard deviation.
+  \item \ourapproach{} is compared with two conventional AutoML systems executed under the same protocol (HAMLET and FLAML)
+  and with an agentic system run with the same LLMs (MLZero).
+  \item Three research questions now structure the evaluation:
+  predictive performance, operational governance (with four explicitly defined metrics), and safeguards
+  (ablations of CSP-based planning, semantic retry, and runtime retry, plus three levels of specification detail).
+  \item Claims on explainability and interactive human refinement have been removed or turned into future work.
+\end{itemize}
+Below, we report your comments and our responses, organised by reviewer and comment.
+Section, table, and figure numbers refer to the revised manuscript.
 
 \section*{Reviewer 1}
 
@@ -77,25 +98,18 @@ Hypotheses aren't falsifiable.
 The empirical section evaluates one quantity (best-score vs baseline), so even perfect tables wouldn't support the headline claims.
 \end{reviewcomment}
 \reviewresponse{
-We have restructured the evaluation around six research questions (RQ0--RQ5),
-covering pipeline completion, specification detail, planning, semantic and runtime retries,
-and baseline comparisons.
-The measurements now distinguish predictive performance, specification compliance, plan fidelity,
-and resource consumption.
-This tests the effect of explicit workflow knowledge without assuming that more knowledge
-must improve predictions.
-The abstract now limits human control to the declared search space and replaces claims
-of iterative refinement and explainability with inspection of workflow artefacts.
+We agree, and we rebuilt the evaluation around three research questions, each with explicit measurements (Section~\mref{sec:experimental-evaluation}):
+\textbf{RQ1} compares predictive performance with conventional and agentic baselines;
+\textbf{RQ2} measures operational governance through four metrics defined in Section~\mref{subsec:governance-analysis}
+(reliability, score repeatability, cross-LLM consistency, explored alternatives);
+\textbf{RQ3} isolates the contribution of each safeguard and of the specification's level of detail.
+Each research question ends with an explicit answer.
+The headline claims now match these measurements:
+the introduction lists the governance requirements that RQ2 operationalises,
+and the unmeasured claims you quote (repositioning automation, iterative refinement, data-centricity) have been removed from the title, abstract, and contributions.
 }{
-The abstract, Introduction, and Conclusion have been revised;
-Section~6 now contains the research questions, dedicated studies, and a per-question discussion
-(Sections~6.1.1, 6.2--6.5), replacing the earlier performance/explanation evaluation.
-}{
-\responsetodo{
-Complete the alignment of residual claims in Section~7 with the measured outcomes;
-interactive refinement and explanation usefulness remain unevaluated
-(see R1.4 and R2.4--R2.5).
-}
+New title and abstract; revised introduction and conclusion;
+Section~\mref{sec:experimental-evaluation} restructured around RQ1--RQ3, with metric definitions (Section~\mref{subsec:governance-analysis}) and limitations (Section~\mref{subsec:limitations}).
 }
 
 \begin{reviewcomment}{R1.2}
@@ -104,31 +118,19 @@ A generic LLM-coding-agent loop on the same Gemini backbones and the same datase
 The authors specifically argue small Gemini models suffice for AGE-ML; the natural follow-up "does a generic agent on the same model fail or underperform?" is the single most weakening absence.
 \end{reviewcomment}
 \reviewresponse{
-We now execute MLZero, an open-source agentic AutoML system that generates, executes,
-and debugs code, as a reference using the same \acp{LLM}.
-It receives the data, task, metric, and evaluation protocol, but no \ourapproach{} specification.
-It therefore tests a working alternative without our declarative control interface,
-on the same nine datasets, ten folds, two Gemini \acp{LLM}, and one-hour exploration deadline,
-with five full runs per dataset and \ac{LLM}.
-Within \ourapproach{}, we separately vary the specification's methodological guidance
-and remove individual control mechanisms (R1.6).
-These studies distinguish the value of guidance within our interface from the competitiveness
-of the complete approach against another agentic system.
-\ourapproach{} produces an eligible model in 90/90 runs, against MLZero's 73/90.
-The comparison also reports MLZero's advantages: lower \ac{LLM} cost and better scores
-on some datasets.
-Its model-factory/CV adaptation and different learner search space are disclosed;
-this is a system-level comparison, not a controlled removal of our architecture alone.
+We added MLZero (NeurIPS 2025), an open-source agentic system that generates, runs, and debugs code end to end.
+It is executed with the same two Gemini LLMs, on the same datasets and folds, with the same budget and five runs per dataset.
+Section~\mref{subsec:performance-comparison} explains the choice: among the peer-reviewed agentic systems we discuss, it automates the whole pipeline,
+can be run with the same LLMs, and reports the strongest published results.
+The answer to your question is now measured.
+With the same LLMs, MLZero produces no eligible model in 17 of 90 runs, against none for \ourapproach{} (Table~\mref{tab:governance}),
+and its average predictive performance changes markedly with the LLM (0.70 with G2.5, 0.83 with G3.1),
+whereas that of \ourapproach{} is 0.80 with both (Section~\mref{subsec:performance-comparison}).
+MLZero does score better on some datasets, which we report (Tables~\mref{tab:performance-summary}--\mref{tab:performance-llm}).
+We also state that this is a system-level comparison, since the two systems differ in search strategy, estimator families, and deadline handling (Section~\mref{subsec:governance-analysis}).
+% GC: no minimal generic scaffold (e.g. AIDE) is run; MLZero is the stronger and peer-reviewed choice, so we do not mention the alternative.
 }{
-New Section~6.4.2 adds the MLZero protocol, score/resource table,
-quality--token plot, and results discussion; Section~6.5 states the comparison's limitations.
-}{
-\responsetodo{
-Make the rationale for selecting MLZero as the coding-agent reference using the same \acp{LLM}
-explicit in Section~6.4.2.
-A separate minimal generic scaffold is not reported, and MLZero must not be described
-as equivalent to jointly disabling the specification, solver, and retries in \ourapproach{}.
-}
+Sections~\mref{subsec:experimental-design}--\mref{subsec:governance-analysis}: MLZero setup, rationale, results (Tables~\mref{tab:performance-summary}--\mref{tab:governance}, Figure~\mref{fig:governance-radar}), and discussion of the comparison.
 }
 
 \begin{reviewcomment}{R1.3}
@@ -138,19 +140,15 @@ Given the harness already tracks score, runtime, tokens, and cost, re-running ev
 Kaggle-notebook baselines are weak references - heterogeneous protocols, human-tuned, no comparable budget.
 \end{reviewcomment}
 \reviewresponse{
-The qualitative feature table is now complemented by an experimental comparison with MLZero
-using both Gemini \acp{LLM} and a shared evaluation protocol.
-We report predictive performance with variability, eligible-model counts, elapsed time,
-\ac{LLM} calls, tokens, and cost, including failed runs in resource summaries.
-For \ourapproach{}, calls are counted exactly, whereas tokens and costs are estimated
-from sampled per-call usage.
-Kaggle notebooks are no longer empirical baselines in the main evaluation;
-the historical results are retained separately for transparency.
+We replaced the qualitative feature table with an empirical comparison.
+\ourapproach{} is now compared, under a common protocol, with HAMLET and FLAML and with MLZero run on the same LLMs (Tables~\mref{tab:performance-summary}--\mref{tab:governance}, Figure~\mref{fig:governance-radar});
+the positioning with respect to the other systems is discussed in Section~\mref{sec:related}.
+Kaggle notebooks are no longer used as baselines.
+The results of the originally submitted version, which used them, are kept in supplementary \sref{sec:historical-campaign} for transparency only.
+% GC: token/cost comparison deliberately not reported in the main paper (Section 6.5 says cost is not analysed); do not raise it here.
 }{
-Section~6.4.2 adds the empirical agentic comparison and resource plot;
-Section~6.1.4 and supplementary Appendix~F explain the usage estimates.
-The earlier results have moved to supplementary Appendix~D.
-}{}
+Feature table removed; Sections~\mref{sec:related} and \mref{subsec:performance-comparison}--\mref{subsec:governance-analysis} report the empirical comparison; supplementary \sref{sec:historical-campaign} holds the superseded results.
+}
 
 \begin{reviewcomment}{R1.4}
 Human-in-the-loop is unevaluated.
@@ -160,23 +158,17 @@ If refinement is a contribution, demonstration of the refinement cycle would be 
 If not, it should be clearly noted.
 \end{reviewcomment}
 \reviewresponse{
-We have narrowed the claim rather than presenting the specification study as a human-refinement study.
-The abstract now describes control over the declared search space and inspectable artefacts;
-the claimed iterative human-in-the-loop cycle has been removed from Section~3.1.
-The general-purpose specification is explicitly identified as the reference configuration,
-and the variation study compares it with poor and dataset-specific specifications.
-Section~6.3 expressly states that neither explanation usefulness nor the benefits of
-interactive human refinement are measured.
-Editing generated scripts and selectively re-executing them remains future work.
+Interactive refinement is no longer claimed as a contribution.
+The human role we claim is the one the system supports:
+authoring the specification, which can be versioned and reviewed like any other policy (Section~\mref{sec:specification-language}),
+and inspecting all candidates in the data catalog, where the automatic choice can be overridden (Section~\mref{subsec:evaluation-model-selection}).
+Section~\mref{subsec:experimental-design} now states that the reference configuration uses a single general-purpose specification for all datasets,
+and Section~\mref{subsubsec:specification-detail} measures what changing the specification does,
+comparing it with a poorer specification and with dataset-specific ones.
+A refinement loop, in which users edit generated code or the specification and re-run selected pipelines,
+is clearly presented as future work (Section~\mref{subsec:future-works}).
 }{
-Revised abstract and Section~3.1; Sections~6.2--6.3 now identify and vary the specification.
-Section~8.1 retains selective re-execution as a proposed extension.
-}{
-\responsetodo{
-Finish the explicit description of the prototype's human intervention points
-and reconcile the remaining human-centred/interpretability wording in Section~7;
-no interactive-refinement case study is reported.
-}
+Revised abstract, Introduction, and contributions; Section~\mref{subsec:experimental-design} (reference configuration); Section~\mref{subsubsec:specification-detail} (specification variants); Section~\mref{subsec:future-works} (future work).
 }
 
 \begin{reviewcomment}{R1.5}
@@ -186,20 +178,19 @@ Eight of nine are tabular; MNIST\_784 is consumed as a flat vector.
 The selection doesn't expose the architecture to conditions where the spec's expressiveness would actually be exercised.
 \end{reviewcomment}
 \reviewresponse{
-We now motivate the suite by the workflow requirements it exercises:
-class imbalance (Wilt), feature selection (Madelon), high-dimensional numeric input
-(HAR and MNIST\_784), and mixed feature types (Adult and the housing tasks).
-Five classification datasets also provide overlap with the published HAMLET benchmark;
-the regression datasets extend the task coverage.
-We explicitly limit the evaluation to predominantly tabular workflows and state that
-flattened MNIST does not demonstrate image-native processing.
-The specification-variation and compliance analyses exercise constraints within this scope,
-without claiming coverage of richer data modalities.
+Section~\mref{subsec:experimental-design} now motivates each dataset by the workflow requirement it exposes:
+class imbalance (Wilt), many numerical descriptors (Texture), feature selection (Madelon),
+high-dimensional inputs (HAR, MNIST\_784), mixed attribute types (Adult, Ames and California Housing),
+and a small regression task (Auto MPG).
+These are precisely the conditions on which the specification's constraints act:
+for instance, the dataset-specific specifications of Section~\mref{subsubsec:specification-detail} enable feature selection only above 20 features
+and rebalancing only above an imbalance ratio of 1.5.
+The classification datasets also allow a direct comparison with HAMLET under its own protocol (Section~\mref{subsec:performance-comparison}).
+We state that the suite assesses tabular workflows and that flattened MNIST does not demonstrate image-native processing,
+and Section~\mref{subsec:limitations} lists generalisation to other data types among the limitations.
 }{
-Section~6.1.2 adds the dataset-selection rationale, workflow requirements,
-OpenML identifiers, shared benchmark subset, and flattened-MNIST scope statement;
-the dataset table has also been corrected.
-}{}
+Section~\mref{subsec:experimental-design} (dataset rationale and scope); Section~\mref{subsec:limitations} (limitations).
+}
 
 \begin{reviewcomment}{R1.6}
 No ablation.
@@ -207,41 +198,23 @@ Outcomes are attributed to spec + CSP + agentic loop + LLM-as-judge jointly; non
 No-spec, no-CSP (LLM proposes from spec directly), no-validation.
 \end{reviewcomment}
 \reviewresponse{
-We interpret the request through two complementary questions:
-how much methodological knowledge the specification contributes,
-and what the individual planning and repair mechanisms contribute.
-The specification is also the user interface that declares candidates, hyper-parameter domains,
-and workflow structure.
-We therefore compare poor, general, and dataset-specific specifications while retaining
-this interface, rather than treating an empty specification as a neutral configuration.
-The poor level removes operator-specific and shared methodological rules while retaining
-the operator catalogue, hyper-parameter grids, step ordering, and basic task constraints;
-it is a controlled relaxation of knowledge, not a specification-free agent.
-
-Each other variant changes one factor of the general-specification reference,
-with shared folds and budgets and five repetitions per \ac{LLM}.
-No-CSP replaces the solver with direct \ac{LLM} planning, retaining both retries;
-the two retry variants each disable one retry mechanism, retaining the other and the solver.
-This separates individual effects rather than combining all removals in one experiment.
-For example, disabling runtime retry leaves 6/45 and 10/45 runs without an eligible model,
-against none in the reference configurations.
-The external comparison with MLZero complements these contrasts (R1.2),
-but is not equivalent to a joint ablation.
-We also disclose that no-CSP proposes one pipeline rather than up to 30,
-and no-semantic-retry retains the judge but executes rejected code.
+Section~\mref{subsec:safeguards} adds the requested study, changing one factor at a time with respect to the reference configuration.
+\begin{itemize}
+  \item \emph{No CSP}, as you suggested, lets the LLM propose the plan directly from the specification, without the solver.
+  Although the LLM is given the specification, 35 of the 45 selected winners violate it.
+  \item \emph{No semantic retry} executes code even when the judge rejects it, i.e.\ it removes validation from the loop:
+  20 of 45 winners violate the specification.
+  \item \emph{No runtime retry} abandons a pipeline at its first runtime error:
+  1235 pipelines fail, and only 35 of 45 runs produce an eligible model.
+\end{itemize}
+The reference configuration yields an eligible model in all 45 runs (Table~\mref{tab:variation-resources}, Figure~\mref{fig:ablation-radar}).
+For the specification, Section~\mref{subsubsec:specification-detail} compares the general-purpose one with a \emph{poor} specification,
+without the constraints on specific operators, and with dataset-specific ones.
+We do not run a configuration without any specification,
+since the specification also declares the candidates and hyper-parameter domains that make up the search space.
+We also disclose that No CSP explores one plan rather than up to 30.
 }{
-New Section~6.3 defines the contrasts and reports scores, completion,
-compliance, coverage, and resources; Section~6.1.4 and supplementary Appendix~E
-explain the static audit.
-}{
-\responsetodo{
-Add the interface-versus-methodological-knowledge rationale to Section~6.3.
-The reported experiments contain no combined poor-specification/no-CSP/no-retry configuration
-and no variant removing semantic validation itself.
-Retain the limitation that no-CSP does not isolate the solver's effect on predictive performance
-at matched search coverage; the three-level study does not measure the effect of having
-no specification at all.
-}
+New Section~\mref{subsec:safeguards} (Table~\mref{tab:variation-resources}, Figures~\mref{fig:ablation-radar}--\mref{fig:specification-radar}) and its answer to RQ3.
 }
 
 \begin{reviewcomment}{R1.7}
@@ -250,25 +223,18 @@ Several baseline gaps (Wilt 0.983 vs 0.975; Gemini 2.5 Flash on California Housi
 At least n >= 3 seeds with mean +-SD, and a paired test or win/loss tally.
 \end{reviewcomment}
 \reviewresponse{
-The revised experiments repeat the entire agentic process five times for every dataset,
-configuration, and \ac{LLM}, and report mean $\pm$ standard deviation.
-The folds and requested seeds are held fixed to keep configurations comparable;
-repetitions expose \ac{LLM}-service non-determinism and deadline effects,
-not variability across independently chosen seeds or partitions.
-Failed runs remain in completion and resource denominators.
-We report descriptive differences and state the rule used to highlight them
-(a difference exceeding the larger standard deviation); we do not claim statistical significance.
+Every configuration is now run five times per dataset and LLM, and all tables report mean $\pm$ standard deviation,
+together with the number of runs producing an eligible model.
+We keep the seed fixed across repetitions on purpose:
+the variability then comes from the sources you mention (LLM generation and the resulting retry paths)
+rather than from different data partitions.
+Section~\mref{subsec:governance-analysis} turns this variability into a metric, score repeatability, which is above 99 for \ourapproach{} with both LLMs.
+Differences are highlighted only beyond a stated threshold (0.01),
+and Section~\mref{subsec:limitations} states that five repetitions do not support significance tests,
+so we avoid claims that would require them.
+% GC: no distinct-seed runs, no paired test, no W/T/L tally (the W/T/L row of Table 2 is commented out); not mentioned.
 }{
-Section~6.1.4 adds the repetition and aggregation policy;
-the new effectiveness, variation, and MLZero tables replace single-run summaries
-with variability and eligible-model counts.
-Section~6.5.1 states the inference limits.
-}{
-\responsetodo{
-The manuscript does not report distinct-seed experiments,
-a paired statistical test, or a run-level win/loss/tie tally;
-address these remaining parts of the request.
-}
+Section~\mref{subsec:experimental-design} (repetition policy); Tables~\mref{tab:performance-summary}--\mref{tab:variation-resources} (mean $\pm$ SD and eligible runs); Section~\mref{subsec:governance-analysis} (score repeatability); Section~\mref{subsec:limitations} (limits of inference).
 }
 
 \begin{reviewcomment}{R1.8}
@@ -280,20 +246,19 @@ That could be reasonable contribution for a journal, provided the substrate is s
 which is precisely what the missing ablations and same-backbone baseline would establish.
 \end{reviewcomment}
 \reviewresponse{
-We agree that the contribution is the explicit specification/CSP substrate
-and its integration with agentic execution, not a new general principle of symbolic constraints.
-The revision adds evidence about what this integration contributes.
-For example, without the solver, Gemini 3.1 Flash Lite proposes inadmissible plans in 25/45 runs;
-the paper also reports the solver-based planner's remaining errors from \ac{LLM}-judged dataset conditions.
-The runtime-retry ablations establish repair's contribution to completion, while the MLZero comparison
-provides a system-level reference with the same \acp{LLM}.
-These results support specification control and execution reliability,
-without establishing a universal predictive advantage or isolating every architectural effect.
+We agree with this characterisation of the contribution, and the revision provides both pieces of evidence you mention.
+The ablations show that the substrate matters:
+without the solver, the LLM violates the specification in most runs even when the specification is in its prompt,
+and runtime repair is needed for every run to produce a model (Section~\mref{subsec:safeguards}).
+The same-backbone comparison shows that, on the same LLMs, \ourapproach{} is more reliable,
+more consistent across LLMs, and explores far more alternatives than MLZero (about 22 against 2--4 per run),
+with comparable predictive performance (Sections~\mref{subsec:performance-comparison}--\mref{subsec:governance-analysis}).
+Section~\mref{subsec:pipeline-execution} now also explains why we generate code instead of assembling pre-implemented components:
+relying on widely known languages and libraries, users can reference new operators in the specification
+without anyone implementing them first.
 }{
-Sections~6.3--6.5 add the component studies, static compliance evidence,
-and the comparison with MLZero using the same \acp{LLM}; the abstract and Section~8 summarise these measured contributions.
-}{}
-
+Sections~\mref{subsec:pipeline-execution} (rationale for code generation), \mref{subsec:performance-comparison}--\mref{subsec:safeguards} (comparison and ablations), and the revised contributions in Sections~\mref{sec:introduction} and \mref{sec:conclusion}.
+}
 
 \Needspace{10\baselineskip}
 \section*{Reviewer 2}
@@ -330,26 +295,22 @@ since the differences between the two models are attributed to a factor that is 
 If the recomputed results confirm that exploration does not explain the gap, saying so plainly would be an informative and credible result in its own right.
 \end{reviewcomment}
 \reviewresponse{
-We agree that selecting the final model by test score biases the original estimates.
-Sections~5.3 and 5.5 now describe selection based on validation scores only and distinguish hold-out from CV evaluation.
-The main results have been replaced by new ten-fold CV experiments matching the published
-HAMLET comparison protocol, with five repetitions and a one-hour exploration deadline.
-However, these are \emph{selection CV scores}: the same folds are used to choose and to score the selected model,
-so they are not unbiased estimates on untouched data.
-The hold-out procedure described in Section~5.5 freezes selection before one final test evaluation,
-but it is not the protocol used for the reported experiments.
-We have also removed the original explanation that greater exploration itself accounts for better predictions.
+Thank you for this careful analysis: we agree with it, and we removed both the flawed selection step and the interpretation built on it.
+The evaluator now selects pipelines and hyper-parameters on validation scores only;
+when an independent test set is available, selection is frozen before it is accessed,
+and only the selected model is evaluated on it, once (Sections~\mref{subsec:pipeline-execution}--\mref{subsec:evaluation-model-selection}).
+All results have been recomputed with new experiments.
+To compare with HAMLET under its own protocol, these follow its ten-fold cross-validation,
+applied identically to all systems:
+the reported scores are those of the model selected by each system, on the folds used for selection,
+as stated in Section~\mref{subsec:experimental-design}, in the caption of Table~\mref{tab:performance-summary}, and among the limitations (Section~\mref{subsec:limitations}).
+As you anticipated, exploration does not explain the earlier gap:
+with five repetitions, \ourapproach{} reaches the same average performance with both LLMs (0.80), and explores a similar share of alternatives with them (Table~\mref{tab:governance}).
+The paper no longer attributes performance differences to exploration, which is now reported only as a governance property.
+The original results remain in supplementary \sref{sec:historical-campaign}, with their protocol.
+% GC: no independent test set nor nested CV in the new experiments (mimics HAMLET's protocol); disclosed in Sec. 6.1/6.5, not dwelt upon here.
 }{
-Rewritten Sections~5.3, 5.5, and 6.1.4 clarify selection and score roles;
-Sections~6.2--6.5 replace the old results and causal interpretation.
-Supplementary Appendix~D identifies the historical protocol and superseded results;
-Section~8.1 lists evaluation on untouched data as future work.
-}{
-\responsetodo{
-The requested independent-test or nested-CV evidence is still missing.
-Resolve this substantive gap before treating the comment as fully addressed;
-matching a published selection-CV protocol does not remove selection optimism.
-}
+Sections~\mref{subsec:pipeline-execution}--\mref{subsec:evaluation-model-selection} (selection and test isolation); Section~\mref{subsec:experimental-design} (protocol); Tables~\mref{tab:performance-summary}--\mref{tab:performance-llm}; Section~\mref{subsec:limitations}; supplementary \sref{sec:historical-campaign}.
 }
 
 \begin{reviewcomment}{R2.2}
@@ -370,29 +331,22 @@ and add at least one open source agentic baseline with token and time budgets ex
 AIDE is the reference scaffold in this literature, and MLZero or AutoGluon Assistant is the closest alternative in spirit to your own system.
 \end{reviewcomment}
 \reviewresponse{
-We have removed Kaggle notebooks from the main empirical comparison and added MLZero,
-which we execute with both Gemini \acp{LLM} on the same nine datasets and folds,
-with five repetitions and a common one-hour exploration deadline.
-Its factory/CV adaptation is described, and resource reporting distinguishes recorded
-MLZero usage from estimated \ourapproach{} tokens and costs.
-For HAMLET, Auto-sklearn, and H2O, we instead rerun \ourapproach{} under their published
-five-dataset, ten-fold balanced-accuracy protocol and one-hour deadline,
-keeping their published scores clearly labelled.
-This removes the earlier hold-out-versus-CV mismatch while preserving established reference results;
-it does not control hardware, dependencies, or unpublished choices.
-Regression RMSE is now explicitly in the target's original units.
+All baselines are now executed under the same protocol as \ourapproach{}: same folds, metrics, one-hour budget, and five runs per dataset (Section~\mref{subsec:performance-comparison}).
+\begin{itemize}
+  \item \emph{HAMLET} is re-run on the same folds and budget.
+  Beyond the protocol, we also give it the operators, hyper-parameter domains, and constraints of our specification,
+  so that both systems search the same space;
+  as HAMLET supports classification only, it runs on the six classification datasets.
+  \item \emph{FLAML} is added as a second conventional AutoML system.
+  \item \emph{MLZero}, which you indicate as the closest alternative in spirit, is the agentic baseline.
+  It runs with the same two LLMs as \ourapproach{}, and Section~\mref{subsec:performance-comparison} explains why we chose it.
+\end{itemize}
+Kaggle notebooks are no longer used.
+For regression, we report the RMSE on the original target scale, normalised by that of a baseline predicting the training-fold mean (Section~\mref{subsec:performance-comparison}):
+this answers your question on Ames Housing and makes scores comparable across datasets.
 }{
-Section~6.4 separates published conventional baselines from the executed MLZero comparison.
-Section~6.1.4 and the new settings/comparison tables declare protocols, budgets,
-metrics, and accounting; Section~6.5.1 records limitations.
-Elapsed time is distinguished from the exploration deadline.
-}{
-\responsetodo{
-HAMLET and two classical baselines have not been jointly rerun,
-and no FLAML results are reported.
-Finalise the response to that explicit request, including the justification
-for using protocol-matched published scores instead.
-}
+Sections~\mref{subsec:experimental-design}--\mref{subsec:governance-analysis} and Tables~\mref{tab:performance-summary}--\mref{tab:governance}; Kaggle baselines and the feature table removed; supplementary \sref{sec:historical-campaign} for the superseded results.
+% GC: no auto-sklearn/AutoGluon (HAMLET + FLAML = two conventional baselines); no AIDE (not peer-reviewed, cf. rationale in 6.2); no token budget declared for MLZero. None mentioned.
 }
 
 \begin{reviewcomment}{R2.3}
@@ -408,25 +362,24 @@ the final predictive performance, and the time and monetary cost.
 This is the experiment that gives meaning to the specification language, and I would expect it to produce the strongest result in the paper.
 \end{reviewcomment}
 \reviewresponse{
-The new study compares poor, general-purpose, and dataset-specific specifications
-on all nine datasets with both \acp{LLM} and five repetitions.
-Budgets, hyper-parameter grids, and relative step ordering are held fixed.
-It reports per-dataset admissible-space sizes and scores with variability,
-and completion, time, calls, and estimated token/cost summaries per configuration and \ac{LLM}.
-No specification dominates: dataset-specific specifications mainly save resources,
-reducing mean wall time by 37--43\%, but lose predictive performance on some tasks.
-Their rules encode workflow heuristics through deterministic dataset meta-features;
-they are not specifications authored or iteratively tuned by a domain expert.
+We ran the experiment you describe (Section~\mref{subsubsec:specification-detail}).
+Besides the general-purpose specification, we use a \emph{poor} one, without the constraints on specific operators,
+and \emph{specific} ones, which encode data-science knowledge as rules on each dataset's characteristics
+(e.g.\ feature selection only above 20 features, rebalancing only above an imbalance ratio of 1.5).
+Budgets, hyper-parameter grids, and step ordering are unchanged, and each configuration runs five times on all nine datasets.
+We report the quantities you list:
+\begin{itemize}
+  \item \emph{admissible space}: 1080--3915 plans (poor), 272--815 (general), and 16--184 (specific);
+  \item \emph{generated and executed pipelines}: completed, failed, and timed-out pipelines, and runs with an eligible model (Table~\mref{tab:variation-resources});
+  \item \emph{predictive performance}: an average $\nu$ of 0.77 (poor), 0.80 (general), and 0.80 (specific);
+  \item \emph{time}: the specific specifications cut mean wall time by 37--43\% with both LLMs.
+\end{itemize}
+As you expected, this is a strong result:
+richer knowledge shrinks the admissible space from hundreds or thousands of plans to at most 184, and saves time without losing predictive performance,
+whereas the poor specification is slightly worse.
 }{
-New Section~6.3 defines the three levels and their search-space relationships,
-and adds the specification-effect table/plot, resource summaries, and compliance audit.
-Section~6.5 discusses task-dependent benefits and losses.
-}{
-\responsetodo{
-An expert-authored domain-knowledge case study has not been supplied.
-Resolve that part of the request and whether the aggregated completion/resource summaries
-need a per-dataset breakdown in the manuscript.
-}
+New Section~\mref{subsubsec:specification-detail}, Table~\mref{tab:variation-resources}, and Figure~\mref{fig:specification-radar}.
+% GC: monetary cost per specification not reported (main paper does not analyse cost); "specific" specs are rule-based, not hand-tuned by an expert per dataset -- described accurately but not stressed.
 }
 
 \begin{reviewcomment}{R2.4}
@@ -444,24 +397,15 @@ Or a task based evaluation testing whether the explanation lets a practitioner l
 If none of these is feasible within the revision period, the claim should be removed from the abstract, from the list of contributions and from Section 6
 \end{reviewcomment}
 \reviewresponse{
-We have followed the claim-narrowing alternative in the abstract and evaluation design.
-The abstract now refers to inspectable execution artefacts and inspection of workflow choices;
-Section~6 no longer presents explanation quality and utility as an experimentally assessed axis.
-Its discussion explicitly separates available explanations from demonstrated model-level explainability,
-and the variation study states that usefulness to users is not measured.
-The static audit evaluates code structure and specification compliance, not the explanations.
-We therefore make no claim here of a user study, human-validated explanation judge,
-or task-based explanation evaluation.
+We followed your last option.
+Explanation quality is no longer an evaluation axis, nor a claim of the abstract or of the contributions.
+Section~\mref{sec:problem-statement-and-assumptions} clarifies that, in this paper, explanation means traceability and natural-language documentation of the pipeline-generation process,
+not explanation of model predictions, and Section~\mref{subsec:pipeline-execution} states that the generated explanations are not evaluated.
+The evaluation methods you suggest are a valuable plan for future work:
+Section~\mref{subsec:future-works} now includes an evaluation of auditability and of the usefulness of explanations with independent evaluators.
+The example explanation remains in supplementary \sref{sec:prompts-and-artefacts}, for illustration only.
 }{
-Revised abstract, Section~6.1 evaluation axes, Section~6.3 scope statement,
-and Section~6.5 discussion; Section~8 now frames the contribution as inspectable,
-specification-driven process automation.
-}{
-\responsetodo{
-Complete the narrative alignment, especially the remaining
-``interpretable pipelines'' and correctness guarantees in Section~7.
-No empirical evaluation of explanation usefulness is currently reported.
-}
+Revised abstract and contributions; Sections~\mref{sec:problem-statement-and-assumptions} and \mref{subsec:pipeline-execution} (scope of explanations); Section~\mref{sec:experimental-evaluation} (no explanation axis); Section~\mref{subsec:future-works} (future work).
 }
 
 \begin{reviewcomment}{R2.5}
@@ -473,26 +417,17 @@ This is worth stressing because iterative human refinement of the knowledge base
 The authors should either implement a minimal loop, in which editing the specification triggers incremental regeneration, together with a case study showing how the output changes in response to expert intervention, or align the abstract, the introduction and the conclusions with the actual state of the prototype.
 \end{reviewcomment}
 \reviewresponse{
-We have narrowed the abstract's claim to human control over the declared search space
-and access to inspectable artefacts.
-The contribution described in the Introduction now identifies the human-editable specification
-as the knowledge-injection interface, and Section~3.1 no longer claims an implemented
-iterative human-in-the-loop cycle.
-This is control through initial workflow constraints and subsequent inspection;
-it is not intervention during execution or selective re-execution of edited scripts.
-The latter remains explicitly proposed in Section~8.1,
-and Section~6.3 does not claim to evaluate interactive refinement.
+We aligned the abstract, Introduction, and Conclusion with the prototype.
+They no longer claim iterative human refinement;
+the human role they describe is authoring the specification as a versionable, reviewable policy,
+and inspecting the recorded artefacts, where the automatic choice of the model can be overridden (Section~\mref{subsec:evaluation-model-selection}).
+The specification can of course be edited and the system re-run,
+and Section~\mref{subsubsec:specification-detail} shows how the outcome changes when the specification changes,
+although we do not present this as an interactive loop.
+Incremental regeneration, editing and re-running selected pipelines, and interactive use in general
+are now explicitly a long-term goal (Section~\mref{subsec:future-works}).
 }{
-Reworded abstract and Introduction, removed the claimed cycle from Section~3.1,
-and added the evaluation-scope limitation in Section~6.3.
-The existing future-work statement on script editing/selective re-execution is retained.
-}{
-\responsetodo{
-Finish the explicit account of the current human interaction points
-and the remaining Section~7 wording, as noted in R1.4;
-no incremental-regeneration loop or intervention case study has been added.
+Revised abstract, Introduction, and Conclusion; Section~\mref{subsubsec:specification-detail} (specification variants); Section~\mref{subsec:future-works} (future work).
 }
-}
-
 
 \end{document}

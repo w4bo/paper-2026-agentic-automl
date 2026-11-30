@@ -690,7 +690,7 @@ $\neg k_f(\mathbf{p})$ is notational shorthand for $\forall i \in \{1, \ldots, N
 
 To compute the set of all admissible pipelines,
 the pipeline planner relies on a mapping from the problem definition above
-into a \ac{CSP} over finite domains, 
+into a \ac{CSP} over finite domains,
 defined as follows.
 
 \paragraph{\ac{CSP} Variables}
@@ -755,26 +755,26 @@ is simply forced by the additional constraint $i_s = 1$.
 \subparagraph{Pairing step inclusion and ordering}
 
 To avoid multiple satisfying assignments representing the same pipeline,
-skipped steps are canonicalised by forcing their position to $0$, 
+skipped steps are canonicalised by forcing their position to $0$,
 via the constraint in \cref{csp:constraint:step-inclusion-ordering}:
 %
 \begin{equation}\label{csp:constraint:step-inclusion-ordering}
   \forall s \in \mathcal{S} :
   \qquad
-  (i_s = 0) 
-  \;\Rightarrow\; 
+  (i_s = 0)
+  \;\Rightarrow\;
   (x_s = 0)
 \end{equation}
 
 \subparagraph{Positive indexes for included steps}
 
-For included steps, 
+For included steps,
 positions are constrained to be strictly positive and bounded by the number of selected steps,
 via the constraint in \cref{csp:constraint:admissible-indexes}:
 \begin{equation}\label{csp:constraint:admissible-indexes}
   \forall s \in \mathcal{S} :
   \qquad
-  (i_s = 1) 
+  (i_s = 1)
   \;\Rightarrow\;
   (1 \leq x_s \leq \sum_{t \in \mathcal{S}} i_t)
 \end{equation}
@@ -791,13 +791,13 @@ the \ac{CSP} also enforces pairwise distinctness of non-zero indices:
 \begin{equation}\label{csp:constraint:avoid-index-collisions}
   \forall s,t \in \mathcal{S},\ s \neq t :
   \qquad
-  (i_s = 1 \wedge i_t = 1) 
-  \;\Rightarrow\; 
+  (i_s = 1 \wedge i_t = 1)
+  \;\Rightarrow\;
   (x_s \neq x_t)
 \end{equation}
 
 Together,
-the constraints above guarantee that 
+the constraints above guarantee that
 each satisfying assignment determines a well-formed partial ordering of the selected steps.
 
 \subparagraph{Mandatory steps}
@@ -815,8 +815,8 @@ For every precedence relation $s < t$ appearing in the specification,
 the corresponding \ac{CSP} constraint is:
 %
 \begin{equation}
-  (i_s = 1 \wedge i_t = 1) 
-  \;\Rightarrow\; 
+  (i_s = 1 \wedge i_t = 1)
+  \;\Rightarrow\;
   (x_s < x_t)
 \end{equation}
 %
@@ -878,7 +878,7 @@ becomes
 \paragraph{\ac{CSP} solutions to admissible pipelines}
 
 Under the aforementioned \ac{CSP} encoding,
-pipeline planning implies enumerating the assignments of the \ac{CSP} variables 
+pipeline planning implies enumerating the assignments of the \ac{CSP} variables
 which satisfy all the constraints discussed above.
 %
 Each assignment corresponds to one admissible pipeline configuration.
@@ -921,6 +921,7 @@ every satisfying assignment induces one and only one admissible pipeline,
 ready to be passed to the subsequent code-generation phase.
 
 \section{About prompts and generated artefacts}
+\label{sec:prompts-and-artefacts}
 
 The responsible for generating the output artefacts described in \cref{main-paper:sec:agentic-architecture-for-specification-driven-automl} is the \textbf{pipeline executor} agent.
 %
@@ -956,7 +957,7 @@ The latter,
 although it could appear as an implementation detail,
 plays a crucial role in the whole architecture because it determines the success of mapping the planned pipeline into a concrete and working implementation.
 %
-The role of this prompt is to guide the \ac{LLM} in 
+The role of this prompt is to guide the \ac{LLM} in
 \begin{inlinelist}
     \item correctly interpreting the planned pipeline,
     \item generating valid code for it,
@@ -998,11 +999,11 @@ that the code generation process often requires multiple iterations to converge 
 
 Each explanation is generated in two steps.
 %
-The first one is algorithmic and deterministic: 
-it consists of reporting the selected steps and candidates in the pipeline, 
+The first one is algorithmic and deterministic:
+it consists of reporting the selected steps and candidates in the pipeline,
 along with the pipeline ID within the current exploration and the timestamp of its generation.
 %
-In the second step, \ac{LLM} is involved to describe -- in natural language -- 
+In the second step, \ac{LLM} is involved to describe -- in natural language --
 the steps and candidates (and their roles) present in the corresponding pipeline.
 
 Moreover,
@@ -1105,181 +1106,6 @@ while \Cref{fig:historical-time-breakdown} reports its time breakdown.
     \caption{Time breakdown across datasets in the experiment of the originally submitted version.}
     \label{fig:historical-time-breakdown}
 \end{figure}
-
-\section{Static audit of the generated code}
-\label{sec:static-audit}
-%GC: details moved here from the "Static audit of the generated code" paragraph of the main paper (protocol subsection). Implementation: age-ml scripts/compliance_audit.py and _compliance_static.py (outputs in gpt-analysis/), ageml.specification.validation.SpecificationValidator, and tables/generate_audit_tables.py in this repository.
-
-This appendix details the static audit
-whose purpose and principle are introduced in \Cref{main-paper:subsubsec:evaluation-protocol} of the main paper,
-and whose results are reported in \Cref{main-paper:tab:audit-reference,main-paper:tab:audit-conditions,main-paper:tab:audit-judge}.
-
-\paragraph{Population and plan recovery}
-The audit considers every trial registered in the experiments,
-i.e.\ every pair of a generated script and a hyper-parameter assignment that \ourapproach{} attempted to fit,
-including failed fits.
-%
-\ourapproach{} identifies each trial by a hash of its planned structure,
-hyper-parameter assignment,
-script,
-and fit seed.
-%
-For each trial,
-the planned structure is recovered from the execution traces
-or,
-failing that,
-by enumerating the structures admitted by the configuration's specification,
-and it is accepted only if it reproduces the trial's hash;
-in this way,
-the plan of every trial was recovered unambiguously.
-%
-Results are aggregated per \emph{code version},
-i.e.\ a distinct script registered for a pipeline in a run,
-and per selected model.
-
-\paragraph{Reconstruction of the implemented pipeline}
-Each script defines a factory function that returns an unfitted scikit-learn estimator.
-%
-The audit parses the script and evaluates the factory symbolically over its syntax tree,
-without importing or executing any generated code.
-%
-The hyper-parameters of the trial are bound to their values,
-and the training data are replaced by a placeholder exposing the dataset's numbers of numeric and categorical columns
-(and their actual names for Adult and California Housing,
-whose scripts select columns by name),
-so that conditionals and loops depending on them can be resolved.
-%
-Constructs that cannot be resolved in this way make the script \emph{unresolved}:
-unresolved and unparseable scripts are excluded from the counts,
-and never considered conforming.
-%
-They are 113 of 26303 trials with \textit{Gemini 2.5 Flash},
-and 12062 of 31440 with \textit{Gemini 3.1 Flash Lite};
-the latter are almost all unparseable scripts,
-which failed when fitted and were later repaired.
-%
-The components of the implemented pipeline are those reachable from the returned estimator,
-following nested pipelines and the branches of column transformers;
-each planned candidate corresponds to one scikit-learn class
-(e.g.\ \texttt{standard} to \texttt{StandardScaler}).
-
-\paragraph{Plan fidelity}
-A code version deviates from its plan if the audit detects at least one of the following:
-\begin{inlinelist}
-    \item a planned component that is not reachable from the returned estimator;
-    \item a reachable component that is not planned, including encoders and imputers applied only to categorical columns;
-    \item two planned components applied in an order other than the planned one, along some path of the data through the pipeline;
-    \item a hyper-parameter whose value, passed by keyword or position or otherwise the library default, differs from the planned one;
-    \item a planned learner whose task differs from the dataset's.
-\end{inlinelist}
-%
-The last kind concerns the plan rather than the code,
-and it only occurs where the planner admits learners of the wrong task
-(\Cref{main-paper:subsubsec:effectiveness-results}).
-%
-All compared hyper-parameter values could be resolved.
-%
-Fourteen scripts
-(all generated by \textit{Gemini 2.5 Flash} for Ames and California Housing)
-select columns depending on their missing values,
-which cannot be evaluated statically;
-the audit then assumes that all columns are selected,
-which may affect the columns a component is applied to,
-but not which components are built,
-nor their order or parameters.
-
-\paragraph{Specification compliance}
-Plans and implemented pipelines are checked against the specification of the respective configuration
-(the poor, general, or dataset-specific one)
-with the specification checker of \ourapproach{},
-which verifies admissible steps and candidates,
-ordering,
-and the require/forbid constraints conditioned on steps.
-%
-The specification checker does not evaluate constraints conditioned on the dataset;
-in our specifications,
-these only determine whether the task calls for classification or regression,
-which the audit checks directly.
-%
-The implemented pipeline is the plan,
-minus its components missing from the code,
-plus the unplanned ones;
-an unplanned component that is not a candidate of the specification,
-such as an encoder,
-makes the pipeline non-compliant.
-
-\paragraph{Relation with the judge's verdicts}
-In the variant without semantic retry,
-rejected scripts are executed and registered,
-hence audited.
-%
-Since the judge's verdicts are logged per pipeline rather than per script,
-pipelines are grouped by the number of rejections they received with respect to their registered versions:
-none,
-at least as many as their versions,
-or in between;
-only the first group is known to consist of accepted scripts only.
-%
-The topics of the rejections quoted in the main paper are estimated by keyword matching on the logged verdicts,
-and validated on a random sample of them.
-
-\paragraph{Search coverage}
-The coverage of a run is measured as the number of distinct planned structures,
-and of distinct pairs of structure and hyper-parameter assignment,
-with at least one successful fit,
-averaged over all runs of a configuration,
-including those in which no fit succeeds.
-
-\paragraph{Scope}
-The audit verifies the structure and parameters of the pipelines,
-not their behaviour:
-it does not establish that a script handles the data correctly,
-is free from leakage,
-or is numerically sound.
-%
-Its correspondence between candidates and scikit-learn classes,
-and its table of library defaults,
-are written by hand for the candidates of our specifications,
-and the audit is designed to fail on unsupported constructs rather than to guess.
-
-\section{Estimation of tokens and costs}
-\label{sec:token-estimation}
-%GC: details moved here from the "Evaluation protocol and measurements" subsection of the main paper. Call counts and per-call usage: tables/ageml-llm-calls.csv and tables/llm_usage.py.
-
-This appendix details how the tokens and monetary cost of \ourapproach{},
-introduced in \Cref{main-paper:subsubsec:evaluation-protocol} of the main paper,
-are estimated.
-
-\paragraph{Calls}
-The number of \ac{LLM} calls per run is exact:
-it is counted from the execution logs,
-and includes unsuccessful generation and repair attempts.
-
-\paragraph{Tokens}
-Tokens cannot be summed over the calls of a run,
-since token usage is recorded only for a sample of the calls.
-%
-Hence, tokens are estimated as the number of calls times the mean usage per call
-(input, cached input, and output tokens, reasoning included),
-measured on a sample of calls with recorded token usage:
-7.9k input tokens (95\% CI 7.2--8.6k), 83\% of them cached, and 1.1k output tokens per call with \textit{Gemini 2.5 Flash},
-from a small sample of 99 calls, all on regression datasets;
-24.1k input tokens (95\% CI 22.6--25.7k), 86\% of them cached, and 144 output tokens per call with \textit{Gemini 3.1 Flash Lite},
-from 1,304 calls.
-
-\paragraph{Costs}
-Costs use list prices
-(\$0.30 and \$2.50 per million input and output tokens for \textit{Gemini 2.5 Flash}, \$0.25 and \$1.50 for \textit{Gemini 3.1 Flash Lite}),
-billing the input tokens served from the provider's cache at 10\% of the list price,
-for an estimated \$0.0033 (95\% CI 0.0027--0.0040) and \$0.0016 (0.0015--0.0016) per call, respectively.
-
-\paragraph{Limitations}
-The estimates assume the same usage per call across datasets and configurations,
-and the sample is small for \textit{Gemini 2.5 Flash}.
-%
-For a given \ac{LLM},
-estimated tokens and cost are proportional to the number of calls,
-which is why the main paper compares configurations by their calls.
 
 
 % \bibliography{bibliography}
