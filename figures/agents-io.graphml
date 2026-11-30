@@ -13,14 +13,14 @@
   <key attr.name="description" attr.type="string" for="edge" id="d9"/>
   <key for="edge" id="d10" yfiles.type="edgegraphics"/>
   <graph edgedefault="directed" id="G">
-    <data key="d0" xml:space="preserve"/>
+    <data key="d0"/>
     <node id="n0">
       <data key="d6">
         <y:SVGNode>
           <y:Geometry height="73.35053167921401" width="60.36018676757806" x="674.565696560556" y="428.68963844102484"/>
           <y:Fill color="#CCCCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="n" textColor="#000000" verticalTextPosition="bottom" visible="true" width="101.8671875" x="-20.75350036621103" xml:space="preserve" y="-26.84375">specification</y:NodeLabel>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="n" textColor="#000000" verticalTextPosition="bottom" visible="true" width="92.046875" x="-15.843344116211028" y="-27.6015625">specification</y:NodeLabel>
           <y:SVGNodeProperties usingVisualBounds="true"/>
           <y:SVGModel svgBoundsPolicy="0">
             <y:SVGContent refid="1"/>
@@ -34,7 +34,13 @@
           <y:Geometry height="61.735996673584" width="52.04399718506236" x="682.8818861430717" y="323.68963844102484"/>
           <y:Fill color="#CCCCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="60.78125" x="-12.73725281493762" xml:space="preserve" y="-26.84375">dataset<y:LabelModel><y:SmartNodeLabelModel distance="4.0"/></y:LabelModel><y:ModelParameter><y:SmartNodeLabelModelParameter labelRatioX="0.5" labelRatioY="0.5" nodeRatioX="0.5" nodeRatioY="-0.5" offsetX="-4.0" offsetY="-4.0" upX="0.0" upY="-1.0"/></y:ModelParameter></y:NodeLabel>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="56.484375" x="-8.44037781493762" y="-27.6015625">dataset<y:LabelModel>
+              <y:SmartNodeLabelModel distance="4.0"/>
+            </y:LabelModel>
+            <y:ModelParameter>
+              <y:SmartNodeLabelModelParameter labelRatioX="0.5" labelRatioY="0.5" nodeRatioX="0.5" nodeRatioY="-0.5" offsetX="-4.0" offsetY="-4.0" upX="0.0" upY="-1.0"/>
+            </y:ModelParameter>
+          </y:NodeLabel>
           <y:SVGNodeProperties usingVisualBounds="true"/>
           <y:SVGModel svgBoundsPolicy="0">
             <y:SVGContent refid="2"/>
@@ -48,8 +54,8 @@
           <y:Geometry height="56.37539513656591" width="57.91531546853457" x="929.726645030962" y="380.96374562937723"/>
           <y:Fill color="#CCCCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="41.6875" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="s" textColor="#000000" verticalTextPosition="bottom" visible="true" width="87.015625" x="-14.550154765732714" xml:space="preserve" y="60.37539513656594">admissible
-pipelines</y:NodeLabel>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="43.203125" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="s" textColor="#000000" verticalTextPosition="bottom" visible="true" width="79.5859375" x="-10.835311015732714" y="60.37539513656594">admissible
+plans</y:NodeLabel>
           <y:SVGNodeProperties usingVisualBounds="true"/>
           <y:SVGModel svgBoundsPolicy="0">
             <y:SVGContent refid="3"/>
@@ -63,7 +69,7 @@ pipelines</y:NodeLabel>
           <y:Geometry height="65.86513513432226" width="66.25594749999733" x="925.5563290152306" y="264.1662483508076"/>
           <y:Fill color="#CCCCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="n" textColor="#000000" verticalTextPosition="bottom" visible="true" width="142.5390625" x="-38.14155750000134" xml:space="preserve" y="-26.84375">LLM-as-a-Service</y:NodeLabel>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="n" textColor="#000000" verticalTextPosition="bottom" visible="true" width="130.2578125" x="-32.00093250000134" y="-27.6015625">LLM-as-a-Service</y:NodeLabel>
           <y:SVGNodeProperties usingVisualBounds="true"/>
           <y:SVGModel svgBoundsPolicy="0">
             <y:SVGContent refid="4"/>
@@ -77,7 +83,13 @@ pipelines</y:NodeLabel>
           <y:Geometry height="86.4325708053386" width="54.37245513452144" x="1049.3118213807063" y="365.9351577949908"/>
           <y:Fill color="#CCCCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="80.28125" x="-14.782421663066316" xml:space="preserve" y="99.51524840246202">executors<y:LabelModel><y:SmartNodeLabelModel distance="4.0"/></y:LabelModel><y:ModelParameter><y:SmartNodeLabelModelParameter labelRatioX="-0.31586707153829363" labelRatioY="-0.5" nodeRatioX="-0.5" nodeRatioY="0.5" offsetX="0.0" offsetY="13.082677597123393" upX="0.0" upY="-1.0"/></y:ModelParameter></y:NodeLabel>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="73.3671875" x="-13.509315087374034" y="99.51524840246202">executors<y:LabelModel>
+              <y:SmartNodeLabelModel distance="4.0"/>
+            </y:LabelModel>
+            <y:ModelParameter>
+              <y:SmartNodeLabelModelParameter labelRatioX="-0.31586707153829363" labelRatioY="-0.5" nodeRatioX="-0.5" nodeRatioY="0.5" offsetX="0.0" offsetY="13.082677597123393" upX="0.0" upY="-1.0"/>
+            </y:ModelParameter>
+          </y:NodeLabel>
           <y:SVGNodeProperties usingVisualBounds="true"/>
           <y:SVGModel svgBoundsPolicy="0">
             <y:SVGContent refid="5"/>
@@ -91,7 +103,7 @@ pipelines</y:NodeLabel>
           <y:Geometry height="86.61883860506323" width="54.48963130421265" x="801.7224011318127" y="365.84202389512853"/>
           <y:Fill color="#CCCCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="41.6875" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="s" textColor="#000000" verticalTextPosition="bottom" visible="true" width="65.7734375" x="-5.641903097893646" xml:space="preserve" y="90.61883860506322">pipeline
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="43.203125" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="s" textColor="#000000" verticalTextPosition="bottom" visible="true" width="59.15625" x="-2.333309347893646" y="90.61883860506322">pipeline
 planner</y:NodeLabel>
           <y:SVGNodeProperties usingVisualBounds="true"/>
           <y:SVGModel svgBoundsPolicy="0">
@@ -106,7 +118,7 @@ planner</y:NodeLabel>
           <y:Geometry height="89.72685454834215" width="56.4448023220215" x="1561.957226438033" y="365.6542741227412"/>
           <y:Fill color="#CCCCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="s" textColor="#000000" verticalTextPosition="bottom" visible="true" width="75.78125" x="-9.668223838989206" xml:space="preserve" y="93.72685454834215">evaluator</y:NodeLabel>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="s" textColor="#000000" verticalTextPosition="bottom" visible="true" width="69.8203125" x="-6.687755088989206" y="93.72685454834215">evaluator</y:NodeLabel>
           <y:SVGNodeProperties usingVisualBounds="true"/>
           <y:SVGModel svgBoundsPolicy="0">
             <y:SVGContent refid="7"/>
@@ -120,7 +132,13 @@ planner</y:NodeLabel>
           <y:Geometry height="61.050040152367075" width="61.00003940607843" x="1704.5179842407729" y="379.9926813207287"/>
           <y:Fill color="#CCCCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="90.5625" x="-14.781230296960757" xml:space="preserve" y="65.05004015236705">best model<y:LabelModel><y:SmartNodeLabelModel distance="4.0"/></y:LabelModel><y:ModelParameter><y:SmartNodeLabelModelParameter labelRatioX="0.0" labelRatioY="-0.5" nodeRatioX="0.0" nodeRatioY="0.5" offsetX="0.0" offsetY="4.0" upX="0.0" upY="-1.0"/></y:ModelParameter></y:NodeLabel>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="82.265625" x="-10.632792796960757" y="65.05004015236705">best model<y:LabelModel>
+              <y:SmartNodeLabelModel distance="4.0"/>
+            </y:LabelModel>
+            <y:ModelParameter>
+              <y:SmartNodeLabelModelParameter labelRatioX="0.0" labelRatioY="-0.5" nodeRatioX="0.0" nodeRatioY="0.5" offsetX="0.0" offsetY="4.0" upX="0.0" upY="-1.0"/>
+            </y:ModelParameter>
+          </y:NodeLabel>
           <y:SVGNodeProperties usingVisualBounds="true"/>
           <y:SVGModel svgBoundsPolicy="0">
             <y:SVGContent refid="8"/>
@@ -129,15 +147,15 @@ planner</y:NodeLabel>
       </data>
     </node>
     <node id="n8" yfiles.foldertype="group">
-      <data key="d4" xml:space="preserve"/>
+      <data key="d4"/>
       <data key="d6">
         <y:ProxyAutoBoundsNode>
           <y:Realizers active="0">
             <y:GroupNode>
-              <y:Geometry height="67.86626192353515" width="143.0" x="1196.0989100015845" y="472.5462343721947"/>
+              <y:Geometry height="68.62407442353515" width="143.0" x="1196.0989100015845" y="471.7884218721947"/>
               <y:Fill color="#CAECFF80" transparent="false"/>
               <y:BorderStyle color="#666699" type="dotted" width="1.0"/>
-              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#99CCFF" borderDistance="0.0" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="143.0" x="0.0" xml:space="preserve" y="0.0">models</y:NodeLabel>
+              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#99CCFF" borderDistance="0.0" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="143.0" x="0.0" y="0.0">models</y:NodeLabel>
               <y:Shape type="roundrectangle"/>
               <y:State closed="false" closedHeight="50.0" closedWidth="50.0" innerGraphDisplayEnabled="false"/>
               <y:NodeBounds considerNodeLabelSize="true"/>
@@ -148,7 +166,7 @@ planner</y:NodeLabel>
               <y:Geometry height="50.0" width="50.0" x="959.4218695618329" y="1066.1280006697643"/>
               <y:Fill color="#CAECFF80" transparent="false"/>
               <y:BorderStyle color="#666699" type="dotted" width="1.0"/>
-              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#99CCFF" borderDistance="0.0" fontFamily="Dialog" fontSize="15" fontStyle="plain" hasLineColor="false" height="21.666015625" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="50.0" x="0.0" xml:space="preserve" y="0.0">2</y:NodeLabel>
+              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#99CCFF" borderDistance="0.0" fontFamily="Dialog" fontSize="15" fontStyle="plain" hasLineColor="false" height="22.37646484375" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="50.0" x="0.0" y="0.0">2</y:NodeLabel>
               <y:Shape type="roundrectangle"/>
               <y:State closed="true" closedHeight="50.0" closedWidth="50.0" innerGraphDisplayEnabled="false"/>
               <y:Insets bottom="5" bottomF="5.0" left="5" leftF="5.0" right="5" rightF="5.0" top="5" topF="5.0"/>
@@ -208,7 +226,7 @@ planner</y:NodeLabel>
           <y:Geometry height="84.3601770019531" width="87.05269222514795" x="1401.0017221072349" y="366.9713546966836"/>
           <y:Fill color="#CCCCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="n" textColor="#000000" verticalTextPosition="bottom" visible="true" width="99.0703125" x="-6.008810137426053" xml:space="preserve" y="-26.84375">data catalog</y:NodeLabel>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="n" textColor="#000000" verticalTextPosition="bottom" visible="true" width="91.1796875" x="-2.063497637426053" y="-27.6015625">data catalog</y:NodeLabel>
           <y:SVGNodeProperties usingVisualBounds="true"/>
           <y:SVGModel svgBoundsPolicy="0">
             <y:SVGContent refid="9"/>
@@ -222,7 +240,7 @@ planner</y:NodeLabel>
           <y:Geometry height="66.7149077427459" width="66.72205769818248" x="1704.5179842407729" y="290.6542741227412"/>
           <y:Fill color="#CCCCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="41.6875" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="n" textColor="#000000" verticalTextPosition="bottom" visible="true" width="65.7734375" x="0.47431009909132626" xml:space="preserve" y="-45.6875">best
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="43.203125" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="n" textColor="#000000" verticalTextPosition="bottom" visible="true" width="59.15625" x="3.7829038490913263" y="-47.203125">best
 pipeline</y:NodeLabel>
           <y:SVGNodeProperties usingVisualBounds="true"/>
           <y:SVGModel svgBoundsPolicy="0">
@@ -260,15 +278,15 @@ pipeline</y:NodeLabel>
       </data>
     </node>
     <node id="n13" yfiles.foldertype="group">
-      <data key="d4" xml:space="preserve"/>
+      <data key="d4"/>
       <data key="d6">
         <y:ProxyAutoBoundsNode>
           <y:Realizers active="0">
             <y:GroupNode>
-              <y:Geometry height="67.55865774274588" width="143.0" x="1196.0989100015845" y="376.1653110044488"/>
+              <y:Geometry height="68.31647024274588" width="143.0" x="1196.0989100015845" y="375.4074985044488"/>
               <y:Fill color="#CAECFF80" transparent="false"/>
               <y:BorderStyle color="#666699" type="dotted" width="1.0"/>
-              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#99CCFF" borderDistance="0.0" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="143.0" x="0.0" xml:space="preserve" y="0.0">pipeline scripts</y:NodeLabel>
+              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#99CCFF" borderDistance="0.0" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="143.0" x="0.0" y="0.0">pipeline scripts</y:NodeLabel>
               <y:Shape type="roundrectangle"/>
               <y:State closed="false" closedHeight="50.0" closedWidth="50.0" innerGraphDisplayEnabled="false"/>
               <y:NodeBounds considerNodeLabelSize="true"/>
@@ -279,7 +297,7 @@ pipeline</y:NodeLabel>
               <y:Geometry height="50.0" width="50.0" x="959.4218695618329" y="1066.1280006697643"/>
               <y:Fill color="#CAECFF80" transparent="false"/>
               <y:BorderStyle color="#666699" type="dotted" width="1.0"/>
-              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#99CCFF" borderDistance="0.0" fontFamily="Dialog" fontSize="15" fontStyle="plain" hasLineColor="false" height="21.666015625" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="50.0" x="0.0" xml:space="preserve" y="0.0">2</y:NodeLabel>
+              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#99CCFF" borderDistance="0.0" fontFamily="Dialog" fontSize="15" fontStyle="plain" hasLineColor="false" height="22.37646484375" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="50.0" x="0.0" y="0.0">2</y:NodeLabel>
               <y:Shape type="roundrectangle"/>
               <y:State closed="true" closedHeight="50.0" closedWidth="50.0" innerGraphDisplayEnabled="false"/>
               <y:Insets bottom="5" bottomF="5.0" left="5" leftF="5.0" right="5" rightF="5.0" top="5" topF="5.0"/>
@@ -331,15 +349,15 @@ pipeline</y:NodeLabel>
       </graph>
     </node>
     <node id="n14" yfiles.foldertype="group">
-      <data key="d4" xml:space="preserve"/>
+      <data key="d4"/>
       <data key="d6">
         <y:ProxyAutoBoundsNode>
           <y:Realizers active="0">
             <y:GroupNode>
-              <y:Geometry height="72.51205690154433" width="143.0" x="1196.0989100015845" y="274.8309884779045"/>
+              <y:Geometry height="73.26986940154433" width="143.0" x="1196.0989100015845" y="274.0731759779045"/>
               <y:Fill color="#CAECFF80" transparent="false"/>
               <y:BorderStyle color="#666699" type="dotted" width="1.0"/>
-              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#99CCFF" borderDistance="0.0" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="143.0" x="0.0" xml:space="preserve" y="0.0">explanations</y:NodeLabel>
+              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#99CCFF" borderDistance="0.0" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="143.0" x="0.0" y="0.0">explanations</y:NodeLabel>
               <y:Shape type="roundrectangle"/>
               <y:State closed="false" closedHeight="50.0" closedWidth="50.0" innerGraphDisplayEnabled="false"/>
               <y:NodeBounds considerNodeLabelSize="true"/>
@@ -350,7 +368,7 @@ pipeline</y:NodeLabel>
               <y:Geometry height="50.0" width="50.0" x="959.4218695618329" y="1066.1280006697643"/>
               <y:Fill color="#CAECFF80" transparent="false"/>
               <y:BorderStyle color="#666699" type="dotted" width="1.0"/>
-              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#99CCFF" borderDistance="0.0" fontFamily="Dialog" fontSize="15" fontStyle="plain" hasLineColor="false" height="21.666015625" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="50.0" x="0.0" xml:space="preserve" y="0.0">2</y:NodeLabel>
+              <y:NodeLabel alignment="right" autoSizePolicy="node_width" backgroundColor="#99CCFF" borderDistance="0.0" fontFamily="Dialog" fontSize="15" fontStyle="plain" hasLineColor="false" height="22.37646484375" horizontalTextPosition="center" iconTextGap="4" modelName="internal" modelPosition="t" textColor="#000000" verticalTextPosition="bottom" visible="true" width="50.0" x="0.0" y="0.0">2</y:NodeLabel>
               <y:Shape type="roundrectangle"/>
               <y:State closed="true" closedHeight="50.0" closedWidth="50.0" innerGraphDisplayEnabled="false"/>
               <y:Insets bottom="5" bottomF="5.0" left="5" leftF="5.0" right="5" rightF="5.0" top="5" topF="5.0"/>
@@ -410,7 +428,7 @@ pipeline</y:NodeLabel>
           <y:Geometry height="66.75310690154441" width="54.028295898437506" x="1704.5179842407729" y="476.42351712550874"/>
           <y:Fill color="#CCCCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="41.6875" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="s" textColor="#000000" verticalTextPosition="bottom" visible="true" width="95.390625" x="-20.681164550781205" xml:space="preserve" y="70.75310690154436">best
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="43.203125" horizontalTextPosition="center" iconTextGap="4" modelName="sandwich" modelPosition="s" textColor="#000000" verticalTextPosition="bottom" visible="true" width="85.84375" x="-15.907727050781205" y="70.75310690154436">best
 explanation</y:NodeLabel>
           <y:SVGNodeProperties usingVisualBounds="true"/>
           <y:SVGModel svgBoundsPolicy="0">
@@ -425,7 +443,13 @@ explanation</y:NodeLabel>
           <y:Geometry height="64.63923645019531" width="56.554100036621094" x="930.4072527469189" y="531.6803817749023"/>
           <y:Fill color="#CCCCFF" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="107.359375" x="45.91305975308114" xml:space="preserve" y="-11.421875">data scientist<y:LabelModel><y:SmartNodeLabelModel distance="4.0"/></y:LabelModel><y:ModelParameter><y:SmartNodeLabelModelParameter labelRatioX="-0.40088392109641147" labelRatioY="0.0" nodeRatioX="0.5" nodeRatioY="-0.5" offsetX="0.0" offsetY="0.0" upX="0.0" upY="-1.0"/></y:ModelParameter></y:NodeLabel>
+          <y:NodeLabel alignment="center" autoSizePolicy="content" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="custom" textColor="#000000" verticalTextPosition="bottom" visible="true" width="97.3828125" x="46.90189750901777" y="-11.80078125">data scientist<y:LabelModel>
+              <y:SmartNodeLabelModel distance="4.0"/>
+            </y:LabelModel>
+            <y:ModelParameter>
+              <y:SmartNodeLabelModelParameter labelRatioX="-0.40088392109641147" labelRatioY="0.0" nodeRatioX="0.5" nodeRatioY="-0.5" offsetX="0.0" offsetY="0.0" upX="0.0" upY="-1.0"/>
+            </y:ModelParameter>
+          </y:NodeLabel>
           <y:SVGNodeProperties usingVisualBounds="true"/>
           <y:SVGModel svgBoundsPolicy="0">
             <y:SVGContent refid="12"/>
@@ -466,7 +490,7 @@ explanation</y:NodeLabel>
     <edge id="e3" source="n2" target="n4">
       <data key="d10">
         <y:PolyLineEdge>
-          <y:Path sx="23.185283172271625" sy="-5.684341886080802E-14" tx="0.0" ty="0.0"/>
+          <y:Path sx="23.185283172271625" sy="-5.6843418860808015E-14" tx="0.0" ty="0.0"/>
           <y:LineStyle color="#000000" type="line" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
           <y:BendStyle smoothed="false"/>
@@ -511,11 +535,11 @@ explanation</y:NodeLabel>
       <data key="d10">
         <y:ArcEdge>
           <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0">
-            <y:Point x="1190.2161865234375" y="467.2374572753906"/>
+            <y:Point x="1190.2161865234375" y="467.0480041503906"/>
           </y:Path>
           <y:LineStyle color="#000000" type="line" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
-          <y:Arc height="2.729290645220317E-5" ratio="6.291290901572211E-7" type="fixedRatio"/>
+          <y:Arc height="2.7266003598924726E-5" ratio="6.291290901572211E-7" type="fixedRatio"/>
         </y:ArcEdge>
       </data>
     </edge>
@@ -523,11 +547,11 @@ explanation</y:NodeLabel>
       <data key="d10">
         <y:ArcEdge>
           <y:Path sx="0.0" sy="0.0" tx="-71.51938607954821" ty="16.20249756285847">
-            <y:Point x="1145.544677734375" y="355.59771728515625"/>
+            <y:Point x="1145.544677734375" y="355.40826416015625"/>
           </y:Path>
           <y:LineStyle color="#000000" type="line" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
-          <y:Arc height="-8.30357112135971E-6" ratio="-2.867087403046753E-7" type="fixedRatio"/>
+          <y:Arc height="-8.31687793834135E-6" ratio="-2.867087403046753E-7" type="fixedRatio"/>
         </y:ArcEdge>
       </data>
     </edge>
@@ -535,11 +559,11 @@ explanation</y:NodeLabel>
       <data key="d10">
         <y:ArcEdge>
           <y:Path sx="71.48008281805255" sy="18.604261382400125" tx="0.0" ty="0.0">
-            <y:Point x="1391.803466796875" y="369.4213562011719"/>
+            <y:Point x="1391.803466796875" y="369.2319030761719"/>
           </y:Path>
           <y:LineStyle color="#000000" type="line" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
-          <y:Arc height="-4.1936345951398835E-6" ratio="-1.2704546747954737E-7" type="fixedRatio"/>
+          <y:Arc height="-4.2008878153865226E-6" ratio="-1.2704546747954737E-7" type="fixedRatio"/>
         </y:ArcEdge>
       </data>
     </edge>
@@ -547,11 +571,11 @@ explanation</y:NodeLabel>
       <data key="d10">
         <y:ArcEdge>
           <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0">
-            <y:Point x="1356.0634765625" y="457.8154296875"/>
+            <y:Point x="1356.0634765625" y="457.6259765625"/>
           </y:Path>
           <y:LineStyle color="#000000" type="line" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
-          <y:Arc height="-1.889966915769037E-5" ratio="-3.743762704289111E-7" type="fixedRatio"/>
+          <y:Arc height="-1.8882601580116898E-5" ratio="-3.743762704289111E-7" type="fixedRatio"/>
         </y:ArcEdge>
       </data>
     </edge>
@@ -559,11 +583,11 @@ explanation</y:NodeLabel>
       <data key="d10">
         <y:ArcEdge>
           <y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0">
-            <y:Point x="1356.0634765625" y="409.54803466796875"/>
+            <y:Point x="1356.0634765625" y="409.35858154296875"/>
           </y:Path>
           <y:LineStyle color="#000000" type="line" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
-          <y:Arc height="-1.1255559002165683E-5" ratio="-2.5446215090596525E-7" type="fixedRatio"/>
+          <y:Arc height="-1.1255477147642523E-5" ratio="-2.5446215090596525E-7" type="fixedRatio"/>
         </y:ArcEdge>
       </data>
     </edge>
@@ -583,11 +607,11 @@ explanation</y:NodeLabel>
       <data key="d10">
         <y:ArcEdge>
           <y:Path sx="26.298555326851556" sy="-19.35099151028396" tx="0.0" ty="0.0">
-            <y:Point x="1203.365478515625" y="409.29461669921875"/>
+            <y:Point x="1203.365478515625" y="409.10516357421875"/>
           </y:Path>
           <y:LineStyle color="#000000" type="line" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
-          <y:Arc height="-1.0962031410599593E-5" ratio="-3.4130127346543304E-7" type="fixedRatio"/>
+          <y:Arc height="-1.0961752195726149E-5" ratio="-3.4130127346543304E-7" type="fixedRatio"/>
         </y:ArcEdge>
       </data>
     </edge>
@@ -623,7 +647,14 @@ explanation</y:NodeLabel>
           </y:Path>
           <y:LineStyle color="#000000" type="dotted" width="2.0"/>
           <y:Arrows source="white_delta" target="none"/>
-          <y:EdgeLabel alignment="center" configuration="AutoFlippingLabel" distance="2.0" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="custom" preferredPlacement="anywhere" ratio="0.5" textColor="#000000" verticalTextPosition="bottom" visible="true" width="73.8359375" x="-333.5289175670573" xml:space="preserve" y="113.25189199218664">monitors<y:LabelModel><y:SmartEdgeLabelModel autoRotationEnabled="false" defaultAngle="0.0" defaultDistance="10.0"/></y:LabelModel><y:ModelParameter><y:SmartEdgeLabelModelParameter angle="6.283185307179586" distance="11.977599999999166" distanceToCenter="true" position="left" ratio="0.7136096120334815" segment="-1"/></y:ModelParameter><y:PreferredPlacementDescriptor angle="0.0" angleOffsetOnRightSide="0" angleReference="absolute" angleRotationOnRightSide="co" distance="-1.0" frozen="true" placement="anywhere" side="anywhere" sideReference="relative_to_edge_flow"/></y:EdgeLabel>
+          <y:EdgeLabel alignment="center" configuration="AutoFlippingLabel" distance="2.0" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="custom" preferredPlacement="anywhere" ratio="0.5" textColor="#000000" verticalTextPosition="bottom" visible="true" width="65.3515625" x="-332.31399584310566" y="112.87298574218664">monitors<y:LabelModel>
+              <y:SmartEdgeLabelModel autoRotationEnabled="false" defaultAngle="0.0" defaultDistance="10.0"/>
+            </y:LabelModel>
+            <y:ModelParameter>
+              <y:SmartEdgeLabelModelParameter angle="6.283185307179586" distance="11.977599999999166" distanceToCenter="true" position="left" ratio="0.7136096120334815" segment="-1"/>
+            </y:ModelParameter>
+            <y:PreferredPlacementDescriptor angle="0.0" angleOffsetOnRightSide="0" angleReference="absolute" angleRotationOnRightSide="co" distance="-1.0" frozen="true" placement="anywhere" side="anywhere" sideReference="relative_to_edge_flow"/>
+          </y:EdgeLabel>
           <y:BendStyle smoothed="false"/>
         </y:PolyLineEdge>
       </data>
@@ -636,7 +667,14 @@ explanation</y:NodeLabel>
           </y:Path>
           <y:LineStyle color="#000000" type="dotted" width="2.0"/>
           <y:Arrows source="none" target="white_delta"/>
-          <y:EdgeLabel alignment="center" configuration="AutoFlippingLabel" distance="2.0" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="22.84375" horizontalTextPosition="center" iconTextGap="4" modelName="custom" preferredPlacement="anywhere" ratio="0.5" textColor="#000000" verticalTextPosition="bottom" visible="true" width="129.8984375" x="-164.20831448704223" xml:space="preserve" y="1.6821249999999281">creates/updates<y:LabelModel><y:SmartEdgeLabelModel autoRotationEnabled="false" defaultAngle="0.0" defaultDistance="10.0"/></y:LabelModel><y:ModelParameter><y:SmartEdgeLabelModelParameter angle="6.283185307179586" distance="13.10399999999992" distanceToCenter="true" position="left" ratio="0.12468398181006062" segment="0"/></y:ModelParameter><y:PreferredPlacementDescriptor angle="0.0" angleOffsetOnRightSide="0" angleReference="absolute" angleRotationOnRightSide="co" distance="-1.0" frozen="true" placement="anywhere" side="anywhere" sideReference="relative_to_edge_flow"/></y:EdgeLabel>
+          <y:EdgeLabel alignment="center" configuration="AutoFlippingLabel" distance="2.0" fontFamily="Dialog" fontSize="16" fontStyle="plain" hasBackgroundColor="false" hasLineColor="false" height="23.6015625" horizontalTextPosition="center" iconTextGap="4" modelName="custom" preferredPlacement="anywhere" ratio="0.5" textColor="#000000" verticalTextPosition="bottom" visible="true" width="117.8515625" x="-152.9124656587262" y="1.3032187499999281">creates/updates<y:LabelModel>
+              <y:SmartEdgeLabelModel autoRotationEnabled="false" defaultAngle="0.0" defaultDistance="10.0"/>
+            </y:LabelModel>
+            <y:ModelParameter>
+              <y:SmartEdgeLabelModelParameter angle="6.283185307179586" distance="13.10399999999992" distanceToCenter="true" position="left" ratio="0.12468398181006062" segment="0"/>
+            </y:ModelParameter>
+            <y:PreferredPlacementDescriptor angle="0.0" angleOffsetOnRightSide="0" angleReference="absolute" angleRotationOnRightSide="co" distance="-1.0" frozen="true" placement="anywhere" side="anywhere" sideReference="relative_to_edge_flow"/>
+          </y:EdgeLabel>
           <y:BendStyle smoothed="false"/>
         </y:PolyLineEdge>
       </data>
@@ -644,8 +682,8 @@ explanation</y:NodeLabel>
   </graph>
   <data key="d7">
     <y:Resources>
-      <y:Resource id="1" xml:space="preserve">&lt;svg xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" image-rendering="optimizeQuality" fill-rule="evenodd" clip-rule="evenodd" viewBox="0 0 421 511.605"&gt;&lt;path fill="#6DBF39" d="M95.705.014h199.094L421 136.548v317.555c0 31.54-25.961 57.502-57.502 57.502H95.705c-31.55 0-57.502-25.873-57.502-57.502V57.515C38.203 25.886 64.076.014 95.705.014z"/&gt;&lt;path fill="#589B2E" d="M341.028 133.408h-.019L421 188.771v-52.066h-54.357c-9.458-.15-17.998-1.274-25.615-3.297z"/&gt;&lt;path fill="#DFFACD" d="M294.8 0L421 136.533v.172h-54.357c-45.068-.718-69.33-23.397-71.843-61.384V0z"/&gt;&lt;path fill="#4F8C29" fill-rule="nonzero" d="M0 431.901V253.404l.028-1.261c.668-16.446 14.333-29.706 30.936-29.706h7.238v50.589h354.304c12.862 0 23.373 10.51 23.373 23.371v135.504c0 12.83-10.543 23.373-23.373 23.373H23.373C10.541 455.274 0 444.75 0 431.901z"/&gt;&lt;path fill="#4F8C29" fill-rule="nonzero" d="M143.448 240.364a8.496 8.496 0 01-8.496-8.497 8.496 8.496 0 018.496-8.497h163.176a8.496 8.496 0 018.496 8.497 8.496 8.496 0 01-8.496 8.497H143.448zm0-59.176a8.496 8.496 0 010-16.993h172.304a8.496 8.496 0 110 16.993H143.448z"/&gt;&lt;path fill="#fff" fill-rule="nonzero" d="M11.329 276.171v154.728c0 7.793 6.38 14.178 14.179 14.178h365.996c7.799 0 14.178-6.379 14.178-14.178V297.405c0-7.798-6.392-14.178-14.178-14.178H37.892c-12.618-.096-19.586-1.638-26.563-7.056z"/&gt;&lt;path fill="#1A1A1A" fill-rule="nonzero" d="M82.195 319.677l7.206 28.828h.916l7.339-28.828h28.956l-23.585 59.619v22.275H76.821v-22.275l-23.585-59.619h28.959zm62.631 81.894H117.18l21.226-81.894h40.488l21.226 81.894h-27.648L169.46 388.6h-21.62l-3.014 12.971zm13.104-56.735l-5.374 22.93h12.055l-5.241-22.93h-1.44zm71.277 56.735h-27.385l4.98-81.894h34.199l10.22 41.669h.916l10.22-41.669h34.2l4.979 81.894h-27.385l-1.573-39.701h-.917l-9.958 39.701h-20.047l-10.09-39.701h-.785l-1.574 39.701zm134.568 0h-52.413v-81.894h26.206v60.929h26.207v20.965z"/&gt;&lt;/svg&gt;</y:Resource>
-      <y:Resource id="2" xml:space="preserve">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+      <y:Resource id="1">&lt;svg xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" image-rendering="optimizeQuality" fill-rule="evenodd" clip-rule="evenodd" viewBox="0 0 421 511.605"&gt;&lt;path fill="#6DBF39" d="M95.705.014h199.094L421 136.548v317.555c0 31.54-25.961 57.502-57.502 57.502H95.705c-31.55 0-57.502-25.873-57.502-57.502V57.515C38.203 25.886 64.076.014 95.705.014z"/&gt;&lt;path fill="#589B2E" d="M341.028 133.408h-.019L421 188.771v-52.066h-54.357c-9.458-.15-17.998-1.274-25.615-3.297z"/&gt;&lt;path fill="#DFFACD" d="M294.8 0L421 136.533v.172h-54.357c-45.068-.718-69.33-23.397-71.843-61.384V0z"/&gt;&lt;path fill="#4F8C29" fill-rule="nonzero" d="M0 431.901V253.404l.028-1.261c.668-16.446 14.333-29.706 30.936-29.706h7.238v50.589h354.304c12.862 0 23.373 10.51 23.373 23.371v135.504c0 12.83-10.543 23.373-23.373 23.373H23.373C10.541 455.274 0 444.75 0 431.901z"/&gt;&lt;path fill="#4F8C29" fill-rule="nonzero" d="M143.448 240.364a8.496 8.496 0 01-8.496-8.497 8.496 8.496 0 018.496-8.497h163.176a8.496 8.496 0 018.496 8.497 8.496 8.496 0 01-8.496 8.497H143.448zm0-59.176a8.496 8.496 0 010-16.993h172.304a8.496 8.496 0 110 16.993H143.448z"/&gt;&lt;path fill="#fff" fill-rule="nonzero" d="M11.329 276.171v154.728c0 7.793 6.38 14.178 14.179 14.178h365.996c7.799 0 14.178-6.379 14.178-14.178V297.405c0-7.798-6.392-14.178-14.178-14.178H37.892c-12.618-.096-19.586-1.638-26.563-7.056z"/&gt;&lt;path fill="#1A1A1A" fill-rule="nonzero" d="M82.195 319.677l7.206 28.828h.916l7.339-28.828h28.956l-23.585 59.619v22.275H76.821v-22.275l-23.585-59.619h28.959zm62.631 81.894H117.18l21.226-81.894h40.488l21.226 81.894h-27.648L169.46 388.6h-21.62l-3.014 12.971zm13.104-56.735l-5.374 22.93h12.055l-5.241-22.93h-1.44zm71.277 56.735h-27.385l4.98-81.894h34.199l10.22 41.669h.916l10.22-41.669h34.2l4.979 81.894h-27.385l-1.573-39.701h-.917l-9.958 39.701h-20.047l-10.09-39.701h-.785l-1.574 39.701zm134.568 0h-52.413v-81.894h26.206v60.929h26.207v20.965z"/&gt;&lt;/svg&gt;</y:Resource>
+      <y:Resource id="2">&lt;?xml version="1.0" encoding="utf-8"?&gt;
 &lt;svg version="1.1"
 	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
 	 x="0px" y="0px" width="41px" height="48px" viewBox="-0.875 -0.887 41 48" enable-background="new -0.875 -0.887 41 48"
@@ -757,10 +795,10 @@ explanation</y:NodeLabel>
 	l1.46,1.834L31.04,45.982z"/&gt;
 &lt;/svg&gt;
 </y:Resource>
-      <y:Resource id="3" xml:space="preserve">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+      <y:Resource id="3">&lt;?xml version="1.0" encoding="utf-8"?&gt;
 &lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
 &lt;svg width="800px" height="800px" viewBox="0 0 1024 1024" class="icon"  version="1.1" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path d="M149.333333 661.333333h213.333334v213.333334H149.333333zM753.066667 411.733333l-119.466667-119.466666c-8.533333-8.533333-8.533333-21.333333 0-29.866667l119.466667-119.466667c8.533333-8.533333 21.333333-8.533333 29.866666 0l119.466667 119.466667c8.533333 8.533333 8.533333 21.333333 0 29.866667l-119.466667 119.466666c-8.533333 8.533333-21.333333 8.533333-29.866666 0z" fill="#00BCD4" /&gt;&lt;path d="M256 277.333333m-128 0a128 128 0 1 0 256 0 128 128 0 1 0-256 0Z" fill="#3F51B5" /&gt;&lt;path d="M768 768m-128 0a128 128 0 1 0 256 0 128 128 0 1 0-256 0Z" fill="#448AFF" /&gt;&lt;path d="M234.666667 512h42.666666v106.666667h-42.666666z" fill="#90A4AE" /&gt;&lt;path d="M256 448l-64 85.333333h128z" fill="#90A4AE" /&gt;&lt;path d="M426.666667 256h106.666666v42.666667h-106.666666z" fill="#90A4AE" /&gt;&lt;path d="M597.333333 277.333333l-85.333333-64v128z" fill="#90A4AE" /&gt;&lt;path d="M746.666667 448h42.666666v106.666667h-42.666666z" fill="#90A4AE" /&gt;&lt;path d="M768 618.666667l64-85.333334h-128z" fill="#90A4AE" /&gt;&lt;/svg&gt;</y:Resource>
-      <y:Resource id="4" xml:space="preserve">&lt;?xml version="1.0" encoding="iso-8859-1"?&gt;
+      <y:Resource id="4">&lt;?xml version="1.0" encoding="iso-8859-1"?&gt;
 &lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
 &lt;svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
 	 viewBox="0 0 512 512" xml:space="preserve"&gt;
@@ -836,7 +874,7 @@ explanation</y:NodeLabel>
 	c-5.567,0-10.694-2.275-14.436-6.407l-24.75,22.416c6.869,7.583,15.753,12.946,25.469,15.564
 	C300.226,326.254,294.645,330.335,288.118,330.335z"/&gt;
 &lt;/svg&gt;</y:Resource>
-      <y:Resource id="5" xml:space="preserve">&lt;?xml version="1.0" encoding="iso-8859-1"?&gt;
+      <y:Resource id="5">&lt;?xml version="1.0" encoding="iso-8859-1"?&gt;
 &lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
 &lt;svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
 	 viewBox="0 0 512.01 512.01" xml:space="preserve"&gt;
@@ -864,7 +902,7 @@ explanation</y:NodeLabel>
 &lt;path style="fill:#D7D7D7;" d="M256.005,254.855v26.842c7.402,0,13.423-6.02,13.423-13.421
 	C269.428,260.876,263.407,254.855,256.005,254.855z"/&gt;
 &lt;/svg&gt;</y:Resource>
-      <y:Resource id="6" xml:space="preserve">&lt;?xml version="1.0" encoding="UTF-8" standalone="no"?&gt;
+      <y:Resource id="6">&lt;?xml version="1.0" encoding="UTF-8" standalone="no"?&gt;
 &lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
 
 &lt;svg
@@ -1006,7 +1044,7 @@ explanation</y:NodeLabel>
    id="path12" /&gt;
 &lt;/svg&gt;
 </y:Resource>
-      <y:Resource id="7" xml:space="preserve">&lt;?xml version="1.0" encoding="UTF-8" standalone="no"?&gt;
+      <y:Resource id="7">&lt;?xml version="1.0" encoding="UTF-8" standalone="no"?&gt;
 &lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
 
 &lt;svg
@@ -1148,7 +1186,7 @@ explanation</y:NodeLabel>
    id="path12" /&gt;
 &lt;/svg&gt;
 </y:Resource>
-      <y:Resource id="8" xml:space="preserve">&lt;?xml version="1.0" encoding="UTF-8" standalone="no"?&gt;
+      <y:Resource id="8">&lt;?xml version="1.0" encoding="UTF-8" standalone="no"?&gt;
 &lt;!-- Created with Inkscape (http://www.inkscape.org/) --&gt;
 
 &lt;svg
@@ -1208,7 +1246,7 @@ explanation</y:NodeLabel>
          d="m 113.16248,218.30288 c -9.43768,-1.51724 -16.159476,-10.6991 -14.344627,-19.59451 l 0.189347,-0.92808 -8.003607,-3.98058 -8.003608,-3.98059 -2.248958,2.27825 c -10.625307,10.76368 -28.652038,3.43823 -28.652038,-11.64321 0,-11.81824 12.304051,-20.15415 23.009079,-15.5885 l 1.103915,0.47082 3.606024,-5.5764 c 2.320168,-3.58794 3.54854,-5.7262 3.444818,-5.99649 -0.08866,-0.23106 -1.834868,-3.23607 -3.880455,-6.6778 l -3.71925,-6.2577 -1.418271,0.49848 C 60.125956,146.28896 47.054248,131.00033 53.9721,117.61562 c 5.779771,-11.18274 22.283737,-11.96651 28.927989,-1.37378 0.473936,0.75558 0.892935,1.41767 0.931108,1.47131 0.03817,0.0537 3.466075,-1.13698 7.617559,-2.64583 l 7.548152,-2.74337 -0.184201,-0.92604 c -1.965806,-9.88277 6.287393,-19.656202 16.598733,-19.656202 13.39323,0 21.43263,15.114892 13.91991,26.170852 l -0.69365,1.02081 11.43425,11.43652 11.43425,11.43652 0.80418,-0.54051 c 11.32909,-7.61452 26.41351,0.25978 26.41351,13.78826 0,13.26297 -15.4233,21.55861 -26.0343,14.00291 -0.68339,-0.48662 -0.86294,-0.52002 -1.14234,-0.21253 -0.76557,0.84254 -18.39945,19.32036 -20.21541,21.18289 l -1.98182,2.03264 0.94567,1.80382 c 6.2244,11.87269 -4.05888,26.54088 -17.13321,24.43899 z m 5.547,-4.38764 c 8.59361,-2.23835 12.24667,-12.78323 6.89488,-19.90268 -7.04536,-9.37241 -22.14042,-4.94667 -22.82782,6.69292 -0.52306,8.85686 7.40603,15.43074 15.93294,13.20976 z m -17.60822,-21.0895 c 0.35133,-0.61495 1.21398,-1.72628 1.917,-2.46962 l 1.27822,-1.35153 -9.109302,-15.32157 c -5.010119,-8.42686 -9.228868,-15.32157 -9.374999,-15.32157 -0.14613,0 -1.59561,2.05472 -3.221066,4.56605 l -2.955374,4.56605 1.552803,1.65995 c 3.775208,4.03571 5.405614,10.37483 3.951585,15.36399 -0.248417,0.85239 -0.414855,1.5833 -0.369863,1.62425 0.139631,0.12709 15.419766,7.77685 15.559926,7.78984 0.0728,0.007 0.41974,-0.49089 0.77107,-1.10584 z m -28.953266,-0.0785 c 9.370238,-2.44064 12.561564,-14.39476 5.680017,-21.2763 -7.740183,-7.74019 -20.955645,-2.73267 -21.613058,8.18948 -0.526242,8.74289 7.451931,15.29587 15.933041,13.08682 z m 65.707166,-15.40192 11.08937,-11.57552 -0.72366,-1.05834 c -1.73608,-2.53896 -2.49395,-4.56108 -2.91665,-7.78212 -0.14156,-1.07871 -0.30002,-2.00393 -0.35213,-2.05605 -0.11626,-0.11626 -13.20817,-1.95773 -13.27905,-1.86779 -0.0279,0.0354 -0.24665,0.66456 -0.48617,1.39822 -1.61428,4.94453 -6.48838,9.30048 -11.87282,10.61067 l -1.78594,0.43457 v 9.70946 9.70946 l 1.52135,0.33526 c 1.86314,0.41057 4.85969,1.77946 6.28386,2.8706 0.58208,0.44597 1.14251,0.81901 1.2454,0.82898 0.10288,0.01 5.17728,-5.19087 11.27644,-11.5574 z m -28.57189,8.65716 c 0.77685,-0.29527 1.99724,-0.66226 2.71198,-0.81554 l 1.29953,-0.2787 v -9.7489 -9.7489 l -1.52136,-0.30524 c -8.86389,-1.77839 -15.144176,-11.93232 -12.657373,-20.46436 0.248442,-0.85239 0.414901,-1.58221 0.369908,-1.62182 -0.148209,-0.13049 -2.839813,-1.4586 -2.956057,-1.4586 -0.33817,0 -8.136737,12.50274 -8.007933,12.83839 0.296175,0.77183 19.016285,32.14077 19.180635,32.14064 0.0925,-7e-5 0.80382,-0.24171 1.58067,-0.53697 z m 55.99288,-18.65389 c 7.94963,-2.07062 11.86226,-11.43731 7.76727,-18.59459 -5.60018,-9.7881 -20.528,-7.86962 -23.35973,3.00213 -2.46378,9.45908 6.13338,18.05624 15.59246,15.59246 z m -45.58696,-6.66842 c 8.05569,-2.92005 10.98871,-12.77981 5.83378,-19.6111 -7.07281,-9.37286 -22.00937,-4.85429 -22.74895,6.88196 -0.56747,9.00493 8.45609,15.79541 16.91517,12.72914 z m 26.14933,-10.27355 c 0,-0.49459 1.58715,-3.88321 2.35133,-5.02017 l 0.5405,-0.80418 -11.43652,-11.43426 -11.43652,-11.43425 -1.0208,0.69366 c -4.50432,3.06076 -10.84349,3.73491 -15.6887,1.66844 l -1.10425,-0.47096 -4.29905,6.66266 c -2.36448,3.66446 -4.466322,6.92361 -4.670768,7.24256 -0.352709,0.55025 -0.308189,0.61219 0.870464,1.2112 l 1.242184,0.6313 2.28388,-2.28523 c 10.33918,-10.34526 27.03658,-4.31395 28.73657,10.38001 0.0968,0.83675 0.25674,1.52674 0.35541,1.53331 0.0987,0.007 2.91784,0.40968 6.26482,0.89579 7.3433,1.06654 7.01145,1.04145 7.01145,0.53012 z m -56.488535,-5.3272 c 1.74625,-2.71152 3.207762,-5.05903 3.247806,-5.2167 0.04004,-0.15767 -2.103082,-1.37081 -4.7625,-2.69587 l -4.835306,-2.40919 -1.902622,2.03402 -1.902621,2.03401 3.3179,5.6007 c 3.955651,6.67724 3.015503,6.58744 6.837343,0.65303 z M 72.147994,137.7139 c 9.370238,-2.44064 12.561564,-14.39476 5.680017,-21.2763 -5.918454,-5.91846 -15.895108,-4.57641 -20.057141,2.69807 -5.550142,9.70064 3.510345,21.40866 14.377124,18.57823 z m 27.913916,-9.19234 4.56668,-7.08572 -1.43288,-1.51323 c -0.78809,-0.83228 -1.71637,-1.98949 -2.06285,-2.57157 -0.34649,-0.58209 -0.6622,-1.10131 -0.70159,-1.15384 -0.0394,-0.0525 -3.468938,1.13809 -7.62123,2.64583 l -7.54962,2.74134 0.183032,0.92604 c 0.317191,1.60481 0.146279,5.42328 -0.313538,7.005 -0.2428,0.8352 -0.404642,1.55192 -0.35965,1.5927 0.785545,0.7121 10.197904,5.04968 10.430472,4.80677 0.161975,-0.16917 2.349504,-3.49617 4.861174,-7.39332 z m 18.65275,-7.74099 c 9.37024,-2.44064 12.56156,-14.39476 5.68002,-21.276307 -6.88155,-6.881546 -18.83567,-3.690221 -21.27631,5.680017 -2.46586,9.46709 6.1292,18.06215 15.59629,15.59629 z"
          id="path1" /&gt;&lt;/g&gt;&lt;/g&gt;&lt;/svg&gt;
 </y:Resource>
-      <y:Resource id="9" xml:space="preserve">&lt;?xml version="1.0" encoding="iso-8859-1"?&gt;
+      <y:Resource id="9">&lt;?xml version="1.0" encoding="iso-8859-1"?&gt;
 &lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
 &lt;svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
 	 viewBox="0 0 512 512" xml:space="preserve"&gt;
@@ -1267,7 +1305,7 @@ explanation</y:NodeLabel>
 	&lt;rect x="171.546" y="324.619" style="fill:#FFFFFF;" width="21.113" height="15.835"/&gt;
 &lt;/g&gt;
 &lt;/svg&gt;</y:Resource>
-      <y:Resource id="10" xml:space="preserve">&lt;?xml version="1.0" encoding="UTF-8" standalone="no"?&gt;
+      <y:Resource id="10">&lt;?xml version="1.0" encoding="UTF-8" standalone="no"?&gt;
 &lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
 
 &lt;svg
@@ -1322,10 +1360,10 @@ explanation</y:NodeLabel>
      id="path4" /&gt;
 &lt;/svg&gt;
 </y:Resource>
-      <y:Resource id="11" xml:space="preserve">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+      <y:Resource id="11">&lt;?xml version="1.0" encoding="utf-8"?&gt;
 &lt;!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --&gt;
 &lt;svg width="800px" height="800px" viewBox="0 0 1024 1024" class="icon"  version="1.1" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path d="M129.6 992h608v-163.2h156.8V32H129.6z" fill="#E8E8E8" /&gt;&lt;path d="M881.6 859.2h-112v112l0.016-0.016z" fill="#E8E8E8" /&gt;&lt;path d="M97.6 0v1024h665.6l163.2-163.2V0H97.6z m672 971.2v-112h112l-112 112z m124.8-142.4h-156.8V992h-608V32h764.8v796.8z" fill="" /&gt;&lt;path d="M243.2 152h536v32h-536zM243.2 264h536v32h-536zM243.2 376h536v32h-536zM243.2 488h536v32h-536zM243.2 600h536v32h-536zM243.2 712h536v32h-536z" fill="" /&gt;&lt;/svg&gt;</y:Resource>
-      <y:Resource id="12" xml:space="preserve">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+      <y:Resource id="12">&lt;?xml version="1.0" encoding="utf-8"?&gt;
 &lt;svg version="1.1" id="Ebene_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
 	 width="57px" height="65px" viewBox="0 0 57 65" enable-background="new 0 0 57 65" xml:space="preserve"&gt;
 &lt;g&gt;

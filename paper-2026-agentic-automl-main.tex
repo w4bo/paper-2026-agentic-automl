@@ -812,6 +812,7 @@ For the No CSP and No semantic retry ablations, \Cref{tab:variation-resources} a
 
 We compare with the published scores of HAMLET, Auto-sklearn, and H2O~\cite{FranciaGP23} on five shared classification datasets, using the same metric and one-hour time limit and retaining HAMLET's best reported setting.
 We also run MLZero~\cite{DBLP:journals/corr/abs-2505-13941} with both \acp{LLM} on all nine datasets.
+We also run FLAML~\cite{DBLP:conf/mlsys/0001WWZ21} on all nine datasets with the same folds, metrics, and budget (30 trials and one hour), over five runs with seeds 42--46.
 We report balanced accuracy (BA, higher is better) for classification and normalised root mean squared error (nRMSE, lower is better) for regression. For average aggregation across datasets we use $\nu=\mathrm{BA}$ for classification and $\nu=\max(0,1-\mathrm{nRMSE})$ for regression.
 
 \ourapproach{} is on par with the published systems (\Cref{tab:performance-summary}):
