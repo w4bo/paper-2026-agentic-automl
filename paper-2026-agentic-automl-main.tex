@@ -631,6 +631,25 @@ when a check fails, its feedback is added to the conversation and the code is re
 Finally, validated code is executed.
 A runtime error triggers another generation round within the retry budget.
 
+\paragraph{Why code generation}
+Generating code, rather than assembling pre-implemented components, is a matter of engineering economics.
+Specifications are written in a widely used syntax (YAML),
+and pipelines are implemented on a widely adopted technological substratum (Python and scikit-learn),
+which we assume most \acp{LLM} know well.
+%
+Hence,
+the maintainers of \ourapproach{} need not hand-code a component for every candidate that users may want:
+users can reference further operators of these libraries in their specifications,
+without waiting for them to be explicitly supported.
+%
+By contrast,
+systems built on a catalogue of pre-implemented components support only what their realizers implemented;
+e.g.\ HAMLET supports classification only, so we cannot run it on our regression datasets
+(\Cref{subsec:performance-comparison}).
+%
+The price is that generated code may diverge from its plan,
+which the checks and retries above mitigate.
+
 \begin{figure}[t]
   \centering\iftrackchanges\color{blue}\fi
   \includegraphics[width=\linewidth]{figures/executor-state-machine}
