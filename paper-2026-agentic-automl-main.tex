@@ -986,10 +986,16 @@ A detected violation sets that winner's $\nu$ to zero
 using the counts in \Cref{tab:variation-resources}.
 
 \paragraph{No CSP (i.e., plain LLM)}
-We disable specification-constrained planning and let the \ac{LLM} propose a single plan from the dataset and task description,
-without the specification or solver.
+We replace the \ac{CSP} solver with the \ac{LLM}:
+given the specification (without its budgets) and a description of the dataset,
+the \ac{LLM} proposes a single plan, which no solver checks.
 %
-The post-hoc check detects violations in 35 of the 45 selected winners, leaving 10 eligible winners.
+Hyper-parameter domains still come from the specification, and all other components are unchanged.
+%
+Since the \ac{LLM} proposes one plan rather than up to 30, this variant also explores fewer alternatives.
+%
+Although the \ac{LLM} is given the specification,
+the post-hoc check detects violations in 35 of the 45 selected winners, leaving 10 eligible winners.
 %
 The adjusted score is 0.19.
 
