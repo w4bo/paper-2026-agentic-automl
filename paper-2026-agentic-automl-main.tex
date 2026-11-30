@@ -726,7 +726,7 @@ both in \emph{absolute} terms
 and the impact of individual design choices on specification compliance and execution reliability --,
 and in \emph{relative} terms%
 ---by comparing the governance properties and predictive performance of \ourapproach{} against MLZero~\cite{DBLP:journals/corr/abs-2505-13941},
-and its predictive performance against the results published in~\cite{FranciaGP23} for HAMLET, Auto-sklearn, and H2O
+and its predictive performance against HAMLET~\cite{FranciaGP23} and FLAML~\cite{DBLP:conf/mlsys/0001WWZ21}
 (see \Cref{sec:background-and-motivation}).
 
 In particular,
@@ -810,13 +810,12 @@ For the No CSP and No semantic retry ablations, \Cref{tab:variation-resources} a
 
 \input{tables/performance-g31}
 
-We compare with the published scores of HAMLET, Auto-sklearn, and H2O~\cite{FranciaGP23} on five shared classification datasets, using the same metric and one-hour time limit and retaining HAMLET's best reported setting.
-We also run MLZero~\cite{DBLP:journals/corr/abs-2505-13941} with both \acp{LLM} on all nine datasets.
-We also run FLAML~\cite{DBLP:conf/mlsys/0001WWZ21} on all nine datasets with the same folds, metrics, and budget (30 trials and one hour), over five runs with seeds 42--46.
+We compare with the conventional \ac{AutoML} systems HAMLET~\cite{FranciaGP23} and FLAML~\cite{DBLP:conf/mlsys/0001WWZ21}, and with MLZero~\cite{DBLP:journals/corr/abs-2505-13941}, run with both \acp{LLM}.
+All competitors are executed under the same protocol as \ourapproach{}: same data splits, metrics, and one-hour and 30-iteration budget, with five runs per dataset.
 We report balanced accuracy (BA, higher is better) for classification and normalised root mean squared error (nRMSE, lower is better) for regression. For average aggregation across datasets we use $\nu=\mathrm{BA}$ for classification and $\nu=\max(0,1-\mathrm{nRMSE})$ for regression.
 
-\ourapproach{} is on par with the published systems (\Cref{tab:performance-summary}):
-it ties with the best on Texture and \ac{HAR}, matches HAMLET on Madelon, and is within 0.01--0.02 of the best elsewhere.
+\ourapproach{} is on par with the conventional systems (\Cref{tab:performance-summary}):
+it ties with the best on Texture, \ac{HAR}, and MNIST\_784, matches HAMLET on Madelon, is within 0.01 of HAMLET on Wilt, and is better on Adult and Auto MPG, whereas FLAML is better on California and Ames Housing.
 
 \input{tables/performance-llm}
 In the comparison with MLZero across G2.5 and G3.1 (\Cref{tab:performance-llm}),
@@ -824,7 +823,7 @@ In the comparison with MLZero across G2.5 and G3.1 (\Cref{tab:performance-llm}),
 whereas MLZero is better on Ames Housing with both \acp{LLM}, on California Housing with G2.5, and on Adult with G3.1; the remaining results are within 0.01, or MLZero produced a model in fewer than three of five runs.
 
 \paragraph{Answer to \ref{rq1}}
-\ourapproach{} is competitive on the five shared classification datasets. Across the nine datasets, its average $\nu$ is 0.80 with both Gemini variants at the reported precision, while MLZero scores 0.70 with G2.5 and 0.83 with G3.1, i.e.\ \ourapproach{} is more stable than MLZero across \acp{LLM} (see \ref{rq2}).
+\ourapproach{} is competitive with the conventional systems. Across the nine datasets, its average $\nu$ is 0.80 with both Gemini variants at the reported precision, while MLZero scores 0.70 with G2.5 and 0.83 with G3.1, i.e.\ \ourapproach{} is more stable than MLZero across \acp{LLM} (see \ref{rq2}).
 
 \subsection{Operational governance (\ref{rq2})}\label{subsec:governance-analysis}\label{subsec:effectiveness-analysis}
 
@@ -1000,8 +999,6 @@ The reported cross-validation scores were used for model selection. We report no
 Five repetitions with a fixed seed and temperature do not support significance tests,
 and results on nine tabular datasets, with MNIST\_784 flattened, may not generalise to other data types.
 We use two \acp{LLM} from a single provider, and the ablation is reported for G3.1 only.
-The conventional baselines are published single runs on five datasets,
-and MLZero, the only agentic baseline, receives no specification and searches a different space (mostly AutoGluon ensembles).
 The specification check of winning pipelines is static: it verifies structure and hyper-parameters, not behaviour,
 so the absence of detected violations does not prove that a pipeline is correct.
 Finally, the governance metrics depend on our definitions, e.g.\ the reference of 30 alternatives per run,
