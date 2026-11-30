@@ -796,8 +796,8 @@ The prompts used by \ourapproach{} are available in its GitHub repository.
 
 \paragraph{Evaluation protocol}\label{subsubsec:evaluation-protocol}
 
-All competitors use the same data partitions and validation metrics.
-Candidates are fitted on training data, and pipeline and hyper-parameter selection use validation scores.
+Following the HAMLET protocol~\cite{FranciaGP23}, all competitors use the same ten folds of each dataset, stratified for classification, and the same metrics.
+Candidates are fitted on the training folds and scored on the held-out fold, and pipeline and hyper-parameter selection use these validation scores.
 We report the cross-validation scores used for model selection. An independent test set can be used to evaluate the selected pipeline.
 
 For each of the nine datasets, we execute five runs per configuration and \ac{LLM}, with the same seed in every repetition so that \ac{LLM} responses can vary under fixed inputs and settings.
