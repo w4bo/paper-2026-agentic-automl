@@ -10,13 +10,6 @@
 
 \usepackage[normalem]{ulem}
 \usepackage{array}
-\newif\iftrackchanges
-\trackchangestrue
-\iftrackchanges
-  \newcommand{\add}[1]{{\color{blue}#1}}
-\else
-  \newcommand{\add}[1]{#1}
-\fi
 
 \begin{document}
 
@@ -28,30 +21,32 @@
 \begin{abstract}
 
 
-\add{\ac{MLOps} requires automation that is reliable, policy-compliant, and auditable.
+\ac{MLOps} requires automation that is reliable, policy-compliant, and auditable.
 However, the management of end-to-end \ac{ML} pipelines is increasingly delegated to black-box solutions.
 On the one hand, conventional \ac{AutoML} systems implement pipelines by constraining search in predefined space (e.g., fixed algorithm sequences and hyper-parameter space).
 On the other hand, Agentic \ac{AutoML} systems based on \acp{LLM} provide flexible generation,
 but their behaviour is hard to constrain, to reproduce, and to audit.
 In this paper, \ourapproach{} is a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.
 It provides governance for end-to-end \ac{ML} pipeline generation and execution,
-and records inspectable execution artefacts.}
+and records inspectable execution artefacts.
 In \ourapproach{}, pipeline generation is grounded through a specification language
-that practitioners can use to encode their data science knowledge in a form that is both human- and machine-interpretable\add{,
-and that acts as a versionable, reviewable policy for the automation}.
+that practitioners can use to encode their data science knowledge in a form that is both human- and machine-interpretable,
+and that acts as a versionable, reviewable policy for the automation.
 On top of this representation,
 we propose an agentic architecture in which software agents combine
 symbolic reasoning
 with \ac{LLM}-based code generation
-\add{to derive admissible pipeline plans under resolved dataset conditions,}
+to derive admissible pipeline plans under resolved dataset conditions,
 synthesise executable -- and inspectable -- implementations,
 run them systematically,
 and
 record the decisions and artefacts produced during the process.
-\add{The empirical evaluation on different datasets and \acp{LLM} shows that \ourapproach{} produces stable and governed results
+%
+The empirical evaluation on different datasets and \acp{LLM} shows that \ourapproach{} produces stable and governed results
 while retaining predictive performance aligned with the state-of-the art.
 Compared with (agentic) AutoML approaches,
-\ourapproach{} is reliable and consistent across \acp{LLM} and enables a much broader exploration.}
+\ourapproach{} is reliable and consistent across \acp{LLM} and enables a much broader exploration.
+%
 It also shows that symbolic planning and runtime repair are key to reliability,
 whereas the level of detail of the specification steers the search in a task-dependent way.
 
@@ -64,7 +59,7 @@ MLOps \sep
 Agentic AI\sep
 AutoML\sep
 LLMs\sep
-\add{Governance}
+Governance
 \end{keyword}
 
 \end{frontmatter}
@@ -86,7 +81,7 @@ LLMs\sep
 	\label{fig:research-line}
 \end{figure*}
 
-\add{Automating \ac{ML} workflows in \ac{MLOps} requires control over what the automation may build
+Automating \ac{ML} workflows in \ac{MLOps} requires control over what the automation may build
 and how its decisions were made~\cite{DBLP:conf/nips/SculleyHGDPECYC15,mlopsGoogle2024}.
 This is a governance problem: pipeline generation must combine flexibility with explicit constraints and inspectable execution.
 \ac{AutoML} and \ac{MLOps} automate different aspects of \ac{ML}:
@@ -116,9 +111,8 @@ These limitations can be read as requirements that automation must meet to be \e
   \item \emph{inspectable exploration}, i.e.\ the alternatives considered during the search are exposed, not only the winner;
   \item \emph{policy compliance}, applies whenever the organisation declares what automation may or may not do.
 \end{inlinelist}
-}
 
-\add{\ourapproach{} is a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.
+\ourapproach{} is a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.
 Thanks to \ac{LLM}-based intelligent agents operating under an explicit specification, it
 \begin{inlinelist}
     \item enables structured integration of expert knowledge into automated processes
@@ -132,16 +126,18 @@ Thanks to \ac{LLM}-based intelligent agents operating under an explicit specific
     \item it supports modularity and reusability of knowledge
     (data scientists' knowledge can be encoded, extended, and shared over time).
 \end{inlinelist}
-}
 
-\add{While specification, validation, and governance assessment could be applied atop different solutions, in this implementation} \ourapproach{}
+
+While specification, validation, and governance assessment could be applied atop different solutions,
+in this implementation \ourapproach{}
 (\Cref{fig:research-line})
 delegates \ac{ML} pipelines' design and implementation to a \ac{MAS} where agents interleave
 symbolic reasoning,
 intuitive reasoning and text generation
 (as provided by \acp{LLM}),
 and execution of generated code
-to automatise and \add{trace} \ac{ML} operations.
+to automatise and trace \ac{ML} operations.
+%
 Crucially,
 \ourapproach{} enables structured human knowledge injection during pipeline creation,
 via an \emph{ad-hoc} specification language.
@@ -154,22 +150,17 @@ aiming to produce pipelines that are performant, inspectable, adaptable,
 and aligned with domain requirements.
 
 The remainder of the paper is organised as follows.
-\add{\Cref{sec:background-and-motivation} reviews related work on conventional and agentic \ac{AutoML} and positions \ourapproach{} with respect to it.}
+\Cref{sec:background-and-motivation} reviews related work on conventional and agentic \ac{AutoML} and positions \ourapproach{} with respect to it.
 \Cref{sec:problem-statement-and-assumptions} defines the problem and the research line overview.
 \Cref{sec:specification-language} describes the specification language and constraints.
 \Cref{sec:agentic-architecture-for-specification-driven-automl} introduces the architecture of \ourapproach{} and \Cref{sec:experimental-evaluation} evaluates it, also against conventional and agentic \ac{AutoML} baselines.
 \Cref{sec:conclusion} concludes the paper also with a discussion on future works.
 
-\section{\add{Related Work}}
+\section{Related Work}
 \label{sec:background-and-motivation}
-
-
 \label{subsec:model-centric-vs-data-centric-ai}
 
-
-
-
-\add{\subsection{Conventional AutoML and MLOps}
+\subsection{Conventional AutoML and MLOps}
 
 Conventional \ac{AutoML} systems use algorithmic techniques to search structured spaces,
 with varying support for configuration and extension.
@@ -229,11 +220,9 @@ Du et al.~\cite{du2026assessing} observe that agentic \ac{AutoML} systems are ev
 \ourapproach{} differs by expressing admissible pipeline structures through a user-editable specification enforced by symbolic planning.
 
 
-\subsection{Positioning of \ourapproach{}}\label{sec:related}}
+\subsection{Positioning of \ourapproach{}}\label{sec:related}
 
-
-
-\add{Conventional systems such as HAMLET and FLAML provide constrained generation
+Conventional systems such as HAMLET and FLAML provide constrained generation
 within their supported search spaces;
 \ac{LLM}-based systems provide flexible end-to-end construction and some validation,
 but without a declarative specification enforced by symbolic planning.
@@ -241,7 +230,7 @@ but without a declarative specification enforced by symbolic planning.
 it enforces \emph{constrained generation} through a user-editable specification,
 keeps end-to-end automation while introducing \textit{validation},
 and makes the whole search \emph{traceable and searchable} through the data catalog.
-It can also run with a default specification when no prior knowledge is available.}
+It can also run with a default specification when no prior knowledge is available.
 
 \section{Problem Statement}
 \label{sec:problem-statement-and-assumptions}
@@ -276,9 +265,9 @@ neither perspective fully supports the explicit representation, execution, and e
 
 We therefore address three problems.
 \begin{enumerate*}[label=(\textbf{P\arabic*})]
-    \item\label{prob:knowledge-encoding}provide data scientists with a way to express/inject their data-science knowledge \add{as a policy that automation must respect}; %
-    \item\label{prob:workflow-automation}leverage such knowledge to automate the generation and execution of the whole \ac{ML} workflow \add{within the declared policy}; %
-    \item\label{prob:explanation}trace \add{and audit} the sequence of decisions that leads %
+    \item\label{prob:knowledge-encoding}provide data scientists with a way to express/inject their data-science knowledge as a policy that automation must respect; %
+    \item\label{prob:workflow-automation}leverage such knowledge to automate the generation and execution of the whole \ac{ML} workflow within the declared policy; %
+    \item\label{prob:explanation}trace and audit the sequence of decisions that leads %
     to a satisfactory model selection.
 \end{enumerate*}
 
@@ -293,7 +282,10 @@ Such a language should let practitioners specify and revise:
     \item the corresponding hyper-parameters,
     e.g., imputation strategy or the value of $k$ in $k$-NN;
     \item the conditions under which choices are required, forbidden, or preferable.
-    \add{For instance, a specification may require (i) imputation when missing values occur, while allowing a feature to be dropped when too many of its values are missing and imputing them would rely on insufficient observed information, and (ii) categorical encoding for learners expecting numerical inputs.}
+    For instance, a specification may require
+    (i) imputation when missing values occur, while allowing a feature to be dropped when too many of its values are missing and imputing them would rely on insufficient observed information,
+    and
+    (ii) categorical encoding for learners expecting numerical inputs.
 \end{itemize}
 
 Problem \ref{prob:workflow-automation} concerns the execution of workflows defined by such specifications.
@@ -307,7 +299,7 @@ In this work,
 we focus on supervised classification and regression tasks,
 with a specified target variable already present in the dataset.
 
-Problem \ref{prob:explanation} concerns the intelligibility \add{and auditability} of automated decisions.
+Problem \ref{prob:explanation} concerns the intelligibility and auditability of automated decisions.
 The system should not only return a model,
 but also record and summarise the decisions leading to it.
 This includes,
@@ -317,12 +309,13 @@ why a preprocessing step was enabled or inhibited,
 why a model family was explored,
 and how data evidence or intermediate evaluation results affected later choices.
 The resulting explanation supports inspection of the generated workflow and its documented design choices.
-\add{In this work,
+%
+In this work,
 explanation refers to the traceability and natural-language documentation of the pipeline-generation process,
-rather than to post-hoc explanations of individual model predictions.}
+rather than to post-hoc explanations of individual model predictions.
 
 
-\add{Together,
+Together,
 the three problems define what we call \emph{governed} \ac{AutoML}:
 automation that is flexible in what it can build,
 but whose behaviour is bounded by an explicit policy %
@@ -335,9 +328,8 @@ an agentic system operationalises it,
 selecting admissible plans through symbolic reasoning and exploring hyper-parameter assignments during execution
 and generating executable code for state-of-the-art libraries such as \texttt{scikit-learn} through \acp{LLM} (\ref{prob:workflow-automation});
 and every explored pipeline, run, and artefact is recorded and summarised for inspection (\ref{prob:explanation}; \Cref{sec:agentic-architecture-for-specification-driven-automl}).
-}
 
-\section{A Specification Language for \add{governed} \ac{AutoML}}
+\section{A Specification Language for governed \ac{AutoML}}
 \label{sec:specification-language}
 
 A specification defines
@@ -350,7 +342,8 @@ A specification defines
   and
   \item execution budgets.
 \end{inlinelist}
-\add{From an \ac{MLOps} perspective,
+%
+From an \ac{MLOps} perspective,
 a specification is \emph{policy as code}:
 a plain-text artefact that can be versioned, reviewed, and approved like any other configuration,
 and that bounds what the automation may build.
@@ -358,7 +351,6 @@ Its structural parts
 -- steps, candidates, hyper-parameter domains, ordering, and require/forbid rules --
 are enforced by construction on the plans the automation may build;
 generated code is then checked against its plan (\Cref{sec:llm-as-a-judge}).%
-}
 
 We adopt a YAML-like syntax to keep specifications readable and extensible by practitioners, addressing problem~\ref{prob:knowledge-encoding},
 parsable by software components,
@@ -373,13 +365,12 @@ The file comprises four main sections:
 and
 \texttt{budgets}.
 
-\add{\Cref{lst:spec-steps,lst:spec-ordering,lst:spec-constraints,lst:spec-budgets} show illustrative specification excerpts.
+\Cref{lst:spec-steps,lst:spec-ordering,lst:spec-constraints,lst:spec-budgets} show illustrative specification excerpts.
 In these excerpts, steps are ordered from imputation to modelling,
 classification and regression exclude each other,
 \texttt{knn} requires normalisation and feature preparation,
 a categorical target named like \texttt{class} requires classification,
-and illustrative budgets bound the search.}
-
+and illustrative budgets bound the search.
 
 \subsection{Steps, Candidates, and Hyper-parameters}
 \label{sec:specification-language-syntax:pipeline}
@@ -456,7 +447,7 @@ Declarative constraints encode data-centric assumptions and modelling best pract
 Let
 $\mathcal{P} = (\mathcal{S} \times \mathcal{C})^*$
 be the space of all finite candidate sequences of step--candidate pairs,
-\add{of which admissible plans form a subset,}
+of which admissible plans form a subset,
 and
 let $\mathbb{D}$ be the space of datasets.
 Let also
@@ -551,9 +542,11 @@ The system consumes as input:
   \item and a specification,
 \end{inlinelist}
 and returns the selected pipeline, hyper-parameter assignment, and trained model.
-\add{A plan specifies steps, candidates, and their order, as derived from the specification.
+%
+A plan specifies steps, candidates, and their order, as derived from the specification.
 A pipeline is its executable implementation; executing it with a hyper-parameter assignment produces a trained model.
-Repair may produce multiple code versions for the same plan.}
+Repair may produce multiple code versions for the same plan.
+%
 Admissibility is determined by the data-science knowledge encoded in the specification,
 whereas predictive quality is assessed empirically on the dataset at hand.
 Accordingly,
@@ -570,7 +563,7 @@ and generates admissible pipeline plans.
 The \textbf{pipeline executor} agent turns each plan into executable code,
 runs it,
 and stores the resulting artefacts.
-The \textbf{evaluator} agent compares the produced models on \add{validation data only}
+The \textbf{evaluator} agent compares the produced models on validation data only
 and selects the best trial, returning its pipeline, hyper-parameter assignment, trained model, and explanation.
 The \textbf{pipeline planner} and evaluator are singleton modules,
 whereas executors can be instantiated in parallel,
@@ -589,7 +582,6 @@ and natural-language explanations.
 \subsection{Pipeline Planning}
 \label{subsec:pipeline-planning}
 
-\add{
 The \textbf{pipeline planner} turns the specification into a set of admissible plans,
 i.e.\ finite sequences of step--candidate pairs
 $\mathbf{p} = (s_1:c_1,\ s_2:c_2,\ \ldots,\ s_L:c_L)$,
@@ -614,12 +606,10 @@ If the resulting constraints are unsatisfiable, the \textbf{pipeline planner} re
 Each solution is an admissible plan under the resolved dataset conditions.
 The \texttt{pipelines} budget limits the number of plans explored (i.e. which plans will be actually used for code generation and execution);
 fidelity of the generated code to these plans is checked separately (e.g. due to hallucinations, the generated code can diverge from the pipeline plan).
-}
 
 \subsection{Pipeline Execution and Explanation}
 \label{subsec:pipeline-execution}
 
-\add{
 \Cref{fig:executor-state-machine} shows the control loop of the \textbf{pipeline executors}.
 For each admissible pipeline plan,
 each \textbf{pipeline executor} asks the \ac{LLM} to generate a parametric Python function, \texttt{train(X\_train, y\_train, X\_val, y\_val, ...)},
@@ -654,7 +644,6 @@ The price is that generated code may diverge from its plan,
 which the checks and retries above mitigate.
 
 \begin{figure}[t]
-  \centering\iftrackchanges\color{blue}\fi
   \includegraphics[width=\linewidth]{figures/executor-state-machine}
   \caption{
   State machine governing the behavior of executor agents.
@@ -667,10 +656,6 @@ which the checks and retries above mitigate.
   }
   \label{fig:executor-state-machine}
 \end{figure}
-}
-
-
-\add{
 
 \paragraph{Test-set separation}\label{par:test-set-separation}
 All \textbf{pipeline executors} use the same training and validation splits. The \textbf{evaluator} uses validation scores to select the best pipeline and hyper-parameters.
@@ -688,41 +673,41 @@ Each \textbf{pipeline executor} asks the \ac{LLM} to summarise the whole generat
 -- planned steps, generated code, judge and runtime feedback, and changes across attempts --
 into a natural-language explanation, which is logged with the pipeline;
 explanations document the generation process for human inspection,
-and are not evaluated in this paper.}
+and are not evaluated in this paper.
 
 \subsection{Evaluation and Model Selection}
 \label{subsec:evaluation-model-selection}
-\add{The \textbf{evaluator} selects the final model empirically, traversing the catalog from the trials up:
-	each trial receives a selection score computed from training and validation data only;
-	the best trial of each pipeline is recorded at pipeline level, and the best of these at experiment level.
-	Failed trials, non-finite scores, and trials completed after the deadline are not eligible,
-	and ties are broken deterministically.
-	When an independent test set is available, the selection is frozen and logged before any test data are accessed:
-	only the selected model is then evaluated once on the unseen test partition.
-	This final test score is reported separately from the validation score used for selection,
-	and cannot trigger further tuning, repair, or replacement of the selected model.
-	All intermediate results remain in the catalog,
-	where users can inspect and compare them through \texttt{MLflow}'s interface (\Cref{fig:mlflow-nested-runs-new}), and override the automatic choice before selection is frozen and test evaluation begins.
-	The selected model is logged in \texttt{MLflow}'s standard model format,
-	the hand-off point to registry, serving, and monitoring infrastructure;
-	deployment is outside the scope of \ourapproach{}.
+The \textbf{evaluator} selects the final model empirically, traversing the catalog from the trials up:
+each trial receives a selection score computed from training and validation data only;
+the best trial of each pipeline is recorded at pipeline level, and the best of these at experiment level.
+Failed trials, non-finite scores, and trials completed after the deadline are not eligible,
+and ties are broken deterministically.
+When an independent test set is available, the selection is frozen and logged before any test data are accessed:
+only the selected model is then evaluated once on the unseen test partition.
+This final test score is reported separately from the validation score used for selection,
+and cannot trigger further tuning, repair, or replacement of the selected model.
+All intermediate results remain in the catalog,
+where users can inspect and compare them through \texttt{MLflow}'s interface (\Cref{fig:mlflow-nested-runs-new}),
+and override the automatic choice before selection is frozen and test evaluation begins.
+%
+The selected model is logged in \texttt{MLflow}'s standard model format,
+the hand-off point to registry, serving, and monitoring infrastructure;
+deployment is outside the scope of \ourapproach{}.
 
-	\begin{figure}[t]
-		\centering\iftrackchanges\color{blue}\fi
-		\includegraphics[width=\linewidth]{figures/mlflow/nested-runs}
-		\caption{
-			MLflow interface showing the hierarchical structure of nested runs with associated metadata.
-			At the top level, one MLflow experiment corresponds to one \ac{AutoML} problem instance.
-			At the second level, one entry corresponds to one pipeline implementing a plan selected by the \textbf{pipeline planner}.
-			At the third level, one entry corresponds to one trial, i.e.\ one execution of a generated pipeline script under a specific hyper-parameter assignment.
-		}
-		\label{fig:mlflow-nested-runs-new}
-\end{figure}}
+\begin{figure}[t]
+  \includegraphics[width=\linewidth]{figures/mlflow/nested-runs}
+  \caption{
+    MLflow interface showing the hierarchical structure of nested runs with associated metadata.
+    At the top level, one MLflow experiment corresponds to one \ac{AutoML} problem instance.
+    At the second level, one entry corresponds to one pipeline implementing a plan selected by the \textbf{pipeline planner}.
+    At the third level, one entry corresponds to one trial, i.e.\ one execution of a generated pipeline script under a specific hyper-parameter assignment.
+  }
+  \label{fig:mlflow-nested-runs-new}
+\end{figure}
 
 \subsection{Data Catalog and Logging}
 \label{subsec:logging}
-\add{\begin{figure}[t]
-  \centering\iftrackchanges\color{blue}\fi
+\begin{figure}[t]
   \includegraphics[width=\linewidth]{figures/hierarchy}
   \caption{
     Hierarchical logging scheme for the execution artefacts produced during specification-driven \ac{AutoML}.
@@ -738,9 +723,7 @@ one entry per pipeline, recording its plan, code, and explanation,
 and one entry per trial, i.e.\ per execution of a pipeline under a hyper-parameter assignment (values, trained model, and scores).
 For each trained model, one can thus recover the data split, the generating script, the pipeline, the hyper-parameters, and the trace that produced it.
 The catalog also records the interactions of the agents with the \ac{LLM} through \texttt{MLflow}'s tracing,
-so that prompts, responses, latencies, and token counts can be inspected alongside the runs they produced.}
-
-
+so that prompts, responses, latencies, and token counts can be inspected alongside the runs they produced.
 
 \section{Prototype and Experiments}
 \label{sec:experimental-evaluation}
@@ -1158,29 +1141,31 @@ They are computed from logged runs with explicit definitions, and applied identi
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
 
-\add{This paper presents \ourapproach{}:
+This paper presents \ourapproach{}:
 a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps},
-with an emphasis on inspectable pipeline construction and execution.}
+with an emphasis on inspectable pipeline construction and execution.
+%
 \ourapproach{} allows practitioners to design and guide entire pipeline explorations through a high-level specification language,
 designed specifically to capture custom constraints and \ac{ML} best-practices.
+%
 Within the budgets declared in the specification,
 \ourapproach{} enumerates and explores the search space of admissible plans,
 implicitly defined by the user through the specification,
 and selects the best-performing pipeline (and model) for the task at hand on validation data.
-\add{The experimental evaluation addresses predictive performance, operational governance, and the role of each safeguard.
+%
+The experimental evaluation addresses predictive performance, operational governance, and the role of each safeguard.
 Across the measured tasks, \ourapproach{} combines competitive predictive performance
-with reliable execution\add{ and a broad exploration of alternatives}.
-}
+with reliable execution and a broad exploration of alternatives.
 
 Summarising,
 the main contributions of this work are the following:
 \begin{inlinelist}
-    \item specification language for guiding \add{governed} \ac{AutoML} pipeline exploration,
+    \item specification language for guiding governed \ac{AutoML} pipeline exploration,
     \item enumeration of feasible plans through a symbolic solver,
     \item automation of code generation and execution process,
 
-    \item logging training runs, outcomes, artefacts, and explanations\add{, and}
-    \item \add{a set of measurable governance properties for agentic \ac{AutoML}, with an evaluation against conventional and agentic baselines.}
+    \item logging training runs, outcomes, artefacts, and explanations, and
+    \item a set of measurable governance properties for agentic \ac{AutoML}, with an evaluation against conventional and agentic baselines.
 \end{inlinelist}
 
 \subsection{Future Works}
@@ -1189,21 +1174,21 @@ the main contributions of this work are the following:
 Future works will focus on addressing the current limitations of \ourapproach{},
 including both conceptual and technical aspects.
 
-\add{On the conceptual side,
+On the conceptual side,
 we intend to
 (i) enforce more deterministic validation without only relying on LLM-as-a-judge solution,
 (ii) automate the writing of the specification itself,
 with agents that derive it from documentation, web resources, or experts,
 and
-(iii) evaluate the inspectability and auditability of the approach.}
+(iii) evaluate the inspectability and auditability of the approach.
 
 On the technical side,
-a single provider (Google) and few models (\add{G2.5 and G3.1}) have been used.
+a single provider (Google) and few models (G2.5 and G3.1) have been used.
 %
 The integration of newer models and providers is straightforward in the current implementation,
 and it is worth addressing,
-\add{although our results show that G2.5 and G3.1 behave similarly within \ourapproach{}
-(the ablation reports G3.1 only for brevity).}
+although our results show that G2.5 and G3.1 behave similarly within \ourapproach{}
+(the ablation reports G3.1 only for brevity).
 %
 In particular:
 \begin{inlinelist}
@@ -1226,13 +1211,13 @@ tokens can be reduced without affecting the quality of generated pipelines.
 % \add{more deterministic checks of the generated code and of the dataset conditions, rather than relying mainly on the \ac{LLM} as a judge.}
 
 % GC: final future work: user experience and human-in-the-loop, towards interactive usage (long-term goal)
-\add{Finally, we plan to improve the user experience of \ourapproach{}.
+Finally, we plan to improve the user experience of \ourapproach{}.
 Beyond the user interface,
 we aim to support human-in-the-loop usage,
 letting users who wish to do so inspect the generated code, edit it, and re-run specific pipelines after manual changes.
 Further research is also needed to let \acp{LLM} provide users with useful insights and explanations.
 Combined with editing the specification and devising it semi-automatically (point (ii) above),
-these features would enable an interactive usage of \ourapproach{}, which is a long-term goal of ours.}
+these features would enable an interactive usage of \ourapproach{}, which is a long-term goal of ours.
 
 \section*{Acknowledgement}
 
