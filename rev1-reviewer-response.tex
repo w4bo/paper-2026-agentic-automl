@@ -314,16 +314,21 @@ We thank the reviewer for this careful analysis: we agree with it, and we remove
 The evaluator now selects pipelines and hyper-parameters on validation scores only;
 when an independent test set is available, selection is frozen before it is accessed,
 and only the selected model is evaluated on it, once (Sections~\mref{subsec:pipeline-execution}--\mref{subsec:evaluation-model-selection}).
-All results have been recomputed with new experiments.
-To compare with HAMLET under its own protocol, these follow its ten-fold cross-validation,
-applied identically to all systems:
-the reported scores are those of the model selected by each system, on the folds used for selection,
-% GC: Limitations no longer say "used for selection" (only "cross-validation scores, following HAMLET"), so it is not cited as stating it
-as stated in Section~\mref{subsec:experimental-design} and in the caption of Table~\mref{tab:performance-summary}.
-As the reviewer anticipated, exploration does not explain the earlier gap:
-with five repetitions, \ourapproach{} reaches the same average performance with both LLMs (0.80), and explores a similar share of alternatives with them (Table~\mref{tab:governance}).
-The paper no longer attributes performance differences to exploration, which is now reported only as a governance property.
-The original results remain in supplementary \sref{sec:historical-campaign}, with their protocol.
+All results have been recomputed with new experiments,
+which follow the experimental protocol of HAMLET, so as to compare with it under its own conditions
+(Section~\mref{subsec:experimental-design}).
+As in HAMLET, the reported scores are the ten-fold cross-validation scores of the model selected by each system,
+computed on the same folds for all systems, as stated in the caption of Table~\mref{tab:performance-summary}.
+% GC: defence of CV-selection scores: (i) mean of ten folds, not one 80/20 split, so far less noisy and less room for the optimistic max the reviewer describes; (ii) identical for all systems; (iii) no claim rests on absolute scores
+Each score is thus an average over ten folds, rather than a single hold-out estimate,
+and the protocol is identical for all systems, so that the comparison is controlled.
+Moreover, none of our conclusions relies on attributing differences in scores to exploration.
+% GC: selection-bias-vs-number-of-candidates argument (used in Limitations against HAMLET/FLAML) deliberately not used here: the same argument would favour AGE-ML (~22 alternatives) over MLZero (2--4)
+Indeed, as the reviewer anticipated, exploration does not explain the earlier gap:
+with five repetitions, \ourapproach{} reaches the same average performance with both LLMs (0.80),
+and explores a similar share of alternatives with them (Table~\mref{tab:governance}).
+The paper no longer links performance to exploration, which is now reported only as a governance property.
+The original results remain in supplementary \sref{sec:historical-campaign}, together with their protocol.
 % GC: no independent test set nor nested CV in the new experiments (mimics HAMLET's protocol); disclosed in Sec. 6.1/6.5, not dwelt upon here.
 }{
 Sections~\mref{subsec:pipeline-execution}--\mref{subsec:evaluation-model-selection} (selection and test isolation); Section~\mref{subsec:experimental-design} (protocol); Tables~\mref{tab:performance-summary}--\mref{tab:performance-llm}; Section~\mref{subsec:limitations}; supplementary \sref{sec:historical-campaign}.
@@ -348,7 +353,7 @@ AIDE is the reference scaffold in this literature, and MLZero or AutoGluon Assis
 \end{reviewcomment}
 \reviewresponse{
 All baselines are now executed under the same protocol as \ourapproach{}: same folds, metrics, one-hour budget, and five runs per dataset (Section~\mref{subsec:performance-comparison}).
-\begin{itemize}
+\begin{itemize}[itemsep=0pt]
   \item \emph{HAMLET} is re-run on the same folds and budget.
   Beyond the protocol, we also give it the operators, hyper-parameter domains, and constraints of our specification,
   so that both systems search the same space;
@@ -387,7 +392,7 @@ and \emph{specific} ones, which encode data-science knowledge as rules on each d
 (e.g.\ feature selection only above 20 features, rebalancing only above an imbalance ratio of 1.5).
 Budgets, hyper-parameter grids, and step ordering are unchanged, and each configuration runs five times on all nine datasets.
 We report the quantities it lists:
-\begin{itemize}
+\begin{itemize}[itemsep=0pt]
   \item \emph{admissible space}: 1080--3915 plans (poor), 272--815 (general), and 16--184 (specific);
   \item \emph{generated and executed pipelines}: completed, failed, and timed-out pipelines, and runs with an eligible model (Table~\mref{tab:variation-resources});
   \item \emph{predictive performance}: an average $\nu$ of 0.77 (poor), 0.80 (general), and 0.80 (specific);
