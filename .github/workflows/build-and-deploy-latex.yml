@@ -41,3 +41,24 @@ jobs:
       - uses: DanySK/compile-and-publish-all-latex@2.3.9
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Diff main paper against the submitted version
+        continue-on-error: true
+        env:
+          DIFF_BASE: 0.1.0-2026-05-08T102422 # ad9bf32, last paper change before the first FGCS submission
+        run: bash .github/pdf-diff.sh
+
+      - name: Upload diff as workflow artifact
+        if: hashFiles('paper-2026-agentic-automl-main-diff.pdf') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-diff
+          path: paper-2026-agentic-automl-main-diff.pdf
+
+      - name: Attach diff to the release
+        if: hashFiles('paper-2026-agentic-automl-main-diff.pdf') != '' && github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(git describe --tags --exact-match HEAD) &&
+            gh release upload "$TAG" paper-2026-agentic-automl-main-diff.pdf --clobber

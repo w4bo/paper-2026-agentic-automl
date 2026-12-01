@@ -22,3 +22,6 @@ out/
 **/.DS_Store
 *.spl
 rev*-reviewer-response.pdf
+issues/
+.diff-base/
+*-diff.tex
