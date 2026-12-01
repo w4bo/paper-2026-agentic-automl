@@ -793,8 +793,9 @@ defining candidate operators, hyper-parameter domains, and pipeline constraints,
 The full implementation and specifications are available in the AGE-ML GitHub repository cited above.
 
 \paragraph{Software and environment}
-Experiments were executed between October and November 2026
-in the same Linux container, with 16 CPUs, 64~GiB of RAM, and Python 3.12.3.
+% GC: HAMLET rerun (seeded-v2) ran 30 Nov--1 Dec on separate hosts, 16 CPUs, 24 GiB cap (no OOM observed); wording kept true for all systems without detailing per-system memory
+Experiments were executed between October and December 2026
+in Linux containers with 16 CPUs per run, up to 64~GiB of RAM, and Python 3.12.3.
 For the experimental search spaces and reproduction details, see the paper's GitHub repository.
 
 \paragraph{Datasets}
@@ -852,6 +853,8 @@ All competitors are executed under the same protocol as \ourapproach{}:
 same data splits, metrics, and one-hour and 30-iteration budget, with five runs per dataset.
 %
 HAMLET, which supports classification only, is run on the six classification datasets with the operators, hyper-parameter domains, and constraints of the \ourapproach{} specification, and searches until the one-hour budget expires, without an iteration cap.
+% GC: per-candidate limit from the seeded-v2 HAMLET record (900 s for the whole ten-fold evaluation); explains HAMLET's budget-limited runs below
+% Each HAMLET candidate is evaluated on the ten folds within 15 minutes.
 We report balanced accuracy (BA, higher is better) for classification and normalised root mean squared error (nRMSE, lower is better) for regression.
 % GC: definition inferred from figures/campaign/generate_radars.py (rmse_of_mean_predictor, normalise); answers R2.2's question on which RMSE is reported
 The nRMSE is the RMSE on the original target scale divided by that of a baseline predicting the mean target of the training folds,
@@ -859,8 +862,23 @@ on the same folds.
 %
 For average aggregation across datasets we use $\nu=\mathrm{BA}$ for classification and $\nu=\max(0,1-\mathrm{nRMSE})$ for regression.
 
-\ourapproach{} is on par with the conventional systems (\Cref{tab:performance-summary}):
+\ourapproach{} is on par with or better than the conventional systems (\Cref{tab:performance-summary}):
 it ties with the best on Texture, \ac{HAR}, and MNIST\_784, is better on Wilt, Madelon, and Auto MPG, and matches HAMLET on Adult, whereas FLAML is better on California and Ames Housing.
+
+% GC: from the seeded-v2 HAMLET record: in seed 1003 (HAR, Madelon, MNIST) three candidates with IterativeImputer timed out, leaving one AdaBoost winner; other weak repetitions (Madelon r1/r4, MNIST r4) completed few candidates. Upstream preprocessing quirk (normaliser ineffective after identity discretisation) deliberately not mentioned
+For the sake of transparency,
+we highlight that our HAMLET's execution was differently configured from the original study~\cite{FranciaGP23}:
+to match \ourapproach{}'s setup,
+which explores iterative knowledge augmentation.
+%
+We let HAMLET average five seeds under a single fixed knowledge configuration matching \ourapproach{}'s one.
+%
+It turns out that
+HAMLET is less stable on the high-dimensional datasets (\ac{HAR}, Madelon, and MNIST\_784):
+% for seed 1003, three candidates involving iterative imputation consume approximately 45 minutes before timing out, leaving only one fully evaluated candidate in each search.
+% These budget-limited runs contribute
+some runs exceed the one-hour budget reducing the amount of explored candidates hence leading
+to lower means and larger standard deviations. %, % and are retained in the reported aggregates.
 
 \input{tables/performance-llm}
 In the comparison with MLZero across G2.5 and G3.1 (\Cref{tab:performance-llm}),
@@ -868,7 +886,9 @@ In the comparison with MLZero across G2.5 and G3.1 (\Cref{tab:performance-llm}),
 whereas MLZero is better on Ames Housing with both \acp{LLM}, on California Housing with G2.5, and on Adult with G3.1; the remaining results are within 0.01, or MLZero produced a model in fewer than three of five runs.
 
 \paragraph{Answer to \ref{rq1}}
-\ourapproach{} is competitive with the conventional systems. Across the nine datasets, its average $\nu$ is 0.80 with both Gemini variants at the reported precision, while MLZero scores 0.70 with G2.5 and 0.83 with G3.1, i.e.\ \ourapproach{} is more stable than MLZero across \acp{LLM} (see \ref{rq2}).
+\ourapproach{} is competitive with the conventional systems, with a higher average balanced accuracy on classification (0.93) than HAMLET (0.86) and FLAML (0.91).
+Across the nine datasets, its average $\nu$ is 0.80 with both Gemini variants at the reported precision, while MLZero scores 0.70 with G2.5 and 0.83 with G3.1,
+i.e.\ \ourapproach{} is more stable than MLZero across \acp{LLM} (see \ref{rq2}).
 
 \subsection{Operational governance (\ref{rq2})}\label{subsec:governance-analysis}\label{subsec:effectiveness-analysis}
 

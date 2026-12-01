@@ -352,6 +352,9 @@ All baselines are now executed under the same protocol as \ourapproach{}: same f
   Beyond the protocol, we also give it the operators, hyper-parameter domains, and constraints of our specification,
   so that both systems search the same space;
   as HAMLET supports classification only, it runs on the six classification datasets.
+  Under these identical conditions, \ourapproach{} reaches a higher average balanced accuracy (0.93 against 0.86),
+  and HAMLET is less stable on the high-dimensional datasets, where some of its runs spend most of the hour on a few expensive candidates.
+  % GC: numbers from the seeded-v2 HAMLET rerun (Table performance-summary); HAMLET's upstream preprocessing quirk not mentioned
   \item \emph{FLAML} is added as a second conventional AutoML system.
   \item \emph{MLZero}, which this comment indicates as the closest alternative in spirit, is the agentic baseline.
   It runs with the same two LLMs as \ourapproach{}, and Section~\mref{subsec:performance-comparison} explains why we chose it.

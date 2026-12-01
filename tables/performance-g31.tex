@@ -1,5 +1,5 @@
 % !TEX root = ../paper-2026-agentic-automl-main.tex
-% Predictive performance: HAMLET (matched rerun, hamlet-matched/results/classification-v1, mean best 10-fold CV BA over 5 repetitions), FLAML (benchmark repo, scripts/run_flaml.py), MLZero and AGE-ML with G3.1.
+% Predictive performance: HAMLET (matched rerun, hamlet-matched/results/classification-seeded-v2, seeds 1001-1005, mean best 10-fold CV BA over 5 repetitions; see hamlet-classification-seeded-v2-results.md), FLAML (benchmark repo, scripts/run_flaml.py), MLZero and AGE-ML with G3.1.
 % The FLAML column is filled by tables/update_flaml_column.py.
 % Values from tables/performance-summary.tex (now commented out in the paper).
 \begin{table}[t]
@@ -19,17 +19,17 @@
         \hline
         Dataset & Metric & HAMLET & FLAML & MLZero & \ourapproach{} \\
         \hline
-        Wilt & BA $\uparrow$ & 0.95 \textcolor{red}{$\pm$ 0.00} & 0.90 $\pm$ 0.01 & 0.96 $\pm$ 0.01 & \textbf{0.97 $\pm$ 0.00} \\
-        Texture & BA $\uparrow$ & \textbf{0.99 \textcolor{red}{$\pm$ 0.00}} & \textbf{0.99 $\pm$ 0.00} & \textbf{1.00 $\pm$ 0.00} & \textbf{1.00 $\pm$ 0.00} \\
-        Madelon & BA $\uparrow$ & 0.86 \textcolor{red}{$\pm$ 0.00} & 0.83 $\pm$ 0.01 & 0.80 $\pm$ 0.05 & \textbf{0.88 $\pm$ 0.00} \\
-        HAR & BA $\uparrow$ & 0.94 \textcolor{red}{$\pm$ 0.00} & \textbf{0.95 $\pm$ 0.01} & \textbf{0.96 $\pm$ 0.00} & \textbf{0.96 $\pm$ 0.00} \\
-        Adult & BA $\uparrow$ & 0.82 \textcolor{red}{$\pm$ 0.00} & 0.79 $\pm$ 0.00 & \textbf{0.85 $\pm$ 0.00} & 0.82 $\pm$ 0.00 \\
-        MNIST\_784 & BA $\uparrow$ & 0.95 \textcolor{red}{$\pm$ 0.00} & \textbf{0.97 $\pm$ 0.01} & \textcolor{gray}{0.98 $\pm$ 0.00 (2)} & \textbf{0.97 $\pm$ 0.00} \\
+        Wilt & BA $\uparrow$ & 0.95 $\pm$ 0.00 & 0.90 $\pm$ 0.01 & 0.96 $\pm$ 0.01 & \textbf{0.97 $\pm$ 0.00} \\
+        Texture & BA $\uparrow$ & \textbf{0.99 $\pm$ 0.00} & \textbf{0.99 $\pm$ 0.00} & \textbf{1.00 $\pm$ 0.00} & \textbf{1.00 $\pm$ 0.00} \\
+        Madelon & BA $\uparrow$ & 0.77 $\pm$ 0.11 & 0.83 $\pm$ 0.01 & 0.80 $\pm$ 0.05 & \textbf{0.88 $\pm$ 0.00} \\
+        HAR & BA $\uparrow$ & 0.86 $\pm$ 0.20 & \textbf{0.95 $\pm$ 0.01} & \textbf{0.96 $\pm$ 0.00} & \textbf{0.96 $\pm$ 0.00} \\
+        Adult & BA $\uparrow$ & 0.81 $\pm$ 0.00 & 0.79 $\pm$ 0.00 & \textbf{0.85 $\pm$ 0.00} & 0.82 $\pm$ 0.00 \\
+        MNIST\_784 & BA $\uparrow$ & 0.81 $\pm$ 0.31 & \textbf{0.97 $\pm$ 0.01} & \textcolor{gray}{0.98 $\pm$ 0.00 (2)} & \textbf{0.97 $\pm$ 0.00} \\
         California Housing & nRMSE $\downarrow$ & -- & \textbf{0.56 $\pm$ 0.02} & \textcolor{gray}{0.49 (1)} & \textbf{0.60 $\pm$ 0.00} \\
         Ames Housing & nRMSE $\downarrow$ & -- & 0.36 $\pm$ 0.02 & \textbf{0.32 $\pm$ 0.00} & 0.43 $\pm$ 0.00 \\
         Auto MPG & nRMSE $\downarrow$ & -- & 0.37 $\pm$ 0.01 & \textbf{0.32 $\pm$ 0.00} & \textbf{0.33 $\pm$ 0.00} \\
         \hline
-        Average classification & BA $\uparrow$ & 0.92 & 0.91 & \textbf{0.93} & \textbf{0.93} \\
+        Average classification & BA $\uparrow$ & 0.86 & 0.91 & \textbf{0.93} & \textbf{0.93} \\
 		Average regression & nRMSE $\downarrow$ & -- & 0.43 & \textbf{0.38} & 0.45 \\
 		Average overall & $\nu\uparrow$ & -- & 0.79 & \textbf{0.83} & 0.80 \\
 		\hline
