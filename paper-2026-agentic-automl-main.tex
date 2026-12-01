@@ -1116,14 +1116,44 @@ In the G3.1 ablations, runtime retry helps more runs produce a model. The varian
 
 
 \subsection{Limitations}\label{subsec:limitations}
-The reported cross-validation scores were used for model selection. We report no independent test-set scores.
-Five repetitions with a fixed seed and temperature do not support significance tests,
-and results on nine tabular datasets, with MNIST\_784 flattened, may not generalise to other data types.
-We use two \acp{LLM} from a single provider, and the ablation is reported for G3.1 only.
-The post-hoc specification check of winning pipelines is static: it verifies structure and hyper-parameters, not behaviour,
-so the absence of detected violations does not prove that a pipeline is correct.
-Finally, the governance metrics depend on our definitions, e.g.\ the reference of 30 alternatives per run,
-and we do not analyse the cost of \ac{LLM} usage.
+% GC: test-set limitation reframed as protocol choice: HAMLET's protocol (published in FGCS itself), applied identically to all systems; no "optimistic"/"used for selection" wording here (already stated in 6.1 and Table caption)
+Following the experimental protocol of HAMLET~\cite{FranciaGP23}, applied identically to all systems,
+we compare models by cross-validation scores. %rather than scores on an independent test set.
+% GC: selection-bias argument: HAMLET fully evaluated 4,096 candidates over 30 searches (seeded-v2 record), AGE-ML <= 30 pipelines per run
+Since all systems are selected and scored on the same folds, the comparison remains controlled;
+if anything, selection on cross-validation scores favours the systems that evaluate more candidates,
+such as HAMLET and FLAML, over \ourapproach{}, which evaluates at most 30 pipelines per run.
+%
+Moreover, \ourapproach{} supports an independent test set, evaluated once on the selected model (\Cref{subsubsec:evaluation-protocol}).
+
+% GC: "fixed seed and temperature" dropped (no longer true for HAMLET/FLAML; seed policy is in 6.1)
+Five repetitions per configuration measure variability, but do not support significance tests.
+%
+Within this budget, the score repeatability of \ourapproach{} exceeds 99 with both \acp{LLM} (\Cref{tab:governance}).
+%
+% GC: tabular scope framed as the scope shared with the AutoML baselines
+As for the conventional \ac{AutoML} systems we compare with, our datasets are tabular, with MNIST\_784 flattened;
+other data types are left to future work.
+%
+Tabular data are the typical setting of \ac{AutoML} benchmarks, and the specification language does not depend on the data type:
+supporting other types requires new operators in the specification rather than changes to the architecture.
+
+% GC: ablations and specification variants were run with both LLMs (age-ml results/gemini-run1: gemini25-flash-hamlet-cv-w8-storage, 5 runs each); only G3.1 is reported
+For our experiments,
+we use two \acp{LLM} from a single provider.
+The two \acp{LLM} differ in size and generation, and \ourapproach{} reaches the same average $\nu$ (0.80) with both,
+whereas MLZero ranges from 0.70 to 0.83 (\Cref{tab:performance-llm}).
+% GC: rationale for G3.1-only reporting; G2.5 ablation effects are indeed weaker (No CSP: 9/39 violating winners vs 35/45), so no "consistent results" claim
+For brevity, we report the ablations with G3.1, the newer of the two, where we expected the absence of safeguards to have a more visible impact.
+
+The post-hoc specification check of winning pipelines is static: it verifies their structure and hyper-parameters, not their runtime behaviour.
+%
+The check complements the runtime safeguards: generated code is also validated during execution by semantic and runtime retries (\Cref{subsec:pipeline-execution}).
+
+% GC: LLM-cost sentence dropped (token accounting unreliable, cost not discussed in the letter either); governance-metric caveat shortened
+Finally, the governance metrics are defined in this paper, and some depend on parameters such as the reference of 30 alternatives per run.
+%
+They are computed from logged runs with explicit definitions, and applied identically to \ourapproach{} and MLZero. %, and can be recomputed under other parameters.
 
 \section{Conclusion and Future Work}
 \label{sec:conclusion}

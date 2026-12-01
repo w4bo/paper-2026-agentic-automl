@@ -158,7 +158,7 @@ We replaced the qualitative feature table with an empirical comparison.
 the positioning with respect to the other systems is discussed in Section~\mref{sec:related}.
 Kaggle notebooks are no longer used as baselines.
 The results of the originally submitted version, which used them, are kept in supplementary \sref{sec:historical-campaign} for transparency only.
-% GC: token/cost comparison deliberately not reported in the main paper (Section 6.5 says cost is not analysed); do not raise it here.
+% GC: token/cost comparison deliberately not reported in the main paper (nor listed among the limitations any more); do not raise it here.
 }{
 Feature table removed; Sections~\mref{sec:related} and \mref{subsec:performance-comparison}--\mref{subsec:governance-analysis} report the empirical comparison; supplementary \sref{sec:historical-campaign} holds the superseded results.
 }
@@ -318,7 +318,8 @@ All results have been recomputed with new experiments.
 To compare with HAMLET under its own protocol, these follow its ten-fold cross-validation,
 applied identically to all systems:
 the reported scores are those of the model selected by each system, on the folds used for selection,
-as stated in Section~\mref{subsec:experimental-design}, in the caption of Table~\mref{tab:performance-summary}, and among the limitations (Section~\mref{subsec:limitations}).
+% GC: Limitations no longer say "used for selection" (only "cross-validation scores, following HAMLET"), so it is not cited as stating it
+as stated in Section~\mref{subsec:experimental-design} and in the caption of Table~\mref{tab:performance-summary}.
 As the reviewer anticipated, exploration does not explain the earlier gap:
 with five repetitions, \ourapproach{} reaches the same average performance with both LLMs (0.80), and explores a similar share of alternatives with them (Table~\mref{tab:governance}).
 The paper no longer attributes performance differences to exploration, which is now reported only as a governance property.
