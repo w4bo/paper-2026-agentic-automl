@@ -841,8 +841,8 @@ on the same folds.
 %
 For average aggregation across datasets we use $\nu=\mathrm{BA}$ for classification and $\nu=\max(0,1-\mathrm{nRMSE})$ for regression.
 
-\ourapproach{} is on par with or better than the conventional systems (\Cref{tab:performance-summary}):
-it ties with the best on Texture, \ac{HAR}, and MNIST\_784, is better on Wilt, Madelon, and Auto MPG, and matches HAMLET on Adult, whereas FLAML is better on California and Ames Housing.
+Against the conventional systems, \ourapproach{} is on par or better on all classification datasets and mixed on regression (\Cref{tab:performance-summary}):
+it ties with the best on Texture, \ac{HAR}, and MNIST\_784, is better on Wilt, Madelon, and Auto MPG, and matches HAMLET on Adult, whereas FLAML is shlighly better on California and Ames Housing.
 
 % GC: from the seeded-v2 HAMLET record: in seed 1003 (HAR, Madelon, MNIST) three candidates with IterativeImputer timed out, leaving one AdaBoost winner; other weak repetitions (Madelon r1/r4, MNIST r4) completed few candidates. Upstream preprocessing quirk (normaliser ineffective after identity discretisation) deliberately not mentioned
 For the sake of transparency,
@@ -865,11 +865,21 @@ In the comparison with MLZero across G2.5 and G3.1 (\Cref{tab:performance-llm}),
 whereas MLZero is better on Ames Housing with both \acp{LLM}, on California Housing with G2.5, and on Adult with G3.1; the remaining results are within 0.01, or MLZero produced a model in fewer than three of five runs.
 
 \paragraph{Answer to \ref{rq1}}
-\ourapproach{} is competitive with the conventional systems, with a higher average balanced accuracy on classification (0.93) than HAMLET (0.86) and FLAML (0.91).
-Across the nine datasets, its average $\nu$ is 0.80 with both Gemini variants at the reported precision, while MLZero scores 0.70 with G2.5 and 0.83 with G3.1,
-i.e.\ \ourapproach{} is more stable than MLZero across \acp{LLM} (see \ref{rq2}).
+\ourapproach{} is either better than the other systems or remains competitive with them.
 %
-\gcsidenote{Is this a good answer to \ref{rq1}?}
+On classification, it matches or exceeds the conventional systems on every dataset
+(average BA 0.93, against 0.86 for HAMLET and 0.91 for FLAML);
+on regression, it is better than FLAML on Auto MPG but slightly worse on California and Ames Housing.
+Against MLZero, it is better with G2.5 (average $\nu$ 0.80 against 0.70)
+and slightly worse with G3.1 (0.80 against 0.83, computed over MLZero's 38 runs with an eligible model).
+%
+Its performance is the same with both \acp{LLM}, whereas that of MLZero changes.
+%
+Hence, constraining the search with an explicit specification does not cost predictive performance on classification,
+while regression leaves room for improvement.
+%
+Moreover, since the \ac{LLM} implements plans fixed by the planner rather than designing the pipelines,
+the predictive performance of \ourapproach{} depends less on which \ac{LLM} is used.
 
 \subsection{Operational governance (\ref{rq2})}
 \label{subsec:governance-analysis}
@@ -955,14 +965,17 @@ whereas a single MLZero program without a time limit may end without exporting a
 \ourapproach{} also evaluates about 22 alternatives per run, against 2--4 for MLZero.
 
 \paragraph{Answer to \ref{rq2}}
-\ourapproach{} has higher reliability and score repeatability with both \acp{LLM},
-higher cross-\ac{LLM} consistency,
-and more evaluated alternatives.
+Compared with MLZero, \ourapproach{} is more reliable
+(all 90 runs produce an eligible model, against 35 and 38 of 45),
+more robust to the choice of the \ac{LLM} (cross-\ac{LLM} consistency 99.81 against 75.45),
+and evaluates about 22 alternatives per run, against 2--4.
+Score repeatability is higher with both \acp{LLM}, markedly so only with G2.5 (99.06 against 78.49).
 %
-Since these metrics refer to the stability of generated pipelines,
-the comparison does not apply to conventional (\ac{LLM}-free) \ac{AutoML} solutions.
-%
-\gcsidenote{Is this a good answer to \ref{rq2}?}
+These properties stem from the architecture rather than from the \ac{LLM}:
+running many bounded trials and keeping the best completed model
+means that no single faulty program can make a run fail,
+and the alternatives explored are those admitted by the specification rather than those an \ac{LLM} happens to propose.
+The gap in explored alternatives therefore reflects the two systems' search strategies, by design.
 
 % \newcommand{\mycomment}[1]{}
 % \mycomment{
@@ -1091,7 +1104,7 @@ The executor abandons a pipeline after its first runtime error.
 %
 We record 100 completed pipelines and 1235 runtime failures, and 35 of 45 runs produce an eligible winner.
 
-\begin{figure}%[t]
+\begin{figure}[t]
 \centering
 \includegraphics[width=.8\linewidth]{figures/campaign/ablation-radar}
     \caption{
@@ -1110,7 +1123,7 @@ We record 100 completed pipelines and 1235 runtime failures, and 35 of 45 runs p
     \label{fig:ablation-radar}
 \end{figure}
 
-\begin{figure}%[t]
+\begin{figure}[t]
     \centering
     \includegraphics[width=.8\linewidth]{figures/campaign/specification-radar}
     \caption{
@@ -1142,12 +1155,18 @@ Specific specifications reduce mean wall time from 36.6 to 23.2 minutes with G2.
 \Cref{fig:specification-radar} shows that the specific specification retains a profile close to the reference, whereas the poor specification has a slightly lower repeatability and predictive performance.
 
 \paragraph{Answer to \ref{rq3}}
-In the G3.1 ablations, runtime retry helps more runs produce a model.
+Each safeguard secures a different property of \ourapproach{}.
+Runtime retry secures reliability: without it, eligible winners drop from 45 to 35 of 45 runs and $\nu$ from 0.80 to 0.72.
+\ac{CSP}-based planning and semantic retry secure compliance:
+without them, 35 and 20 of 45 winners violate the specification
+(the variant without \ac{CSP} also explores a single plan).
+Specification detail controls cost: dataset-specific specifications shrink the admissible space to 16--184 plans
+and cut search time by 37--43\% with no loss of reliability or $\nu$,
+whereas a poorer specification slightly lowers repeatability and $\nu$.
 %
-The variants without CSP or semantic retry produce winners with detected specification violations.
-%
-Specification detail changes the number of admissible plans and the time spent searching.
-\gcsidenote{Is this a good answer to \ref{rq3}? It does not explicitly state a property of \ourapproach{}.}
+Hence, the safeguards are not redundant,
+and compliance cannot be delegated to the \ac{LLM}, even when the \ac{LLM} is given the specification.
+Specification detail, in turn, lets users trade generality for search cost without degrading results.
 
 
 \subsection{Limitations}\label{subsec:limitations}
