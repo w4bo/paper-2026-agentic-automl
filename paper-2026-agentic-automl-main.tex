@@ -1077,15 +1077,14 @@ Since the \ac{LLM} proposes one plan rather than up to 30, this variant also exp
 Although the \ac{LLM} is given the specification,
 the post-hoc check detects violations in 35 of the 45 selected winners, leaving 10 eligible winners.
 %
-The adjusted score is 0.19.
-\gcsidenote{What's the adjusted score?}
+Counting these violations as zero, the average $\nu$ is 0.19.
 
 \paragraph{No semantic retry}
 The executor skips regeneration after a failed semantic check, so rejected code may be executed.
 %
 The post-hoc check detects violations in 20 of the 45 selected winners, leaving 25 eligible winners.
 %
-The adjusted score is 0.49.
+Counting these violations as zero, the average $\nu$ is 0.49.
 
 \paragraph{No runtime retry}
 The executor abandons a pipeline after its first runtime error.
