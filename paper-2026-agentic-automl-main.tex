@@ -901,14 +901,14 @@ computed for \ourapproach{} and MLZero over 45 runs per \ac{LLM} and scaled to 0
     %
     This metric counts distinct alternatives with a successful evaluation per run.
 \end{itemize}
-
+%
 \Cref{tab:governance} reports the metrics' values.
 \Cref{fig:governance-radar} also shows average predictive performance $\nu$.
-\gcsidenote{What is lineage completeness in \cref{fig:governance-radar}?}
-\gcsidenote{Where are plan fidelity and policy compliance introduced in the text?
-They are used in \cref{fig:ablation-radar} and \ref{fig:specification-radar}}
+% \gcsidenote{What is lineage completeness in \cref{fig:governance-radar}?}
+% \gcsidenote{Where are plan fidelity and policy compliance introduced in the text?
+% They are used in \cref{fig:ablation-radar} and \ref{fig:specification-radar}}
 
-\begin{table}[t]
+\begin{table}%[t]
     \centering
     \caption{Governance metrics over 45 runs per system and \ac{LLM}. Higher percentages are better.}
     \label{tab:governance}
@@ -927,10 +927,18 @@ They are used in \cref{fig:ablation-radar} and \ref{fig:specification-radar}}
     }
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}%[t]
     \centering
     \includegraphics[width=.8\linewidth]{figures/campaign/governance-radar}
-    \caption{Operational governance and predictive performance of \ourapproach{} and MLZero.}
+    \caption{
+      Governance metrics (\Cref{subsec:governance-analysis})
+      and average predictive performance $\nu$ of \ourapproach{}
+      and MLZero with G2.5 and G3.1, over 45 runs per system and \ac{LLM}.
+      %
+      All axes are scaled to 0--100; higher is better.
+      %
+      Cross-\ac{LLM} consistency is computed per system from both \acp{LLM},
+      so both series of a system share its value.}
     \label{fig:governance-radar}
 \end{figure}
 
@@ -1044,9 +1052,8 @@ Details are discussed in the following paragraphs.
 \input{tables/resources-gov1}
 
 \noindent
-\Cref{fig:ablation-radar} compares the ablations with the reference on five normalised quality indicators:
-reliability, repeatability, cross-\ac{LLM} consistency, explored alternatives, and predictive performance.
-\gcsidenote{Here we should reference the metrics from \cref{subsec:governance-analysis} plus performance.}
+\Cref{fig:ablation-radar} compares the ablations with the reference on their scores
+w.r.t. the metrics from \Cref{subsec:governance-analysis}, plus predictive performance.
 %
 For No CSP and No semantic retry,
 a post-hoc specification check statically compares each winning pipeline's components, ordering, and hyper-parameter values
@@ -1085,17 +1092,37 @@ The executor abandons a pipeline after its first runtime error.
 %
 We record 100 completed pipelines and 1235 runtime failures, and 35 of 45 runs produce an eligible winner.
 
-\begin{figure}[t]
+\begin{figure}%[t]
 \centering
 \includegraphics[width=.8\linewidth]{figures/campaign/ablation-radar}
-    \caption{\ourapproach{} (G3.1) ablations. Reliability is the percentage of runs with an eligible winner in \Cref{tab:variation-resources}. Asterisks mark variants whose predictive score assigns zero to winners with a detected specification violation. Cross-\ac{LLM} consistency uses both models (G3.1 and G2.5).}
+    \caption{
+      Governance metrics and average predictive performance $\nu$
+      of the \ourapproach{} ablations (G3.1, 45 runs each),
+      scaled to 0--100 (higher is better).
+      %
+      Unlike in \Cref{fig:governance-radar},
+      reliability is the percentage of runs with an eligible winner in \Cref{tab:variation-resources}.
+      %
+      For the variants marked with an asterisk,
+      $\nu$ counts winners with a detected specification violation as zero.
+      %
+      Cross-\ac{LLM} consistency is computed from both G2.5 and G3.1 runs.
+    }
     \label{fig:ablation-radar}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}%[t]
     \centering
     \includegraphics[width=.8\linewidth]{figures/campaign/specification-radar}
-    \caption{\ourapproach{} (G3.1) results for the specification variants. Cross-\ac{LLM} consistency uses both models (G3.1 and G2.5).}
+    \caption{
+      Governance metrics and average predictive performance $\nu$ of \ourapproach{}
+      with the general (reference), poor, and specific specifications
+      (G3.1, 45 runs each),
+      scaled to 0--100 (higher is better).
+      %
+      Metrics are defined as in \Cref{fig:governance-radar};
+      cross-\ac{LLM} consistency is computed from both G2.5 and G3.1 runs.
+    }
     \label{fig:specification-radar}
 \end{figure}
 

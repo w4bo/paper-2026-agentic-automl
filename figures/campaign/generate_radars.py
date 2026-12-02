@@ -401,7 +401,7 @@ def plot_configuration_radar(filename, configs, metrics, eligible_reliability=No
     handles, labels = ax.get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=9,
                bbox_to_anchor=(0.5, 0.04))
-    fig.savefig(filename)
+    fig.savefig(filename, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
 
@@ -476,7 +476,7 @@ def main():
     handles, labels = ax.get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.04),
                ncol=2, frameon=False, fontsize=9)
-    fig.savefig(os.path.join(outdir, "governance-radar.pdf"))
+    fig.savefig(os.path.join(outdir, "governance-radar.pdf"), bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
     # 2-3. G3.1 only.
