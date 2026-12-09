@@ -42,6 +42,23 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Bundle main paper sources
+        run: bash .github/source-zip.sh
+
+      - name: Upload sources as workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: paper-sources
+          path: paper-2026-agentic-automl-main-sources.zip
+
+      - name: Attach sources to the release
+        if: github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(git describe --tags --exact-match HEAD) &&
+            gh release upload "$TAG" paper-2026-agentic-automl-main-sources.zip --clobber
+
       - name: Diff main paper against the submitted version
         continue-on-error: true
         env:
