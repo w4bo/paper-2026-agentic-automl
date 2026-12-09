@@ -1,4 +1,4 @@
-"""Update Table 5's winning-violation column and remove W/T/B, rechecking resource values.
+"""Regenerate Table 5 (tables/resources-gov1.tex) from the campaign evidence, rechecking resource values.
 
 Run both check_winning_specifications.py commands first; this script reads their
 per-winner JSON findings. It does not execute experiments or rewrite other tables.
@@ -11,8 +11,6 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LABELS = {"Reference": "reference", "Poor spec.": "poor", "Specific spec.": "specific",
-          "No CSP": "no_csp", r"No sem.\ retry": "no_semantic_retry", r"No run.\ retry": "no_runtime_retry"}
 
 def resources(age_root, llm, condition):
     campaigns = {"g25": "gemini25-flash-hamlet-cv-w8-storage", "g31": "gemini31-flash-lite-hamlet-cv-w8-storage"}
@@ -50,13 +48,15 @@ def main():
     lines = [r"% !TEX root = ../paper-2026-agentic-automl-main.tex",
              r"% Updated by tables/update_resources_gov.py; G2.5 remains commented out.",
              r"\begin{table}[t]", r"    \centering",
-             r"    \caption{Behavior of \ourapproach{} under ablation and specification variation (G3.1). Done: runs with an eligible winning model. Compl./Failed/T/O: final pipeline-status totals. All viol.: confirmed specification-violating pipeline instances, counted once across all evaluated code versions and hyper-parameter assignments. Win. viol.: specification-violating winners. Pen. win.: winning violations actually assigned zero in PA. PA: the predictive-performance value plotted in \Cref{fig:ablation-radar,fig:specification-radar}.}",
+             r"    \caption{\gthreeone{} ablation and specification variants. Eligible counts runs with a winner within the budget, out of 5 runs per 9 datasets; for No \acs{CSP} and No semantic retry, winners with a violation detected by the post-hoc check are also excluded. The next three columns count completed, failed, and timed-out pipeline records. Finally, $\nu$ is the average predictive performance; $^{*}$winners with a detected violation count as zero.}",
              r"    \label{tab:variation-resources}", r"    \footnotesize",
              r"    \setlength{\tabcolsep}{2pt}",r"    \resizebox{\linewidth}{!}{",
-             r"    \begin{tabular}{lcccccccc}",r"        \hline",
-             r"        Configuration & Done & Compl. & Failed & T/O & All viol. & Win. viol. & Pen. win. & PA (\%) \\",
+             r"    \begin{tabular}{l|c|ccc|c|}",r"        \hline",
+             r"        Configuration & Eligible winners $\uparrow$ & \#Pip. Compl. $\uparrow$  & \#Pip. Failed $\downarrow$ & \#Pip. TO $\downarrow$ & $\nu \uparrow$ \\",
              r"        \hline",*preserved]
-    order=[("Reference","reference"),("No CSP","no_csp"),(r"No sem.\ retry","no_semantic_retry"),(r"No run.\ retry","no_runtime_retry"),("Poor spec.","poor"),("Specific spec.","specific")]
+    order=[("Reference","reference"),(r"No \acs{CSP}","no_csp"),(r"No sem.\ retry","no_semantic_retry"),(r"No run.\ retry","no_runtime_retry"),("Poor spec.","poor"),("Specific spec.","specific")]
+    # Only No CSP and No semantic retry exclude/penalise winners flagged by the post-hoc check.
+    data=[]
     for label,condition in order:
         rows=[r for r in winners["winners"] if r["condition"]==condition]
         outcomes=collections.Counter(r["outcome"] for r in rows)
@@ -65,17 +65,19 @@ def main():
         counts=overall[condition];m=metrics[f"ageml/{condition}/g31"]
         assert done==len(rows)
         assert sum(statuses.values())==counts["total_pipelines"]
-        assert counts["confirmed_violating"]>=outcomes["confirmed_violation"]
-        pa=f"{m['plotted_performance']:.2f}"+(r"$^{*}$" if m["plotted_performance_specification_adjusted"] else "")
-        penalised=outcomes["confirmed_violation"] if m["plotted_performance_specification_adjusted"] else 0
-        cells=[label,f"{done}/45",str(statuses["COMPLETED"]),str(statuses["FAILED"]),str(statuses["TIMED_OUT"]),r"$\geq "+f"{counts['confirmed_violating']}/{counts['total_pipelines']}"+"$",f"{outcomes['confirmed_violation']}/{len(rows)}",f"{penalised}/{len(rows)}",pa]
+        adjusted=m["plotted_performance_specification_adjusted"]
+        assert adjusted==(condition in ("no_csp","no_semantic_retry"))
+        eligible=done-(outcomes["confirmed_violation"] if adjusted else 0)
+        data.append((label,condition,[eligible,statuses["COMPLETED"],statuses["FAILED"],statuses["TIMED_OUT"],round(m["plotted_performance"]/100,2)],adjusted))
+    best=[max,max,min,min,max]
+    tops=[best[k](d[2][k] for d in data) for k in range(5)]
+    bold=lambda k,v,txt: r"\textbf{"+txt+"}" if v==tops[k] else txt
+    for label,condition,vals,adjusted in data:
+        cells=[label,bold(0,vals[0],f"{vals[0]}/45"),*(bold(k,vals[k],str(vals[k])) for k in (1,2,3)),
+               bold(4,vals[4],f"{vals[4]:.2f}")+(r"$^{*}$" if adjusted else "")]
         lines.append("        "+" & ".join(cells)+r" \\")
         if condition in ["reference","no_runtime_retry"]:lines.append(r"        \hline")
-    lines += [r"        \hline",r"    \end{tabular}","    }",
-              r"    \par\smallskip\footnotesize All-violation counts are lower bounds: unparseable, unsupported or missing code is not counted as conforming. Unresolved pipeline instances (in row order): 824, 5, 824, 995, 834, 655. Overall counts cover all attempts. Pen. win. counts only winners actually zeroed in PA; a zero penalty does not establish specification compliance. $^{*}$Only No CSP and No semantic retry use the specification penalty; reference and other scores remain unadjusted, as in the radar charts. Done counts models, not pipeline statuses.",r"\end{table}"]
-    # Build the unresolved coverage note from the evidence, never a hard-coded snapshot.
-    unresolved=", ".join(str(overall[c]["unresolved"]) for _,c in order)
-    lines=[line.replace("824, 5, 824, 995, 834, 655",unresolved) for line in lines]
+    lines += [r"        \hline",r"    \end{tabular}","    }",r"\end{table}"]
     result="\n".join(lines)+"\n"
     assert path.read_bytes()==raw,"Table changed during update"
     path.write_bytes(result.replace("\n",newline).encode())
