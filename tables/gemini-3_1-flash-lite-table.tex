@@ -1,16 +1,18 @@
 % !TEX root = ../paper-2026-agentic-automl-supplementary.tex
+% AO: [macros] acronyms edited by hand (\acs{...}). tables/generate_result_table.py no longer reproduces this file:
+% AO: [macros] bold and caption were changed by hand after generation (e.g. 71fd04a), so re-running it would undo those edits.
 \begin{table*}[ht!]
 \centering
 \small
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lrlccccrrrrr}
 \hline
-Dataset & Best Score & Baseline & Actual Time & Equivalent Time & LLM Inference Time & ML Training Time & Actual P. & Input Tokens & Output Tokens & Total Tokens & Putative Cost (\$) \\
+Dataset & Best Score & Baseline & Actual Time & Equivalent Time & \acs{LLM} Inference Time & \acs{ML} Training Time & Actual P. & Input Tokens & Output Tokens & Total Tokens & Putative Cost (\$) \\
 \hline
 Wilt & 0.983 & 0.975 & 0:03:24 & 0:24:34 & 0:14:40 & 0:09:54 & 30 & 615,707 & 33,780 & 649,487 & 0.614 \\
 Texture & 0.992 & 0.997 & 0:03:13 & 0:28:06 & 0:16:58 & 0:11:08 & 30 & 2,017,288 & 35,480 & 2,052,768 & 1.208 \\
 Madelon & 0.863 & 0.875 & 0:18:50 & 2:13:02 & 1:09:09 & 1:03:52 & 30 & 14,266,818 & 32,835 & 14,299,653 & 2.207 \\
-HAR & 0.987 & 0.959 & 0:44:12 & 4:49:08 & 2:15:14 & 2:33:54 & 30 & 22,220,902 & 33,979 & 22,254,881 & 4.180 \\
+\acs{HAR} & 0.987 & 0.959 & 0:44:12 & 4:49:08 & 2:15:14 & 2:33:54 & 30 & 22,220,902 & 33,979 & 22,254,881 & 4.180 \\
 Adult & 0.822 & 0.805 & 0:32:53 & 3:10:26 & 1:21:45 & 1:48:41 & 30 & 2,674,441 & 81,671 & 2,756,112 & 1.876 \\
 MNIST\_784 & 0.971 & 0.972 & 2:00:28 & 7:03:17 & 2:54:24 & 4:08:52 & 25 & 17,785,846 & 27,616 & 17,813,462 & 5.615 \\
 \hline

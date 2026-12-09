@@ -1,7 +1,7 @@
 % !TEX root = ../paper-2026-agentic-automl-main.tex
 \begin{table}[t]
     \centering
-    \caption{Experimental settings and provenance of the \ourapproach{} experiments.}
+    \caption{Experimental settings and provenance of the \ageml{} experiments.}
     \label{tab:experimental-settings}
     % \gcnote{Complete the following fields from the experiment configurations.}
     %GC: filled from campaign.json and protocol.json of both campaigns; hardware details (CPU, RAM) are not recorded there and remain to be added (see sidenote).
@@ -13,9 +13,9 @@
         Data and partitions & OpenML datasets (IDs in \Cref{tab:datasets}); 10 folds without shuffling, stratified for classification, frozen, hashed, and shared by all configurations and \acp{LLM}; no inner validation split; split seed 42 \\
         Performance metrics & Balanced accuracy (classification, higher is better); RMSE in target units (regression, lower is better); mean over the 10 folds of the selected model \\
         Budgets & 1-hour exploration deadline per run; 30 pipelines (1 without CSP); 8 parallel workers; 10 attempts per pipeline for each retry mechanism; no token limit \\
-        \acp{LLM} and software & \texttt{gemini-2.5-flash}, \texttt{gemini-3.1-flash\-lite} (Gemini API), temperature 0, requested seed 42; same \ac{LLM} for all agents; \ourapproach{} 5.8.2 with an identical source hash in all runs, prompts of that revision; scikit-learn 1.9.1, imbalanced-learn 0.14.2, MLflow 3.17.2, Z3 4.16 \\
+        \acp{LLM} and software & \texttt{gemini-2.5-flash}, \texttt{gemini-3.1-flash\-lite} (Gemini API), temperature 0, requested seed 42; same \ac{LLM} for all agents; \ageml{} 5.8.2 with an identical source hash in all runs, prompts of that revision; scikit-learn 1.9.1, imbalanced-learn 0.14.2, MLflow 3.17.2, Z3 4.16 \\
         Repetitions & 5 full-system runs per dataset, configuration, and \ac{LLM}, with identical seeds; folds are aggregated within each run \\
-        Execution environment & One Linux container with 16 CPUs and 64~GiB of RAM, used for all experiments of \ourapproach{} and MLZero; Python 3.12.3; executed between October and November 2026; \ac{LLM} calls counted from the execution logs, tokens and cost estimated from sampled per-call usage and list prices \\
+        Execution environment & One Linux container with 16 CPUs and 64~GiB of RAM, used for all experiments of \ageml{} and MLZero; Python 3.12.3; executed between October and November 2026; \ac{LLM} calls counted from the execution logs, tokens and cost estimated from sampled per-call usage and list prices \\
         \hline
     \end{tabular}
 \end{table}

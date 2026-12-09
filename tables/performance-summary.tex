@@ -3,12 +3,12 @@
 % Values taken from tables/campaign-hamlet.tex and tables/mlzero-comparison.tex.
 \begin{table*}[t]
     \centering
-    \caption{Predictive performance of conventional \ac{AutoML} (published), MLZero, and \ourapproach{}, per dataset and \ac{LLM}: score of the selected model.}
+    \caption{Predictive performance of conventional \ac{AutoML} (published), MLZero, and \ageml{}, per dataset and \ac{LLM}: score of the selected model.}
     \label{tab:performance-summary}
     \resizebox{\linewidth}{!}{
     \begin{tabular}{llccccccc}
         \hline
-        & & \multicolumn{3}{c}{} & \multicolumn{2}{c}{MLZero} & \multicolumn{2}{c}{\ourapproach{}} \\
+        & & \multicolumn{3}{c}{} & \multicolumn{2}{c}{MLZero} & \multicolumn{2}{c}{\ageml{}} \\
         Dataset & Metric & HAMLET & Auto-sklearn & H2O & G2.5 & G3.1 & G2.5 & G3.1 \\
         \hline
         Wilt & BA $\uparrow$ & \textbf{0.98} & 0.97 & 0.95 & 0.94 $\pm$ 0.03 & 0.96 $\pm$ 0.01 & 0.97 $\pm$ 0.00 & 0.97 $\pm$ 0.00 \\
@@ -26,7 +26,7 @@
     \end{tabular}
     }
     \par\smallskip\footnotesize 
-    MLZero and \ourapproach{}: mean $\pm$ standard deviation over the five repetitions that produced an eligible model, whose number is given in parentheses when lower than five; same data partitions, \ac{LLM} settings, and one-hour budget.
+    MLZero and \ageml{}: mean $\pm$ standard deviation over the five repetitions that produced an eligible model, whose number is given in parentheses when lower than five; same data partitions, \ac{LLM} settings, and one-hour budget.
     %Published values: a single run per dataset within one hour under the evaluation setup of~\cite{FranciaGP23}, HAMLET's being the best across its knowledge settings; -- marks datasets not reported in~\cite{FranciaGP23}; n.r.: not reported.
     %Balanced accuracy and nRMSE are rounded to two decimals. 
     In bold: the best mean per dataset (all tied values), regardless of the number of successful runs.

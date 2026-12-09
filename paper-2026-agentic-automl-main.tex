@@ -19,14 +19,14 @@
 \begin{abstract}
 \ac{MLOps} requires automation that is reliable, policy-compliant, and auditable.
 However, the management of end-to-end \ac{ML} pipelines is increasingly delegated to black-box solutions.
-On the one hand, conventional \ac{AutoML} systems implement pipelines by constraining search in predefined space (e.g., fixed algorithm sequences and hyper-parameter space).
-On the other hand, Agentic \ac{AutoML} systems based on \acp{LLM} provide flexible generation,
+On the one hand, conventional \ac{AutoML} systems implement pipelines by constraining search in a predefined space (e.g., fixed algorithm sequences and hyper-parameter space).
+On the other hand, agentic \ac{AutoML} systems based on \acp{LLM} provide flexible generation,
 but their behaviour is hard to constrain, to reproduce, and to audit.
-In this paper, \ourapproach{} is a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.
+\ageml{} is a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.
 It provides governance for end-to-end \ac{ML} pipeline generation and execution,
 and records inspectable execution artefacts.
-In \ourapproach{}, pipeline generation is grounded through a specification language
-that practitioners can use to encode their data science knowledge in a form that is both human- and machine-interpretable,
+In \ageml{}, pipeline generation is grounded through a specification language
+that practitioners can use to encode their data-science knowledge in a form that is both human- and machine-interpretable,
 and that acts as a versionable, reviewable policy for the automation.
 On top of this representation,
 we propose an agentic architecture in which software agents combine
@@ -38,20 +38,22 @@ run them systematically,
 and
 record the decisions and artefacts produced during the process.
 %
-The empirical evaluation on different datasets and \acp{LLM} shows that \ourapproach{} produces stable and governed results
-while retaining predictive performance aligned with the state-of-the art.
-Compared with (agentic) AutoML approaches,
-\ourapproach{} is reliable and consistent across \acp{LLM} and enables a much broader exploration.
+The empirical evaluation on different datasets and \acp{LLM} shows that \ageml{} produces stable and governed results
+while retaining predictive performance aligned with the state of the art.
+Compared with (agentic) \acs{AutoML} approaches,
+\ageml{} is reliable and consistent across \acp{LLM} and enables a much broader exploration.
 %
-It also shows that symbolic planning and runtime repair are key to reliability,
+% AO: [ablation-compliance] with the same post-hoc check for all configurations, No CSP yields a model in 45/45 runs, so CSP is no longer "key to reliability"; it is key to exploration and prevents rule violations (G3.1: 30/45 vs 5/45; G2.5: none either way, hence "may").
+It also shows that symbolic planning is key to a broad exploration and prevents violations of the declared policy that the \ac{LLM} may otherwise commit,
+runtime repair is key to reliability,
 whereas the level of detail of the specification steers the search in a task-dependent way.
 \end{abstract}
 
 \begin{keyword}
-MLOps \sep
+\acs{MLOps} \sep
 Agentic AI\sep
-AutoML\sep
-LLMs\sep
+\acs{AutoML}\sep
+\acsp{LLM}\sep
 Governance
 \end{keyword}
 
@@ -67,7 +69,7 @@ Governance
 	\centering
 	\includegraphics[width=\linewidth]{figures/agentic-automl-research-line.png}
 	\caption{
-		In \ourapproach{}, data scientists encode their \ac{ML} knowledge in a structured specification.
+		In \ageml{}, data scientists encode their \ac{ML} knowledge in a structured specification.
 		The agents shown in green use that specification to plan, generate, and execute \ac{ML} pipelines.
 		The blue agent illustrates future work on automated specification authoring.
 	}
@@ -84,7 +86,7 @@ whereas \ac{MLOps} automates the operational lifecycle of \ac{ML} systems
 through workflows that must remain reproducible and inspectable.
 Additionally, data-centric \ac{AI} highlights the importance of data quality and curation during that automation~\cite{zha2025data}, requiring explicit expertise about preprocessing, feature engineering, and validation~\cite{DBLP:conf/pakdd/FranciaGG24}.
 Although \ac{AutoML} systems can expose search histories and configuration options,
-practitioners also need to express which preparation steps a pipeline requires and to inspect the generated pipelines to verify possible errors.
+practitioners also need to express which preparation steps a pipeline requires and to inspect the generated pipelines to detect possible errors.
 
 Here, \emph{governance} refers specifically to control over pipeline construction and to the reliability and traceability of its execution.
 Conventional \ac{AutoML} systems constrain search through supported components and configuration interfaces;
@@ -100,12 +102,12 @@ These limitations can be read as requirements that automation must meet to be \e
 \begin{inlinelist}
   \item \emph{reliability}, i.e.\ every launched job delivers a usable model rather than failing silently;
   \item \emph{score repeatability}, i.e.\ rerunning the same job with the same inputs yields similar scores;
-  \item \emph{robustness to the underlying \ac{LLM}}, since frontier models are expensive, it is important to achieve comparable performance even with older/smaller ones;
+  \item \emph{robustness to the underlying \ac{LLM}}, i.e.\ comparable performance even with older or smaller models, which matters since frontier models are expensive;
   \item \emph{inspectable exploration}, i.e.\ the alternatives considered during the search are exposed, not only the winner;
-  \item \emph{policy compliance}, applies whenever the organisation declares what automation may or may not do.
+  \item \emph{policy compliance}, which applies whenever the organisation declares what automation may or may not do.
 \end{inlinelist}
 
-\ourapproach{} is a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.
+\ageml{}~\cite{ageml-adbis2026} is a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps}.
 Thanks to \ac{LLM}-based intelligent agents operating under an explicit specification, it
 \begin{inlinelist}
     \item enables structured integration of expert knowledge into automated processes
@@ -116,63 +118,63 @@ Thanks to \ac{LLM}-based intelligent agents operating under an explicit specific
     (by automating generation, validation, repair, and execution of low-level coding and tuning tasks),
     \item records candidate artefacts and metadata (code, configuration, data split, seed, outcome, and model identity),
     and
-    \item it supports modularity and reusability of knowledge
+    \item supports modularity and reusability of knowledge
     (data scientists' knowledge can be encoded, extended, and shared over time).
 \end{inlinelist}
 
 
 While specification, validation, and governance assessment could be applied atop different solutions,
-in this implementation \ourapproach{}
+in this implementation \ageml{}
 (\Cref{fig:research-line})
 delegates \ac{ML} pipelines' design and implementation to a \ac{MAS} where agents interleave
 symbolic reasoning,
 intuitive reasoning and text generation
 (as provided by \acp{LLM}),
 and execution of generated code
-to automatise and trace \ac{ML} operations.
+to automate and trace \ac{ML} operations.
 %
 Crucially,
-\ourapproach{} enables structured human knowledge injection during pipeline creation,
+\ageml{} enables structured human knowledge injection during pipeline creation,
 via an \emph{ad-hoc} specification language.
 Domain experts can constrain search spaces,
 define preferred preprocessing strategies,
 or
 embed domain rules directly into their specification file.
-This paradigm combines automated optimisation of AutoML with guided expertise,
+This paradigm combines automated optimisation of \acs{AutoML} with guided expertise,
 aiming to produce pipelines that are performant, inspectable, adaptable,
 and aligned with domain requirements.
 
 The remainder of the paper is organised as follows.
-\Cref{sec:background-and-motivation} reviews related work on conventional and agentic \ac{AutoML} and positions \ourapproach{} with respect to it.
-\Cref{sec:problem-statement-and-assumptions} defines the problem and the research line overview.
+\Cref{sec:background-and-motivation} reviews related work on conventional and agentic \ac{AutoML} and positions \ageml{} with respect to it.
+\Cref{sec:problem-statement-and-assumptions} defines the problem and relates it to the research line in \Cref{fig:research-line}.
 \Cref{sec:specification-language} describes the specification language and constraints.
-\Cref{sec:agentic-architecture-for-specification-driven-automl} introduces the architecture of \ourapproach{} and \Cref{sec:experimental-evaluation} evaluates it, also against conventional and agentic \ac{AutoML} baselines.
-\Cref{sec:conclusion} concludes the paper also with a discussion on future works.
+\Cref{sec:agentic-architecture-for-specification-driven-automl} introduces the architecture of \ageml{} and \Cref{sec:experimental-evaluation} evaluates it, also against conventional and agentic \ac{AutoML} baselines.
+\Cref{sec:conclusion} concludes the paper with a discussion of future work.
 
-\section{Related Work}
+\section{Related work}
 \label{sec:background-and-motivation}
 \label{subsec:model-centric-vs-data-centric-ai}
 
-\subsection{Conventional AutoML and MLOps}
+\subsection{Conventional \acs{AutoML} and \acs{MLOps}}
 
 Conventional \ac{AutoML} systems use algorithmic techniques to search structured spaces,
 with varying support for configuration and extension.
-TPOT~\cite{olson2016tpot}, Auto-WEKA~\cite{DBLP:conf/kdd/ThorntonHHL13}, and Auto-Sklearn~\cite{DBLP:journals/jmlr/FeurerEFLH22}
+\tpot~\cite{olson2016tpot}, Auto-WEKA~\cite{DBLP:conf/kdd/ThorntonHHL13}, and Auto-Sklearn~\cite{DBLP:journals/jmlr/FeurerEFLH22}
 address the \ac{CASH} problem, i.e.\ the joint selection of algorithms and hyper-parameters,
 mostly for the modelling step~\cite{he2021automl};
 Auto-Keras~\cite{DBLP:conf/kdd/JinSH19} targets deep learning models,
-and FLAML~\cite{DBLP:conf/kdd/0001W0Q22} adds cost-aware search with early stopping.
-HAMLET~\cite{FranciaGP23,DBLP:conf/pakdd/FranciaGG24} extends \ac{AutoML} to end-to-end pipelines guided by logical constraints.
+and \flaml~\cite{DBLP:conf/kdd/0001W0Q22} adds cost-aware search with early stopping.
+\hamlet~\cite{FranciaGP23,DBLP:conf/pakdd/FranciaGG24} extends \ac{AutoML} to end-to-end pipelines guided by logical constraints.
 Their supported components and configuration interfaces determine which search spaces and constraints can be expressed;
 the extent to which intermediate search decisions are exposed varies by system.
 On the operational side,
-\ac{MLOps} platforms such as \texttt{MLflow}~\cite{zaharia2018accelerating} record lineage and support monitoring,
+\ac{MLOps} platforms such as \texttt{\mlflow}~\cite{zaharia2018accelerating} record lineage and support monitoring,
 but do not generate pipelines.
 
-\ourapproach{} relies on agentic \ac{AutoML} to overcome the limitations of classic \ac{AutoML} approaches, but introduces governance and validation through its specifications.
-Additionally, \ourapproach{} builds on \texttt{MLflow} as part of its data catalog.
+\ageml{} relies on agentic \ac{AutoML} to overcome the limitations of conventional \ac{AutoML} approaches, but introduces governance and validation through its specifications.
+Additionally, \ageml{} builds on \texttt{\mlflow} as part of its data catalog.
 
-\subsection{\acs{LLM}-based agents and agentic AutoML}
+\subsection{\acs{LLM}-based agents and agentic \acs{AutoML}}
 \label{subsec:agentic-ai-for-controlled-automation}
 
 ``Agentic'' \ac{AI} refers to systems in which \acp{LLM} act as the reasoning core of goal-directed agents
@@ -197,37 +199,37 @@ when accessed as external services,
 they also raise reproducibility, privacy, and vendor lock-in concerns,
 and are retired and replaced over time.
 
-\ourapproach{} relies on structured prompting and on feedback-driven refinement.
+\ageml{} relies on structured prompting and on feedback-driven refinement.
 Symbolic reasoning handles specifications, constraints, and admissible pipeline structures,
 whereas \acp{LLM} interpret data, generate code, and summarise decisions.
 Indeed, we believe that agentic \ac{AutoML} systems should delegate to deterministic tools whenever possible, and that \ac{LLM} outputs should be tracked to observe what the \ac{LLM} did.
-These are the design principles of \ourapproach{}.
+These are the design principles of \ageml{}.
 
 \paragraph{\acs{LLM}-based \acs{AutoML} frameworks}
 
 \ac{LLM}-based systems generate complete pipelines as code,
 which makes their solution spaces flexible at the price of lower reproducibility and weaker guarantees.
-DS-Agent~\cite{DBLP:conf/icml/GuoD0C0024} adapts prior solutions through case-based reasoning~\cite{kolodner1992introduction} and execution feedback;
-AutoML-Agent~\cite{DBLP:conf/icml/TriratJH25} decomposes the full pipeline into specialised agents; and
-MLZero~\cite{DBLP:journals/corr/abs-2505-13941} combines perception agents with semantic and episodic memory to iteratively generate, run, and debug code, relying on the AutoGluon toolkit~\cite{erickson2020autogluon} for learning.
+\dsagent~\cite{DBLP:conf/icml/GuoD0C0024} adapts prior solutions through case-based reasoning~\cite{kolodner1992introduction} and execution feedback;
+\automlagent~\cite{DBLP:conf/icml/TriratJH25} decomposes the full pipeline into specialised agents; and
+\mlzero~\cite{DBLP:journals/corr/abs-2505-13941} combines perception agents with semantic and episodic memory to iteratively generate, run, and debug code, relying on the \autogluon{} toolkit~\cite{erickson2020autogluon} for learning.
 On the evaluation side,
 Du et al.~\cite{du2026assessing} observe that agentic \ac{AutoML} systems are evaluated almost exclusively on final task performance, supporting the need for governance-aware evaluation.
 
-\ourapproach{} differs by expressing admissible pipeline structures through a user-editable specification enforced by symbolic planning.
+\ageml{} differs by expressing admissible pipeline structures through a user-editable specification enforced by symbolic planning.
 
-\subsection{Positioning of \ourapproach{}}\label{sec:related}
+\subsection{Positioning of \ageml{}}\label{sec:related}
 
-Conventional systems such as HAMLET and FLAML provide constrained generation
+Conventional systems such as \hamlet{} and \flaml{} provide constrained generation
 within their supported search spaces;
 \ac{LLM}-based systems provide flexible end-to-end construction and some validation,
 but without a declarative specification enforced by symbolic planning.
-\ourapproach{} combines the two:
+\ageml{} combines the two:
 it enforces \emph{constrained generation} through a user-editable specification,
 keeps end-to-end automation while introducing \textit{validation},
 and makes the whole search \emph{traceable and searchable} through the data catalog.
 It can also run with a default specification when no prior knowledge is available.
 
-\section{Problem Statement}
+\section{Problem statement}
 \label{sec:problem-statement-and-assumptions}
 
 \ac{ML} workflows are commonly described as pipelines from data provisioning to model training, validation, and deployment.
@@ -260,9 +262,9 @@ neither perspective fully supports the explicit representation, execution, and e
 
 We therefore address three problems.
 \begin{enumerate*}[label=\textbf{P\arabic*}]
-    \item\label{prob:knowledge-encoding}provides data scientists with a way to express/inject their data-science knowledge as a policy that automation must respect; %
-    \item\label{prob:workflow-automation}leverages such knowledge to automate the generation and execution of the whole \ac{ML} workflow within the declared policy; %
-    \item\label{prob:explanation}traces and audits the sequence of decisions that leads %
+    \item\label{prob:knowledge-encoding}providing data scientists with a way to express and inject their data-science knowledge as a policy that automation must respect; %
+    \item\label{prob:workflow-automation}leveraging such knowledge to automate the generation and execution of the whole \ac{ML} workflow within the declared policy; %
+    \item\label{prob:explanation}tracing and auditing the sequence of decisions that leads %
     to a satisfactory model selection.
 \end{enumerate*}
 
@@ -271,7 +273,7 @@ Problem \ref{prob:knowledge-encoding} concerns the design of a language that is 
 Such a language should let practitioners specify and revise:
 \begin{itemize}
     \item the admissible workflow steps and their ordering,
-    e.g., normalization $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training;
+    e.g., normalisation $\rightarrow$ feature engineering $\rightarrow$ model selection $\rightarrow$ training;
     \item the algorithms  implementing each step,
     e.g., missing-value imputation, one-hot encoding, or model families;
     \item the corresponding hyper-parameters,
@@ -320,11 +322,11 @@ and whose decisions and artefacts are recorded for later inspection and audit.
 \Cref{fig:research-line} summarises how we address them.
 An explicit specification encodes methodological knowledge (\ref{prob:knowledge-encoding}; \Cref{sec:specification-language});
 an agentic system operationalises it,
-selecting admissible plans through symbolic reasoning and exploring hyper-parameter assignments during execution
-and generating executable code for state-of-the-art libraries such as \texttt{scikit-learn} through \acp{LLM} (\ref{prob:workflow-automation});
+selecting admissible plans through symbolic reasoning, exploring hyper-parameter assignments during execution,
+and generating executable code for state-of-the-art libraries such as \texttt{\sklearn} through \acp{LLM} (\ref{prob:workflow-automation});
 and every explored pipeline, run, and artefact is recorded and summarised for inspection (\ref{prob:explanation}; \Cref{sec:agentic-architecture-for-specification-driven-automl}).
 
-\section{A Specification Language for governed \ac{AutoML}}
+\section{A specification language for governed \ac{AutoML}}
 \label{sec:specification-language}
 
 A specification defines
@@ -347,12 +349,12 @@ Its structural parts
 are enforced by construction on the plans the automation may build;
 generated code is then checked against its plan (\Cref{sec:llm-as-a-judge}).%
 
-We adopt a YAML-like syntax to keep specifications readable and extensible by practitioners, addressing problem~\ref{prob:knowledge-encoding},
+We adopt a \acs{YAML}-like syntax to keep specifications readable and extensible by practitioners (addressing problem~\ref{prob:knowledge-encoding}),
 parsable by software components,
 and
 amenable to \ac{LLM}-based generation and revision.
-This kind of specification is inspired by SKI-Lang~\cite{skilang}
-where YAML-like language is used to encode knowledge to be injected into a neural predictor.
+This kind of specification is inspired by SKI-Lang~\cite{skilang},
+where a \acs{YAML}-like language is used to encode knowledge to be injected into a neural predictor.
 The file comprises four main sections:
 \texttt{pipeline},
 \texttt{ordering},
@@ -364,10 +366,10 @@ and
 In these excerpts, steps are ordered from imputation to modelling,
 classification and regression exclude each other,
 \texttt{knn} requires normalisation and feature preparation,
-a categorical target named like \texttt{class} requires classification,
+a categorical target with a name such as \texttt{class} requires classification,
 and illustrative budgets bound the search.
 
-\subsection{Steps, Candidates, and Hyper-parameters}
+\subsection{Steps, candidates, and hyper-parameters}
 \label{sec:specification-language-syntax:pipeline}
 
 \listingFromFile{yaml}{lst:spec-steps}{spec-steps.yml}{
@@ -397,12 +399,12 @@ Let $\mathcal{H}$ be the set of hyper-parameter names and $\mathcal{R}$ the set 
 Candidate--parameter associations are modelled by a relation of the form
 $\dashv\ \subseteq \mathcal{C} \times (\mathcal{H} \times \mathcal{R})$,
 where $c \dashv h:r$ means that candidate $c$ has hyper-parameter $h$ with admissible values in $r$.
-In the YAML syntax,
+In the \acs{YAML} syntax,
 these associations are given by the \texttt{params} field of each candidate.
 Thus,
 the specification defines a structured search space without prescribing how that space must be explored.
 
-\subsection{Partial Ordering}
+\subsection{Partial ordering}
 \label{sec:specification-language-syntax:ordering}
 
 \listingFromFile{yaml}{lst:spec-ordering}{spec-ordering.yml}{
@@ -431,7 +433,7 @@ all precedence constraints involving that step become irrelevant for that plan.
 This keeps specifications compact (see \Cref{lst:spec-ordering}),
 but also requires enough ordering constraints to avoid an unnecessarily large generation space.
 
-\subsection{Declarative Constraints}
+\subsection{Declarative constraints}
 \label{sec:specification-language-syntax:constraints}
 
 \listingFromFile{yaml}{lst:spec-constraints}{spec-constraints.yml}{
@@ -464,7 +466,7 @@ The condition $k_c$ determines when the constraint applies;
 $k_r$ lists the steps or candidates that become mandatory;
 $k_f$ lists those that become forbidden.
 In concrete syntax,
-constraints are YAML blocks of the form
+constraints are \acs{YAML} blocks of the form
 \texttt{\{if: $k_c$, require: $k_r$, forbid: $k_f$\}} (see \Cref{lst:spec-constraints}).
 
 Conditions may refer either to the plan or to the dataset.
@@ -513,7 +515,7 @@ Budgets cap concurrency and exploration; exhausting a time, pipeline, or retry b
 
 
 
-\section{Agentic Architecture for Specification-Driven AutoML}
+\section{Agentic architecture for specification-driven \acs{AutoML}}
 \label{sec:agentic-architecture-for-specification-driven-automl}
 
 \begin{figure*}[t]
@@ -534,7 +536,8 @@ Budgets cap concurrency and exploration; exhausting a time, pipeline, or retry b
 The system consumes as input:
 \begin{inlinelist}
   \item a dataset,
-  \item and a specification,
+  and
+  \item a specification,
 \end{inlinelist}
 and returns the selected pipeline, hyper-parameter assignment, and trained model.
 %
@@ -560,7 +563,7 @@ runs it,
 and stores the resulting artefacts.
 The \textbf{evaluator} agent compares the produced models on validation data only
 and selects the best trial, returning its pipeline, hyper-parameter assignment, trained model, and explanation.
-The \textbf{pipeline planner} and evaluator are singleton modules,
+The \textbf{pipeline planner} and \textbf{evaluator} are singleton agents,
 whereas executors can be instantiated in parallel,
 thereby supporting budgeted exploration of multiple pipeline implementations.
 
@@ -574,7 +577,7 @@ and natural-language explanations.
 
 
 
-\subsection{Pipeline Planning}
+\subsection{Pipeline planning}
 \label{subsec:pipeline-planning}
 
 The \textbf{pipeline planner} turns the specification into a set of admissible plans,
@@ -586,12 +589,12 @@ respect the ordering $<$,
 and satisfy the constraints $\mathcal{K}$ (indices denote positions in the selected plan). %
 The planner also resolves dataset-dependent conditions
 by querying an \ac{LLM} with dataset summaries, schema information, and feature statistics:
-e.g.\ if the target is categorical and named like \texttt{class},
+e.g.\ if the target is categorical and has a name such as \texttt{class},
 the corresponding rule of \Cref{lst:spec-constraints} is activated,
 and only plans containing a classification step are admissible.
 
-Admissibility is modeled as a finite-domain \ac{CSP},
-solved with the Z3 theorem prover~\cite{DBLP:conf/tacas/MouraB08}:
+Admissibility is modelled as a finite-domain \ac{CSP},
+solved with the \zthree{} theorem prover~\cite{DBLP:conf/tacas/MouraB08}:
 for each step, variables record whether it is selected, its position, and its candidate,
 and constraints encode the ordering and the require/forbid rules of the specification.
 Each step occurs at most once, and each included step has exactly one admissible candidate and a distinct position in $\{1,\ldots,L\}$; skipped steps have position $0$.
@@ -599,10 +602,10 @@ Whenever a rule's condition holds, every listed requirement must be present and 
 If the resulting constraints are unsatisfiable, the \textbf{pipeline planner} returns no plans, without relaxing the specification.
 
 Each solution is an admissible plan under the resolved dataset conditions.
-The \texttt{pipelines} budget limits the number of plans explored (i.e. which plans will be actually used for code generation and execution);
-fidelity of the generated code to these plans is checked separately (e.g. due to hallucinations, the generated code can diverge from the pipeline plan).
+The \texttt{pipelines} budget limits the number of plans explored (i.e.\ how many plans are actually used for code generation and execution);
+fidelity of the generated code to these plans is checked separately (e.g.\ due to hallucinations, the generated code can diverge from the pipeline plan).
 
-\subsection{Pipeline Execution and Explanation}
+\subsection{Pipeline execution and explanation}
 \label{subsec:pipeline-execution}
 
 \Cref{fig:executor-state-machine} shows the control loop of the \textbf{pipeline executors}.
@@ -613,7 +616,7 @@ exposes one argument per hyper-parameter declared for them in the specification
 -- i.e.\ per $(c,h) \in \mathcal{H}_\mathbf{p} \equiv \bigcup_{\ell=1}^{L} (\{c_\ell\} \times \mathcal{H}_{c_\ell})$, where $\mathcal{H}_c \equiv \{ h \in \mathcal{H} \mid c \dashv h : r \text{ for some } r \}$ --,
 and returns the trained model, including fitted preprocessing;
 the prompt contains a description of the dataset, the specification, the plan, the target, and the validation metric.
-Then, the code is validated and pattern checks verify the interface and the hyper-parameters,
+Then, the code is validated: pattern checks verify the interface and the hyper-parameters,
 and an \ac{LLM} judge~\cite{DBLP:conf/nips/ZhengC00WZL0LXZ23} checks that all and only the planned candidates are implemented;
 when a check fails, its feedback is added to the conversation and the code is regenerated, within the retry budget.\label{sec:llm-as-a-judge}
 Finally, validated code is executed.
@@ -622,17 +625,17 @@ A runtime error triggers another generation round within the retry budget.
 \paragraph{Why code generation}
 Generating code, rather than assembling pre-implemented components, is a matter of engineering economics.
 Specifications are written in a widely used syntax (YAML),
-and pipelines are implemented on a widely adopted technological substratum (Python and scikit-learn),
+and pipelines are implemented on a widely adopted technological substratum (Python and \sklearn),
 which we assume most \acp{LLM} know well.
 %
 Hence,
-the maintainers of \ourapproach{} need not to hand-code a component for every candidate that users may want:
+the maintainers of \ageml{} need not hand-code a component for every candidate that users may want:
 users can reference further operators of these libraries in their specifications,
 without waiting for them to be explicitly supported.
 %
 By contrast,
-systems built on a catalogue of pre-implemented components support only what their realizers implemented;
-e.g.\ HAMLET supports classification only, so we cannot run it on our regression datasets
+systems built on a catalogue of pre-implemented components support only what their developers implemented;
+e.g.\ \hamlet{} supports classification only, so we cannot run it on our regression datasets
 (\Cref{subsec:performance-comparison}).
 %
 The price is that generated code may diverge from its plan,
@@ -641,13 +644,13 @@ which the checks and retries above mitigate.
 \begin{figure}[t]
   \includegraphics[width=\linewidth]{figures/executor-state-machine}
   \caption{
-  State machine governing the behavior of executor agents.
-    Starting from an admissible plan for the dataset at hand
+  State machine governing the behaviour of executor agents.
+    Starting from an admissible plan for the dataset at hand,
     the agent iteratively generates Python code,
-    validates its compliance w.r.t. the plan,
+    validates its compliance with the plan,
     executes it on the training set
     -- multiple times, exploring different hyper-parameter assignments --,
-    and finally produces a textual explanation of outcome.
+    and finally produces a textual explanation of the outcome.
   }
   \label{fig:executor-state-machine}
 \end{figure}
@@ -670,9 +673,9 @@ into a natural-language explanation, which is logged with the pipeline;
 explanations document the generation process for human inspection,
 and are not evaluated in this paper.
 
-\subsection{Evaluation and Model Selection}
+\subsection{Evaluation and model selection}
 \label{subsec:evaluation-model-selection}
-The \textbf{evaluator} selects the final model empirically, traversing the catalog from the trials up:
+The \textbf{evaluator} selects the final model empirically, traversing the catalog bottom-up, starting from the trials:
 each trial receives a selection score computed from training and validation data only;
 the best trial of each pipeline is recorded at pipeline level, and the best of these at experiment level.
 Failed trials, non-finite scores, and trials completed after the deadline are not eligible,
@@ -682,25 +685,25 @@ only the selected model is then evaluated once on the unseen test partition.
 This final test score is reported separately from the validation score used for selection,
 and cannot trigger further tuning, repair, or replacement of the selected model.
 All intermediate results remain in the catalog,
-where users can inspect and compare them through \texttt{MLflow}'s interface (\Cref{fig:mlflow-nested-runs-new}),
+where users can inspect and compare them through \texttt{\mlflow}'s interface (\Cref{fig:mlflow-nested-runs-new}),
 and override the automatic choice before selection is frozen and test evaluation begins.
 %
-The selected model is logged in \texttt{MLflow}'s standard model format,
+The selected model is logged in \texttt{\mlflow}'s standard model format,
 the hand-off point to registry, serving, and monitoring infrastructure;
-deployment is outside the scope of \ourapproach{}.
+deployment is outside the scope of \ageml{}.
 
 \begin{figure}[t]
   \includegraphics[width=\linewidth]{figures/mlflow/nested-runs}
   \caption{
-    MLflow interface showing the hierarchical structure of nested runs with associated metadata.
-    At the top level, one MLflow experiment corresponds to one \ac{AutoML} problem instance.
+    \mlflow{} interface showing the hierarchical structure of nested runs with associated metadata.
+    At the top level, one \mlflow{} experiment corresponds to one \ac{AutoML} problem instance.
     At the second level, one entry corresponds to one pipeline implementing a plan selected by the \textbf{pipeline planner}.
     At the third level, one entry corresponds to one trial, i.e.\ one execution of a generated pipeline script under a specific hyper-parameter assignment.
   }
   \label{fig:mlflow-nested-runs-new}
 \end{figure}
 
-\subsection{Data Catalog and Logging}
+\subsection{Data catalog and logging}
 \label{subsec:logging}
 \begin{figure}[t]
   \includegraphics[width=\linewidth]{figures/hierarchy}
@@ -711,39 +714,39 @@ deployment is outside the scope of \ourapproach{}.
   \label{fig:logging-hierarchy}
 \end{figure}
 
-All artefacts are tracked in the data catalog, implemented with \texttt{MLflow}~\cite{zaharia2018accelerating},
+All artefacts are tracked in the data catalog, implemented with \texttt{\mlflow}~\cite{zaharia2018accelerating},
 with the three-level hierarchy of \Cref{fig:logging-hierarchy}:
 one experiment per \ac{AutoML} problem instance (specification and dataset),
 one entry per pipeline, recording its plan, code, and explanation,
 and one entry per trial, i.e.\ per execution of a pipeline under a hyper-parameter assignment (values, trained model, and scores).
 For each trained model, one can thus recover the data split, the generating script, the pipeline, the hyper-parameters, and the trace that produced it.
-The catalog also records the interactions of the agents with the \ac{LLM} through \texttt{MLflow}'s tracing,
+The catalog also records the interactions of the agents with the \ac{LLM} through \texttt{\mlflow}'s tracing,
 so that prompts, responses, latencies, and token counts can be inspected alongside the runs they produced.
 
-\section{Prototype and Experiments}
+\section{Prototype and experiments}
 \label{sec:experimental-evaluation}
 
-We empirically evaluate the \ourapproach{} implementation,
+We empirically evaluate the \ageml{} implementation,
 both in \emph{absolute} terms
--- by assessing the predictive performance \ourapproach{} achieves on a collection of well-known benchmark datasets,
+-- by assessing the predictive performance \ageml{} achieves on a collection of well-known benchmark datasets,
 and the impact of individual design choices on specification compliance and execution reliability --,
-and in \emph{relative} terms%
----by comparing the governance properties and predictive performance of \ourapproach{} against MLZero~\cite{DBLP:journals/corr/abs-2505-13941},
-and its predictive performance against HAMLET~\cite{FranciaGP23} and FLAML~\cite{DBLP:conf/mlsys/0001WWZ21}
+and in \emph{relative} terms
+-- by comparing the governance properties and predictive performance of \ageml{} against \mlzero~\cite{DBLP:journals/corr/abs-2505-13941},
+and its predictive performance against \hamlet~\cite{FranciaGP23} and \flaml~\cite{DBLP:conf/mlsys/0001WWZ21}
 (see \Cref{sec:background-and-motivation}).
 
 In particular,
-\ourapproach{} consists of a Python system,
-exploiting \texttt{LangChain}~\cite{Mavroudis2024}\footnote{\url{https://www.langchain.com}} and \texttt{LangGraph}\footnote{\url{https://www.langchain.com/langgraph}} for agent orchestration,
-\texttt{Z3} for \ac{CSP} solving,
-\texttt{MLflow} as the data catalog,
-\texttt{scikit-learn} as the \ac{ML} library for generated pipelines,
+\ageml{} consists of a Python system,
+exploiting \texttt{\langchain}~\cite{Mavroudis2024}\footnote{\url{https://www.langchain.com}} and \texttt{\langgraph}\footnote{\url{https://www.langchain.com/langgraph}} for agent orchestration,
+\texttt{\zthree} for \ac{CSP} solving,
+\texttt{\mlflow} as the data catalog,
+\texttt{\sklearn} as the \ac{ML} library for generated pipelines,
 and our implementations of the \textbf{pipeline planner}, \textbf{pipeline executor}, and \textbf{evaluator} agents,
 in compliance with the architecture from \Cref{sec:agentic-architecture-for-specification-driven-automl}.
-The source code of \ourapproach{},
+The source code of \ageml{},
 along with automation scripts for reproducing our experiments,
-are publicly available on GitHub\footnote{\label{url:repo}\url{https://github.com/Mala1180/age-ml}},
-under an open-source license.
+is publicly available on GitHub\footnote{\label{url:repo}\url{https://github.com/Mala1180/age-ml}},
+under an open-source licence.
 
 
 
@@ -753,8 +756,8 @@ The experiments address three research questions.
 	ref=RQ\arabic*,
 	itemsep=0pt
 	]
-	\item\label{rq1} \emph{Predictive performance}: how does \ourapproach{} compare with conventional and agentic \ac{AutoML}, and how does predictive performance vary between different LLMs?
-	\item\label{rq2} \emph{Operational governance}: is \ourapproach{} reliable, repeatable, robust to the choice of the \ac{LLM}, and broad in the alternatives it exposes, compared with an agentic baseline?
+	\item\label{rq1} \emph{Predictive performance}: how does \ageml{} compare with conventional and agentic \ac{AutoML}, and how does predictive performance vary between different \acsp{LLM}?
+	\item\label{rq2} \emph{Operational governance}: is \ageml{} reliable, repeatable, robust to the choice of the \ac{LLM}, and broad in the alternatives it exposes, compared with an agentic baseline?
 	\item\label{rq3} \emph{Safeguards}: how do \ac{CSP}-based planning, semantic retry, runtime retry, and specification detail affect the search and its outcomes?
 \end{enumerate}
 
@@ -764,18 +767,18 @@ The experiments address three research questions.
 
 \paragraph{Reference configuration}
 % GC: R1.4 asked to state that a single general-purpose specification is shared by all datasets (dataset-specific ones appear only in Sec. 6.4.2)
-The reference configuration of \ourapproach{} uses a single general-purpose specification,
+The reference configuration of \ageml{} uses a single general-purpose specification,
 shared by all datasets,
 defining candidate operators, hyper-parameter domains, and pipeline constraints, with eight workers,
 \ac{CSP}-based planning and both semantic and runtime retries enabled.
 %
-The full implementation and specifications are available in the AGE-ML GitHub repository linked above.
+The full implementation and specifications are available in the \ageml{} GitHub repository linked above.
 
 \paragraph{Software and environment}
 % GC: HAMLET rerun (seeded-v2) ran 30 Nov--1 Dec on separate hosts, 16 CPUs, 24 GiB cap (no OOM observed); wording kept true for all systems without detailing per-system memory
 Experiments were executed between October and December 2026
 in Linux containers with 16 CPUs per run, up to 64~GiB of RAM, and Python 3.12.3.
-For the experimental search spaces and reproduction details, see the paper's GitHub repository.
+% AO: [repo-pointers] removed "For the experimental search spaces and reproduction details, see the paper's GitHub repository": the paper repository is private, and the Reference configuration paragraph above already points to the public AGE-ML repository.
 
 \paragraph{Datasets}
 We use nine OpenML datasets (\Cref{tab:datasets}),
@@ -796,102 +799,102 @@ so all imputation, encoding, scaling, and other transformations are left to the 
 
 \paragraph{Language models}
 We use two Gemini variants,
-\texttt{gemini-2.5-flash} and \texttt{gemini-3.1-flash-lite} (G2.5 and G3.1 in tables),
+\texttt{gemini-2.5-flash} and \texttt{gemini-3.1-flash-lite} (\gtwofive{} and \gthreeone{} in tables),
 through the Gemini \ac{API}, without fine-tuning,
 and with random seed 42.
 In each run, the same \ac{LLM} serves every agent task,
-and MLZero is run with the same \acp{LLM} and settings.
-The prompts used by \ourapproach{} are available in its GitHub repository.
+and \mlzero{} is run with the same \acp{LLM} and settings.
+The prompts used by \ageml{} are available in its GitHub repository.
 
 \paragraph{Evaluation protocol}\label{subsubsec:evaluation-protocol}
 
-Following the HAMLET protocol~\cite{FranciaGP23}, all competitors use the same ten folds of each dataset, stratified for classification, and the same metrics.
+Following the \hamlet{} protocol~\cite{FranciaGP23}, all competitors use the same ten folds of each dataset, stratified for classification, and the same metrics.
 Candidates are fitted on the training folds and scored on the held-out fold, and pipeline and hyper-parameter selection use these validation scores.
-We report the cross-validation scores used for model selection. An independent test set can be used to evaluate the selected pipeline.
+We report the cross-validation scores used for model selection. \ageml{} can also evaluate the selected pipeline on an independent test set.
 
 For each of the nine datasets, we execute five runs per configuration and \ac{LLM}.
 % GC: seed policy per author statement (R1.7): fixed seed for LLM-based systems, varying seeds for conventional ones
-For the \ac{LLM}-based systems (\ourapproach{} and MLZero), the seed is the same in every repetition, so that the variability reflects \ac{LLM} generation under fixed inputs and settings;
-for the conventional systems (HAMLET and FLAML), the seed changes across repetitions.
-Each \ourapproach{} run is capped at 30 pipeline iterations and one hour of computation.
+For the \ac{LLM}-based systems (\ageml{} and \mlzero), the seed is the same in every repetition, so that the variability reflects \ac{LLM} generation under fixed inputs and settings;
+for the conventional systems (\hamlet{} and \flaml), the seed changes across repetitions.
+Each \ageml{} run is capped at 30 pipeline iterations and one hour of computation.
 A pipeline is eligible if it completes within the run budget with a finite score and passes the applicable checks for conformity to its specification-derived plan.
-MLZero has no specification plan, so eligibility uses the budget and score criteria.
-For the No CSP and No semantic retry ablations, \Cref{tab:variation-resources} also excludes winners with a violation found by the post-hoc specification check.
+\mlzero{} has no specification plan, so eligibility uses the budget and score criteria.
+% AO: [ablation-compliance] the post-hoc check is now applied to every configuration, reference included (previously only No CSP and No semantic retry were penalised).
+For every \ageml{} configuration, a post-hoc static check also compares each winner's code with the declared rules of the specification (\Cref{subsubsec:ablation}).
 
 \subsection{Predictive performance (\ref{rq1})}\label{subsec:performance-comparison}\label{subsubsec:automl-comparison}\label{subsubsec:mlzero-comparison}
 
 \input{tables/performance-g31}
 
-We compare with the conventional \ac{AutoML} systems HAMLET~\cite{FranciaGP23} and FLAML~\cite{DBLP:conf/mlsys/0001WWZ21}, and with MLZero~\cite{DBLP:journals/corr/abs-2505-13941}, run with both \acp{LLM}.
+We compare with the conventional \ac{AutoML} systems \hamlet~\cite{FranciaGP23} and \flaml~\cite{DBLP:conf/mlsys/0001WWZ21}, and with \mlzero~\cite{DBLP:journals/corr/abs-2505-13941}, run with both \acp{LLM}.
 %
 Among the peer-reviewed agentic systems discussed in \Cref{subsec:agentic-ai-for-controlled-automation},
-we select MLZero because it automates the whole pipeline, is open source, can be run with the same \acp{LLM} as \ourapproach{},
+we select \mlzero{} because it automates the whole pipeline, is open source, can be run with the same \acp{LLM} as \ageml{},
 and reports the strongest published results.
 %
-All competitors are executed under the same protocol as \ourapproach{}:
-same data splits, metrics, and one-hour and 30-iteration budget, with five runs per dataset.
+All competitors are executed under the same protocol as \ageml{}:
+the same data splits, metrics, and budgets (one hour and 30 iterations), with five runs per dataset.
 %
-HAMLET, which supports classification only, is run on the six classification datasets with the operators, hyper-parameter domains, and constraints of the \ourapproach{} specification, and searches until the one-hour budget expires, without an iteration cap.
+\hamlet, which supports classification only, is run on the six classification datasets with the operators, hyper-parameter domains, and constraints of the \ageml{} specification, and searches until the one-hour budget expires, without an iteration cap.
 % GC: per-candidate limit from the seeded-v2 HAMLET record (900 s for the whole ten-fold evaluation); explains HAMLET's budget-limited runs below
 % Each HAMLET candidate is evaluated on the ten folds within 15 minutes.
 We report balanced accuracy (BA, higher is better) for classification and normalised root mean squared error (nRMSE, lower is better) for regression.
 % GC: definition inferred from figures/campaign/generate_radars.py (rmse_of_mean_predictor, normalise); answers R2.2's question on which RMSE is reported
-The nRMSE is the RMSE on the original target scale divided by that of a baseline predicting the mean target of the training folds,
+The \acs{nRMSE} is the RMSE on the original target scale divided by that of a baseline predicting the mean target of the training folds,
 on the same folds.
 %
-For average aggregation across datasets we use $\nu=\mathrm{BA}$ for classification and $\nu=\max(0,1-\mathrm{nRMSE})$ for regression.
+For averaging across datasets, we use $\nu=\mathrm{BA}$ for classification and $\nu=\max(0,1-\mathrm{nRMSE})$ for regression.
 
-Against the conventional systems, \ourapproach{} is on par or better on all classification datasets and mixed on regression (\Cref{tab:performance-summary}):
-it ties with the best on Texture, \ac{HAR}, and MNIST\_784, is better on Wilt, Madelon, and Auto MPG, and matches HAMLET on Adult, whereas FLAML is slightly better on California and Ames Housing.
+Against the conventional systems, \ageml{} is on par or better on all classification datasets and mixed on regression (\Cref{tab:performance-summary}):
+it ties with the best on Texture, \ac{HAR}, and MNIST\_784, is better on Wilt, Madelon, and Auto MPG, and matches \hamlet{} on Adult, whereas \flaml{} is slightly better on California and Ames Housing.
 
 % GC: from the seeded-v2 HAMLET record: in seed 1003 (HAR, Madelon, MNIST) three candidates with IterativeImputer timed out, leaving one AdaBoost winner; other weak repetitions (Madelon r1/r4, MNIST r4) completed few candidates. Upstream preprocessing quirk (normaliser ineffective after identity discretisation) deliberately not mentioned
+% AO: [hamlet-wording] wording only: "iterative knowledge augmentation" now refers to the original HAMLET study, not to AGE-ML;
+% AO: [hamlet-wording] "some runs exceed the one-hour budget" replaced by what the GC comment above records (a few expensive candidates
+% AO: [hamlet-wording] consume most of the hour), as the letter's R2.2 answer already says.
 For the sake of transparency,
-we highlight that our HAMLET's execution was differently configured from the original study~\cite{FranciaGP23}:
-to match \ourapproach{}'s setup,
-which explores iterative knowledge augmentation.
+we highlight that \hamlet{} was configured differently from the original study~\cite{FranciaGP23}, which explores iterative knowledge augmentation:
+we run \hamlet{} with five seeds under a single fixed knowledge configuration, matching that of \ageml{}.
 %
-We let HAMLET average five seeds under a single fixed knowledge configuration matching \ourapproach{}'s one.
-%
-It turns out that
-HAMLET is less stable on the high-dimensional datasets (\ac{HAR}, Madelon, and MNIST\_784):
+\hamlet{} turns out to be less stable on the high-dimensional datasets (\ac{HAR}, Madelon, and MNIST\_784):
 % for seed 1003, three candidates involving iterative imputation consume approximately 45 minutes before timing out, leaving only one fully evaluated candidate in each search.
 % These budget-limited runs contribute
-some runs exceed the one-hour budget reducing the amount of explored candidates hence leading
-to lower means and larger standard deviations. %, % and are retained in the reported aggregates.
+in some runs, a few expensive candidates consume most of the one-hour budget, so that fewer candidates are explored,
+leading to lower means and larger standard deviations. %, % and are retained in the reported aggregates.
 
 \input{tables/performance-llm}
-In the comparison with MLZero across G2.5 and G3.1 (\Cref{tab:performance-llm}),
-\ourapproach{} is better on Madelon with both \acp{LLM} and on Wilt, \ac{HAR}, Adult, and MNIST\_784 with G2.5,
-whereas MLZero is better on Ames Housing with both \acp{LLM}, on California Housing with G2.5, and on Adult with G3.1; the remaining results are within 0.01, or MLZero produced a model in fewer than three of five runs.
+In the comparison with \mlzero{} across \gtwofive{} and \gthreeone{} (\Cref{tab:performance-llm}),
+\ageml{} is better on Madelon with both \acp{LLM} and on Wilt, \ac{HAR}, Adult, and MNIST\_784 with \gtwofive,
+whereas \mlzero{} is better on Ames Housing with both \acp{LLM}, on California Housing with \gtwofive, and on Adult with \gthreeone; the remaining results are within 0.01, or \mlzero{} produced a model in fewer than three of five runs.
 
 \paragraph{Answer to \ref{rq1}}
-\ourapproach{} is either better than the other systems or remains competitive with them.
+\ageml{} is either better than the other systems or competitive with them.
 %
 On classification, it matches or exceeds the conventional systems on every dataset
-(average BA 0.93, against 0.86 for HAMLET and 0.91 for FLAML);
-on regression, it is better than FLAML on Auto MPG but slightly worse on California and Ames Housing.
-Against MLZero, it is better with G2.5 (average $\nu$ 0.80 against 0.70)
-and slightly worse with G3.1 (0.80 against 0.83, computed over MLZero's 38 runs with an eligible model).
+(average \acs{BA} 0.93, against 0.86 for \hamlet{} and 0.91 for \flaml);
+on regression, it is better than \flaml{} on Auto MPG but slightly worse on California and Ames Housing.
+Against \mlzero, it is better with \gtwofive{} (average $\nu$ 0.80 against 0.70)
+and slightly worse with \gthreeone{} (0.80 against 0.83, computed over \mlzero's 38 runs with an eligible model).
 %
-Its performance is the same with both \acp{LLM}, whereas that of MLZero changes.
+Its performance is the same with both \acp{LLM}, whereas that of \mlzero{} changes.
 %
 Hence, constraining the search with an explicit specification does not cost predictive performance on classification,
 while regression leaves room for improvement.
 %
 Moreover, since the \ac{LLM} implements plans fixed by the planner rather than designing the pipelines,
-the predictive performance of \ourapproach{} depends less on which \ac{LLM} is used.
+the predictive performance of \ageml{} depends less on which \ac{LLM} is used.
 
 \subsection{Operational governance (\ref{rq2})}
 \label{subsec:governance-analysis}
 \label{subsec:effectiveness-analysis}
 
-We measure the governance requirements stated in the introduction with four run-level metrics,
-computed for \ourapproach{} and MLZero over 45 runs per \ac{LLM} and scaled to 0--100
+We measure the governance requirements stated in the Introduction with four run-level metrics,
+computed for \ageml{} and \mlzero{} over 45 runs per \ac{LLM} and scaled to 0--100
 (higher is better):
 %
 \begin{itemize}[leftmargin=*,itemsep=0pt]
-    \item \emph{Reliability} is $100$ times the share of runs that produce an eligible
-    (cf. \Cref{subsubsec:evaluation-protocol}) model.
+    \item \emph{Reliability} is $100$ times the share of runs that produce an eligible model
+    (cf.\ \Cref{subsubsec:evaluation-protocol}).
     %
     % GC: renamed "Repeatability" -> "Score repeatability" (also in the table) to match the intro and what is measured; W6 notes similar scores may come from different pipelines
     \item (Score) \emph{repeatability} measures score dispersion among successful runs.
@@ -900,7 +903,7 @@ computed for \ourapproach{} and MLZero over 45 runs per \ac{LLM} and scaled to 0
     where $\bar\sigma$ is the average population standard deviation across datasets with $n\geq2$ successful runs.
     %
     \item \emph{Cross-\ac{LLM} consistency} is $100(1-\bar\Delta)$,
-    where $\bar\Delta$ averages the absolute difference between the two \acp{LLM} across the nine datasets.
+    where $\bar\Delta$ averages the absolute difference between the scores obtained with the two \acp{LLM} across the nine datasets.
     %
     For each dataset and \ac{LLM},
     we multiply the mean $\nu$ over successful runs by $n/5$,
@@ -925,8 +928,8 @@ computed for \ourapproach{} and MLZero over 45 runs per \ac{LLM} and scaled to 0
     \resizebox{\linewidth}{!}{
     \begin{tabular}{l|cc|cc|}
         \hline
-        & \multicolumn{2}{|c|}{G2.5} & \multicolumn{2}{|c|}{G3.1} \\
-        Metric & MLZero & \ourapproach{} & MLZero & \ourapproach{} \\
+        & \multicolumn{2}{|c|}{\gtwofive} & \multicolumn{2}{|c|}{\gthreeone} \\
+        Metric & \mlzero{} & \ageml{} & \mlzero{} & \ageml{} \\
         \hline
         Reliability & 77.78 & \textbf{100.00} & 84.44 & \textbf{100.00} \\
         Repeatability & 78.49 & \textbf{99.06} & 98.54 & \textbf{99.96} \\
@@ -942,8 +945,8 @@ computed for \ourapproach{} and MLZero over 45 runs per \ac{LLM} and scaled to 0
     \includegraphics[width=.8\linewidth]{figures/campaign/governance-radar}
     \caption{
       Governance metrics (\Cref{subsec:governance-analysis})
-      and average predictive performance $\nu$ of \ourapproach{}
-      and MLZero with G2.5 and G3.1, over 45 runs per system and \ac{LLM}.
+      and average predictive performance $\nu$ of \ageml{}
+      and \mlzero{} with \gtwofive{} and \gthreeone, over 45 runs per system and \ac{LLM}.
       %
       All axes are scaled to 0--100; higher is better.
       %
@@ -953,23 +956,23 @@ computed for \ourapproach{} and MLZero over 45 runs per \ac{LLM} and scaled to 0
 \end{figure}
 
 
-All 90 runs of \ourapproach{} produce an eligible model, against 35 and 38 of 45 for MLZero,
+All 90 runs of \ageml{} produce an eligible model, against 35 and 38 of 45 for \mlzero{} (with \gtwofive{} and \gthreeone, respectively),
 whose failed runs mostly end at the deadline without an exported model;
-e.g.\ in four G3.1 runs on California Housing the only generated program trains an AutoGluon ensemble without a time limit until the deadline.
+e.g.\ in four \gthreeone{} runs on California Housing the only generated program trains an \autogluon{} ensemble without a time limit until the deadline.
 The comparison is at system level:
 the two systems differ in search strategy, estimator families, and deadline handling,
-and \ourapproach{} also benefits from the knowledge in its specification.
-Most MLZero failures stem from deadline handling:
-\ourapproach{} runs many trials and keeps the best model completed before the deadline (\Cref{subsec:evaluation-model-selection}),
-whereas a single MLZero program without a time limit may end without exporting any model.
-\ourapproach{} also evaluates about 22 alternatives per run, against 2--4 for MLZero.
+and \ageml{} also benefits from the knowledge in its specification.
+Most \mlzero{} failures stem from deadline handling:
+\ageml{} runs many trials and keeps the best model completed before the deadline (\Cref{subsec:evaluation-model-selection}),
+whereas a single \mlzero{} program without a time limit may end without exporting any model.
+\ageml{} also evaluates about 22 alternatives per run, against 2--4 for \mlzero.
 
 \paragraph{Answer to \ref{rq2}}
-Compared with MLZero, \ourapproach{} is more reliable
+Compared with \mlzero, \ageml{} is more reliable
 (all 90 runs produce an eligible model, against 35 and 38 of 45),
 more robust to the choice of the \ac{LLM} (cross-\ac{LLM} consistency 99.81 against 75.45),
 and evaluates about 22 alternatives per run, against 2--4.
-Score repeatability is higher with both \acp{LLM}, markedly so only with G2.5 (99.06 against 78.49).
+Score repeatability is higher with both \acp{LLM}, markedly so only with \gtwofive{} (99.06 against 78.49).
 %
 These properties stem from the architecture rather than from the \ac{LLM}:
 running many bounded trials and keeping the best completed model
@@ -982,7 +985,7 @@ The gap in explored alternatives therefore reflects the two systems' search stra
 % \subsection{Policy compliance}\label{subsec:compliance-analysis}
 
 % \paragraph{Metrics}
-% \ourapproach{} relies on an \ac{LLM} judge to check generated code (\Cref{sec:llm-as-a-judge}),
+% \ageml{} relies on an \ac{LLM} judge to check generated code (\Cref{sec:llm-as-a-judge}),
 % whose verdicts are not guaranteed to be correct.
 % We therefore complement them with a post-hoc deterministic static audit of every registered script--hyper-parameter trial, including failed fits,
 % which measures two properties independently of the judge's verdicts.
@@ -995,7 +998,7 @@ The gap in explored alternatives therefore reflects the two systems' search stra
 % The audit reads each script without executing it,
 % reconstructs its implemented structure -- components, order, and hyper-parameter values --
 % and compares it with its plan;
-% both are then checked against the specification with the checker of \ourapproach{}.
+% both are then checked against the specification with the checker of \ageml{}.
 % The audit uses hand-written candidate--class mappings and library defaults,
 % and resolves constructors, nested pipelines, column transformers, and supported branches and loops from hyper-parameters and dataset schema.
 % Unparseable or unresolved trials are excluded from deviation rates and never counted as conforming:
@@ -1051,8 +1054,10 @@ The gap in explored alternatives therefore reflects the two systems' search stra
 \label{subsec:safeguards}\label{subsubsec:variation-results}
 
 We vary the planner and executor safeguards and the specification detail.
-\Cref{tab:variation-resources} reports, for each ablation variant of G3.1,
-the eligible winners,
+% AO: [ablation-compliance] aligned with the new columns of Table 5.
+\Cref{tab:variation-resources} reports, for each ablation variant with \gthreeone,
+the runs with a winner,
+the winners violating a declared rule,
 the pipeline outcomes,
 and
 the average predictive performance.
@@ -1066,19 +1071,15 @@ Details are discussed in the following paragraphs.
 
 \noindent
 \Cref{fig:ablation-radar} compares the ablations with the reference on their scores
-w.r.t. the metrics from \Cref{subsec:governance-analysis}, plus predictive performance.
+with respect to the metrics from \Cref{subsec:governance-analysis}, plus predictive performance.
 %
-For No CSP and No semantic retry,
+% AO: [ablation-compliance] same check for all rows; only violations of declared rules (require/forbid) are reported. Other deviations flagged by the check (parameters outside domains, e.g. the shared max_iter artefact; encoders the general spec omits on purpose) occur in every configuration, reference included, and are deliberately not discussed (data: figures/campaign/winning-specification-checks*.json, 30 Nov).
+For every configuration,
 a post-hoc specification check statically compares each winning pipeline's components, ordering, and hyper-parameter values
-with the reference specification.
-%
-A detected violation sets that winner's $\nu$ to zero
-(asterisk in \Cref{tab:variation-resources}).
-%
-\Cref{fig:ablation-radar} reports reliability as the percentage of runs with an eligible winner,
-using the counts in \Cref{tab:variation-resources}.
+with its specification (the reference one for No CSP),
+and \Cref{tab:variation-resources} reports the winners violating a declared require or forbid rule.
 
-\paragraph{No CSP (i.e., plain LLM)}
+\paragraph{No \acs{CSP} (i.e.\ plain LLM)}
 We replace the \ac{CSP} solver with the \ac{LLM}:
 given the specification (without its budgets) and a description of the dataset,
 the \ac{LLM} proposes a single plan, which no solver checks.
@@ -1087,17 +1088,20 @@ Hyper-parameter domains still come from the specification, and all other compone
 %
 Since the \ac{LLM} proposes one plan rather than up to 30, this variant also explores fewer alternatives.
 %
+% AO: [ablation-compliance] G3.1: 30 rule-violating winners (normalisation where forbidden) on Texture, Madelon, Adult, MNIST_784, Ames, Auto MPG; reference: one winner on Ames (forbidden discretisation) recurring in all five runs.
 Although the \ac{LLM} is given the specification,
-the post-hoc check detects violations in 35 of the 45 selected winners, leaving 10 eligible winners.
+30 of the 45 selected winners violate its declared rules, on six of nine datasets
+(all by applying normalisation where a rule forbids it),
+against 5 in the reference, all on Ames Housing.
 %
-Counting these violations as zero, the average $\nu$ is 0.19.
+Its average $\nu$ is 0.75.
 
 \paragraph{No semantic retry}
 The executor skips regeneration after a failed semantic check, so rejected code may be executed.
 %
-The post-hoc check detects violations in 20 of the 45 selected winners, leaving 25 eligible winners.
-%
-Counting these violations as zero, the average $\nu$ is 0.49.
+% AO: [ablation-compliance] same rule violations (5/45) and same unpenalised nu (0.80) as the reference: no measurable effect on winners.
+In this campaign, this does not change the selected winners:
+rule violations (5 of 45) and average $\nu$ (0.80) are the same as for the reference.
 
 \paragraph{No runtime retry}
 The executor abandons a pipeline after its first runtime error.
@@ -1109,16 +1113,14 @@ We record 100 completed pipelines and 1235 runtime failures, and 35 of 45 runs p
 \includegraphics[width=.8\linewidth]{figures/campaign/ablation-radar}
     \caption{
       Governance metrics and average predictive performance $\nu$
-      of the \ourapproach{} ablations (G3.1, 45 runs each),
+      of the \ageml{} ablations (\gthreeone, 45 runs each),
       scaled to 0--100 (higher is better).
       %
-      Unlike in \Cref{fig:governance-radar},
-      reliability is the percentage of runs with an eligible winner in \Cref{tab:variation-resources}.
+      % AO: [ablation-compliance] no penalty and no asterisk any more; figure redrawn from radar-metrics.json with GC's plot function.
+      Metrics are defined as in \Cref{fig:governance-radar};
+      compliance with the declared rules is reported in \Cref{tab:variation-resources}.
       %
-      For the variants marked with an asterisk,
-      $\nu$ counts winners with a detected specification violation as zero.
-      %
-      Cross-\ac{LLM} consistency is computed from both G2.5 and G3.1 runs.
+      Cross-\ac{LLM} consistency is computed from both \gtwofive{} and \gthreeone{} runs.
     }
     \label{fig:ablation-radar}
 \end{figure}
@@ -1127,13 +1129,13 @@ We record 100 completed pipelines and 1235 runtime failures, and 35 of 45 runs p
     \centering
     \includegraphics[width=.8\linewidth]{figures/campaign/specification-radar}
     \caption{
-      Governance metrics and average predictive performance $\nu$ of \ourapproach{}
+      Governance metrics and average predictive performance $\nu$ of \ageml{}
       with the general (reference), poor, and specific specifications
-      (G3.1, 45 runs each),
+      (\gthreeone, 45 runs each),
       scaled to 0--100 (higher is better).
       %
       Metrics are defined as in \Cref{fig:governance-radar};
-      cross-\ac{LLM} consistency is computed from both G2.5 and G3.1 runs.
+      cross-\ac{LLM} consistency is computed from both \gtwofive{} and \gthreeone{} runs.
     }
     \label{fig:specification-radar}
 \end{figure}
@@ -1147,46 +1149,48 @@ we consider a \emph{poor} one, without the constraints that mention specific ope
 and \emph{specific} ones, pruned for each dataset by deterministic rules on its meta-features
 (e.g.\ feature selection only above 20 features, rebalancing only above an imbalance ratio of 1.5)
 and with dataset conditions resolved in advance;
-budgets, hyper-parameter grids, and step ordering are unchanged.
-Full specifications can be found in the paper repository.
+budgets, hyper-parameter domains, and step ordering are unchanged.
+% AO: [repo-pointers] pointer moved from the private paper repository to the public AGE-ML repository; the poor/specific specifications are only on its results/gemini-run1 branch (checked 7 Dec, at 395b541).
+Full specifications are available on the \texttt{results/gemini-run1} branch of the \ageml{} repository (footnote~\ref{url:repo}).
 
 The admissible space shrinks from 1080--3915 (poor) to 272--815 (general) and 16--184 (specific) plans.
-Specific specifications reduce mean wall time from 36.6 to 23.2 minutes with G2.5 and from 34.3 to 19.4 minutes with G3.1 (37--43\%).
-\Cref{fig:specification-radar} shows that the specific specification retains a profile close to the reference, whereas the poor specification has a slightly lower repeatability and predictive performance.
+Specific specifications reduce mean wall time from 36.6 to 23.2 minutes with \gtwofive{} and from 34.3 to 19.4 minutes with \gthreeone{} (37--43\%).
+\Cref{fig:specification-radar} shows that the specific specification retains a profile close to the reference, whereas the poor specification has slightly lower repeatability and predictive performance.
 
 \paragraph{Answer to \ref{rq3}}
-Each safeguard secures a different property of \ourapproach{}.
-Runtime retry secures reliability: without it, eligible winners drop from 45 to 35 of 45 runs and $\nu$ from 0.80 to 0.72.
-\ac{CSP}-based planning and semantic retry secure compliance:
-without them, 35 and 20 of 45 winners violate the specification
-(the variant without \ac{CSP} also explores a single plan).
+% AO: [ablation-compliance] semantic retry no longer credited with compliance (no measurable effect on winners); "safeguards are not redundant" dropped below for the same reason.
+Runtime retry secures reliability: without it, runs with a winner drop from 45 to 35 of 45 and $\nu$ from 0.80 to 0.72.
+\ac{CSP}-based planning secures compliance with the declared rules and a broad exploration:
+without it, 30 of 45 winners violate the specification, against 5 with it, and a single plan is explored.
+Semantic retry, instead, does not measurably affect the selected winners in this campaign.
 Specification detail controls cost: dataset-specific specifications shrink the admissible space to 16--184 plans
 and cut search time by 37--43\% with no loss of reliability or $\nu$,
 whereas a poorer specification slightly lowers repeatability and $\nu$.
 %
-Hence, the safeguards are not redundant,
-and compliance cannot be delegated to the \ac{LLM}, even when the \ac{LLM} is given the specification.
+Hence, compliance cannot be delegated to the \ac{LLM}, even when the \ac{LLM} is given the specification.
 Specification detail, in turn, lets users trade generality for search cost without degrading results.
 
 
 \subsection{Limitations}\label{subsec:limitations}
 % GC: test-set limitation reframed as protocol choice: HAMLET's protocol (published in FGCS itself), applied identically to all systems; no "optimistic"/"used for selection" wording here (already stated in 6.1 and Table caption)
-Following the experimental protocol of HAMLET~\cite{FranciaGP23}, applied identically to all systems,
+Following the experimental protocol of \hamlet~\cite{FranciaGP23}, applied identically to all systems,
 we compare models by cross-validation scores. %rather than scores on an independent test set.
 % GC: selection-bias argument: HAMLET fully evaluated 4,096 candidates over 30 searches (seeded-v2 record), AGE-ML <= 30 pipelines per run
-Since all systems are selected and scored on the same folds, the comparison remains controlled;
-if anything, selection on cross-validation scores favours the systems that evaluate more candidates,
-such as HAMLET and FLAML, over \ourapproach{}, which evaluates at most 30 pipelines per run.
+% AO: [R2.1-selection] removed the clause stating that selection on CV scores favours HAMLET/FLAML over AGE-ML: applied to MLZero
+% AO: [R2.1-selection] (2--4 alternatives per run vs ~22 for AGE-ML) the same argument would favour AGE-ML, so no bias argument is made
+% AO: [R2.1-selection] either way. The GC comment above is kept as background. Paired with the added sentence in the letter's R2.1
+% AO: [R2.1-selection] answer (same tag), which does not use the argument either; each can be kept or reverted independently.
+Since all systems are selected and scored on the same folds, the comparison remains controlled.
 %
-Moreover, \ourapproach{} supports an independent test set, evaluated once on the selected model (\Cref{subsubsec:evaluation-protocol}).
+Moreover, \ageml{} supports an independent test set, evaluated once on the selected model (\Cref{subsubsec:evaluation-protocol}).
 
 % GC: "fixed seed and temperature" dropped (no longer true for HAMLET/FLAML; seed policy is in 6.1)
 Five repetitions per configuration measure variability, but do not support significance tests.
 %
-Within this budget, the score repeatability of \ourapproach{} exceeds 99 with both \acp{LLM} (\Cref{tab:governance}).
+Within this budget, the score repeatability of \ageml{} exceeds 99 with both \acp{LLM} (\Cref{tab:governance}).
 %
 % GC: tabular scope framed as the scope shared with the AutoML baselines
-As for the conventional \ac{AutoML} systems we compare with, our datasets are tabular, with MNIST\_784 flattened;
+As with the conventional \ac{AutoML} systems we compare with, our datasets are tabular, with MNIST\_784 flattened;
 other data types are left to future work.
 %
 Tabular data are the typical setting of \ac{AutoML} benchmarks, and the specification language does not depend on the data type:
@@ -1195,10 +1199,14 @@ supporting other types requires new operators in the specification rather than c
 % GC: ablations and specification variants were run with both LLMs (age-ml results/gemini-run1: gemini25-flash-hamlet-cv-w8-storage, 5 runs each); only G3.1 is reported
 For our experiments,
 we use two \acp{LLM} from a single provider.
-The two \acp{LLM} differ in size and generation, and \ourapproach{} reaches the same average $\nu$ (0.80) with both,
-whereas MLZero ranges from 0.70 to 0.83 (\Cref{tab:performance-llm}).
+The two \acp{LLM} differ in size and generation, and \ageml{} reaches the same average $\nu$ (0.80) with both,
+whereas \mlzero{} ranges from 0.70 to 0.83 (\Cref{tab:performance-llm}).
 % GC: rationale for G3.1-only reporting; G2.5 ablation effects are indeed weaker (No CSP: 9/39 violating winners vs 35/45), so no "consistent results" claim
-For brevity, we report the ablations with G3.1, the newer of the two, where we expected the absence of safeguards to have a more visible impact.
+% AO: [ablation-compliance] "for brevity ... where we expected a more visible impact" replaced by the G2.5 fact (figures/campaign/winning-specification-checks-g25.json: no rule-violating winner in any configuration).
+We report the ablations with \gthreeone, the newer of the two.
+With \gtwofive, no configuration, including No \acs{CSP}, yields winners violating the declared rules:
+the effect of symbolic planning on compliance therefore depends on the \ac{LLM},
+whereas its effect on exploration does not, since without the solver a single plan is explored with both.
 
 The post-hoc specification check of winning pipelines is static: it verifies their structure and hyper-parameters, not their runtime behaviour.
 %
@@ -1207,48 +1215,48 @@ The check complements the runtime safeguards: generated code is also validated d
 % GC: LLM-cost sentence dropped (token accounting unreliable, cost not discussed in the letter either); governance-metric caveat shortened
 Finally, the governance metrics are defined in this paper, and some depend on parameters such as the reference of 30 alternatives per run.
 %
-They are computed from logged runs with explicit definitions, and applied identically to \ourapproach{} and MLZero. %, and can be recomputed under other parameters.
+They are computed from logged runs with explicit definitions, and applied identically to \ageml{} and \mlzero. %, and can be recomputed under other parameters.
 
-\section{Conclusion and Future Work}
+\section{Conclusion and future work}
 \label{sec:conclusion}
 
-This paper presents \ourapproach{}:
+This paper presents \ageml{}:
 a specification-driven and governed agentic \ac{AutoML} framework for reliable \ac{MLOps},
 with an emphasis on inspectable pipeline construction and execution.
 %
-\ourapproach{} allows practitioners to design and guide entire pipeline explorations through a high-level specification language,
-designed specifically to capture custom constraints and \ac{ML} best-practices.
+\ageml{} allows practitioners to design and guide entire pipeline explorations through a high-level specification language,
+designed specifically to capture custom constraints and \ac{ML} best practices.
 %
 Within the budgets declared in the specification,
-\ourapproach{} enumerates and explores the search space of admissible plans,
+\ageml{} enumerates and explores the search space of admissible plans,
 implicitly defined by the user through the specification,
 and selects the best-performing pipeline (and model) for the task at hand on validation data.
 %
 The experimental evaluation addresses predictive performance, operational governance, and the role of each safeguard.
-Across the measured tasks, \ourapproach{} combines competitive predictive performance
+Across the measured tasks, \ageml{} combines competitive predictive performance
 with reliable execution and a broad exploration of alternatives.
 
 Summarising,
 the main contributions of this work are the following:
 \begin{inlinelist}
-    \item specification language for guiding governed \ac{AutoML} pipeline exploration,
+    \item a specification language for guiding governed \ac{AutoML} pipeline exploration,
     \item enumeration of feasible plans through a symbolic solver,
-    \item automation of code generation and execution process,
+    \item automation of the code generation and execution process,
 
-    \item logging training runs, outcomes, artefacts, and explanations, and
+    \item logging of training runs, outcomes, artefacts, and explanations, and
     \item a set of measurable governance properties for agentic \ac{AutoML}, with an evaluation against conventional and agentic baselines.
 \end{inlinelist}
 
-\subsection{Future Works}
+\subsection{Future work}
 \label{subsec:future-works}
 
-Future works will focus on addressing the current limitations of \ourapproach{},
+Future work will focus on addressing the current limitations of \ageml{},
 including both conceptual and technical aspects.
 
 On the conceptual side,
 we intend to
 \begin{inlinelist}
-  \item enforce more deterministic validation without only relying on LLM-as-a-judge solution,
+  \item enforce more deterministic validation without relying only on \acs{LLM}-as-a-judge solutions,
   \item automate the writing of the specification itself,
   with agents that derive it from documentation, web resources, or experts,
   and
@@ -1256,12 +1264,13 @@ we intend to
 \end{inlinelist}
 
 On the technical side,
-a single provider (Google) and few models (G2.5 and G3.1) have been used.
+a single provider (Google) and only two models (\gtwofive{} and \gthreeone) have been used.
 %
 The integration of newer models and providers is straightforward in the current implementation,
 and it is worth addressing,
-although our results show that G2.5 and G3.1 behave similarly within \ourapproach{}
-(the ablation reports G3.1 only for brevity).
+% AO: [ablation-compliance] aligned with the G2.5 sentence in Limitations.
+although our results show that \gtwofive{} and \gthreeone{} behave similarly within the reference configuration of \ageml{},
+whereas the effect of removing symbolic planning on compliance appears with \gthreeone{} only (\Cref{subsec:limitations}).
 %
 In particular:
 % \begin{inlinelist}
@@ -1269,30 +1278,29 @@ In particular:
     it would allow for a wider evaluation of the system's capabilities across different \acp{LLM},
     and
     % \item
-    it would make it accessible to a wider audience.
+    it would make \ageml{} accessible to a wider audience.
 % \end{inlinelist}
 
 Another technical aspect to be addressed is token usage.
-During the development of this work we designed prompts to optimise effectiveness and correctness of generated pipelines,
+During the development of this work we designed prompts to optimise the effectiveness and correctness of the generated pipelines,
 without optimising for token efficiency.
 Strategies for reducing token usage should be investigated,
 for instance by redesigning prompts to be more concise and structured,
 or by restructuring how conversations are organised to minimise redundant information.
-Optimistically,
-tokens can be reduced without affecting the quality of generated pipelines.
+We expect that token usage can be reduced without affecting the quality of the generated pipelines.
 
 % GC: already mentioned in the point above
 % Our experiments also point to specific improvements of the \textbf{pipeline executor} and of the \textbf{pipeline planner}:
 % \add{more deterministic checks of the generated code and of the dataset conditions, rather than relying mainly on the \ac{LLM} as a judge.}
 
 % GC: final future work: user experience and human-in-the-loop, towards interactive usage (long-term goal)
-Finally, we plan to improve the user experience of \ourapproach{}.
+Finally, we plan to improve the user experience of \ageml{}.
 Beyond the user interface,
 we aim to support human-in-the-loop usage,
 letting users who wish to do so inspect the generated code, edit it, and re-run specific pipelines after manual changes.
 Further research is also needed to let \acp{LLM} provide users with useful insights and explanations.
 Combined with editing the specification and devising it semi-automatically (point (ii) above),
-these features would enable an interactive usage of \ourapproach{}, which is a long-term goal of ours.
+these features would enable interactive use of \ageml{}, which is a long-term goal of ours.
 
 \section*{Acknowledgement}
 
@@ -1302,7 +1310,7 @@ and ``Symbolic and Explainable Regulatory AI for Finance Innovation'' (C24/IS/19
 
 Experiments have been enabled by our friend and colleague Dr.\ Gianluca Aguzzi
 (currently employed at the Università di Bologna),
-who kindly provided us with access to his credit for \acp{LLM} usage on Google AI studio,
+who kindly provided us with access to his credit for \ac{LLM} usage on Google AI Studio,
 as provided by his Gemma Academic Program Award 2025.
 
 \bibliography{bibliography}

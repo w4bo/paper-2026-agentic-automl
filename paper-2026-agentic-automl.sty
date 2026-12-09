@@ -40,9 +40,33 @@
 \makeatother
 %%%%%%% END FIX CLEVEREF/ACRONYM
 
-\newcommand{\ourapproach}[0]{\textsc{AGE-ML}}
+% AO: [macros] \ageml is the name macro of our system, like \hamlet & co.; \ourapproach is kept as a synonym for older text.
+\newcommand{\ageml}[0]{\textsc{AGE-ML}}
+\newcommand{\ourapproach}[0]{\ageml}
+
+% AO: [macros] names of systems, tools and LLM labels; each macro prints exactly the text used before (no change of appearance).
+% AO: [macros] Usage rules, so that the PDF stays as before:
+% AO: [macros] - name macros: \hamlet{} before a space or a letter, but no braces before punctuation (\hamlet, \hamlet.):
+% AO: [macros]   empty braces block the kerning between the last letter and the punctuation (e.g. "T," widens by ~0.8pt);
+% AO: [macros] - acronyms (\acs{...}, defined in myacronyms.sty): written in plain text when attached to punctuation,
+% AO: [macros]   e.g. "(BA," or "CSP)," or "LLM:", since the group of \acs breaks kerning and the space after punctuation;
+% AO: [macros] - style wrappers already in the text (e.g. \texttt{\mlflow}) are kept; reviewer quotes in the letter are verbatim.
+\newcommand{\hamlet}[0]{HAMLET}
+\newcommand{\flaml}[0]{FLAML}
+\newcommand{\mlzero}[0]{MLZero}
+\newcommand{\autogluon}[0]{AutoGluon}
+\newcommand{\automlagent}[0]{AutoML-Agent}
+\newcommand{\dsagent}[0]{DS-Agent}
+\newcommand{\tpot}[0]{TPOT}
+\newcommand{\mlflow}[0]{MLflow}
+\newcommand{\zthree}[0]{Z3}
+\newcommand{\langchain}[0]{LangChain}
+\newcommand{\langgraph}[0]{LangGraph}
+\newcommand{\sklearn}[0]{scikit-learn}
+\newcommand{\gtwofive}[0]{G2.5}
+\newcommand{\gthreeone}[0]{G3.1}
 %\newcommand{\paperTitle}{\ourapproach: A Data-Centric, Specification-Driven Architecture for Agentic \acs{AutoML}}
-\newcommand{\paperTitle}{A Specification-Driven and Governed Agentic AutoML Framework for Reliable MLOps}
+\newcommand{\paperTitle}{A specification-driven and governed agentic AutoML framework for reliable MLOps}
 
 % set itemsep to 0 paper-wide
 \setlist[itemize]{itemsep=0pt, topsep=1pt}

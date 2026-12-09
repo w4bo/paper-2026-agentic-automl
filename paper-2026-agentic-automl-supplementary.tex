@@ -10,13 +10,13 @@
 \begin{frontmatter}
 
 \title{
-    Supplementary Marterials for the paper
+    Supplementary Materials for the paper
     ``\paperTitle''
 }
 \input{myauthors}
 
 \begin{abstract}
-    Here we put further details on the specification language, and on the implementation of our agentic solution for \acs{AutoML}.
+    Here we provide further details on the specification language, and on the implementation of our agentic solution for \acs{AutoML}.
 \end{abstract}
 
 \end{frontmatter}
@@ -24,27 +24,27 @@
 \acresetall
 \appendix
 
-\section{About our Specification Language}
+\section{About our specification language}
 \label{sec:specification-language}
 
 % GC: "democratic, Data-Centric" dropped: the letter (R1.1) says data-centricity is no longer claimed
 Here we present the design of a specification language for \ac{AutoML} addressing problem \ref{main-paper:prob:knowledge-encoding}.
 %
 The language is designed to support the expression of data-science knowledge in a structured and declarative form,
-so to make it both human- and machine-interpretable,
+so as to make it both human- and machine-interpretable,
 hence allowing
 %
 \begin{inlinelist}
-  \item human practitioners to externalise and formalise their knowledge about \ac{ML} pipelines design,
+  \item human practitioners to externalise and formalise their knowledge about \ac{ML} pipeline design,
   and
   \item software systems to automatically validate and execute such specifications over actual datasets
   and \ac{ML} tasks.
 \end{inlinelist}
 
-\subsection{Abstract Design of the Specification Language}
+\subsection{Abstract design of the specification language}
 \label{sec:specification-language-design}
 %
-At high level,
+At a high level,
 our specification language is designed to support the expression of data-science knowledge, % in a structured, declarative form,
 in particular concerning the following aspects:
 \begin{inlinelist}
@@ -58,9 +58,9 @@ in particular concerning the following aspects:
 \end{inlinelist}
 
 In the following paragraphs,
-we delve into the design rationale steering our specification language design,
+we delve into the rationale behind the design of our specification language,
 focussing on \emph{what} exactly is supposed to be expressed in the specification,
-while abstracting for the concrete syntax of choice
+while abstracting from the concrete syntax of choice
 (which is described in the next subsection).
 
 \subsubsection{Pipeline structure and ordering}
@@ -68,7 +68,7 @@ while abstracting for the concrete syntax of choice
 
 Our specification language should allow users to specify the admissible \ac{ML} \emph{steps} and their possible \emph{ordering}.
 %
-Admissible steps are as simple as symbolic names corresponding to logical phases that should occur in some given sequential order,
+Admissible steps are simply symbolic names corresponding to logical phases that should occur in some given sequential order,
 whenever the pipeline is executed,
 for instance $\texttt{imputation} \rightarrow \texttt{normalization} \rightarrow \texttt{classification}$.
 %
@@ -76,7 +76,7 @@ Formally speaking,
 we assume there exists a set of admissible steps $\mathcal{S} = \{s_1, s_2, \ldots, s_N \}$,
 of finite cardinality $N$,
 whose items are identified by symbolic names
--- ranged through by variable $s$ --,
+-- ranged over by variable $s$ --,
 to be specified in our specification language.
 
 To be useful in practice,
@@ -89,11 +89,11 @@ and actual algorithms should be assigned to each step before execution
 However,
 as far as the specification language is concerned,
 only \emph{partial} ordering constraints should be expressible by the user,
-of the form $s_i < s_j$,
+of the form $s_i < s_j$
 (to be read as ``$s_i$ should precede $s_j$'',
 or, equivalently, ``$s_j$ should follow $s_i$'').
 %
-This is not only necessary to avoid that specifications become too long
+This is not only necessary to prevent specifications from becoming too long
 % -- and users being forced to specify too many details --,
 but also because we want users to be in control of which and how many ordering constraints to specify,
 so that the many possible pipeline structures compatible with those constraints
@@ -139,10 +139,10 @@ as they represent the admissible alternative implementations for each step.
 
 Similarly to steps,
 candidates are identified by symbolic names
--- such as \texttt{mlp} for a multi-layer perceptron classifier or \texttt{knn} for a $k$-nearest neighbors classifier --
+-- such as \texttt{mlp} for a multi-layer perceptron classifier or \texttt{knn} for a $k$-nearest neighbours classifier --
 and we assume the existence of a set of candidates $\mathcal{C} = \{c_1, c_2, \ldots, c_M \}$,
 of finite cardinality $M$,
-ranged through by variable $c$,
+ranged over by variable $c$,
 to be specified in our specification language.
 
 We also assume the specification language to express
@@ -173,9 +173,9 @@ as well as their admissible values.
 % while still providing precise control over admissible configurations.
 %
 Formally speaking,
-we model hyper-parameters specifications as name--domain pairs of the form $h: r$,
+we model hyper-parameter specifications as name--domain pairs of the form $h: r$,
 where $h \in \mathcal{H}$ is a symbolic name for the parameter,
-and $r \in \mathcal{R}$ is \emph{finite} set of admissible values for that parameter.
+and $r \in \mathcal{R}$ is a \emph{finite} set of admissible values for that parameter.
 %
 For instance,
 for the \texttt{knn} candidate,
@@ -185,7 +185,7 @@ We then model the association between candidates and their parameters through a 
 $\dashv\ \subseteq \mathcal{C} \times (\mathcal{H} \times \mathcal{R})$,
 such that $c \dashv h: r$ is read as ``candidate $c$ has parameter $h$ with admissible values in $r$''.
 
-Wrapping up,
+In summary,
 specifications should hence define the search space of admissible pipelines in terms of
 the steps that can be included,
 their possible orderings,
@@ -196,7 +196,7 @@ and the hyper-parameter domains associated with each candidate.
 \label{sec:specification-language-design:constraints}
 
 Crucially,
-our specification allows for the expression of declarative constraints
+our specification language allows for the expression of declarative constraints
 that encode when a technique should be required or forbidden.
 %
 In practice,
@@ -210,35 +210,36 @@ for instance requiring normalisation for distance-based models or forbidding dis
 More precisely,
 our specification language prescribes the existence of a finite set of constraints $\mathcal{K}$,
 where each constraint $\mathbf{k} \equiv (k_c, k_r, k_f) \in \mathcal{K}$ is a triple including:
+% AO: [formulas] k_r, k_f are lists, hence subsets (\subseteq, as in the main paper), not elements (\in).
 \begin{itemize}
   \item a condition $k_c$,
   specifying when the constraint is applicable,
   %
-  \item a requirement list $k_r \in \mathcal{S} \cup \mathcal{C}$,
-  specifying which phases or candidates become \emph{mandatory} when $k_c$ is satisfied,
+  \item a requirement list $k_r \subseteq \mathcal{S} \cup \mathcal{C}$,
+  specifying which steps or candidates become \emph{mandatory} when $k_c$ is satisfied,
   %
-  \item a forbid list $k_f \in \mathcal{S} \cup \mathcal{C}$,
-  specifying which phases or candidates become \emph{forbidden} when $k_c$ is satisfied.
+  \item a forbid list $k_f \subseteq \mathcal{S} \cup \mathcal{C}$,
+  specifying which steps or candidates become \emph{forbidden} when $k_c$ is satisfied.
 \end{itemize}
 %
 In particular,
 conditions are Boolean functions of the form
 $k_c : \mathbb{D} \times (\mathcal{S} \times \mathcal{C})^* \rightarrow \{\top, \bot\}$,
 where $\mathbb{D}$ is the space of datasets,
-$(\mathcal{S} \times \mathcal{C})^*$ is the space of all possible pipelines%
+$(\mathcal{S} \times \mathcal{C})^*$ is the space of all possible pipelines
 -- namely, all possible sequences of step--candidate pairs\footnotemark{} --,
 and $\top$ and $\bot$ are the Boolean values for true and false,
 respectively.
 %
 \footnotetext{
-  we write $(\cdot)^*$ to denote the Kleene star operator, i.e. the set of all possible finite sequences of elements from the given set
+  we write $(\cdot)^*$ to denote the Kleene star operator, i.e.\ the set of all possible finite sequences of elements from the given set
 }
 %
 In other words,
 conditions describe testable (true/false) situations about either the dataset or the pipeline at hand.
 
 In practice,
-we allow for conditions to capture a wide variety of situations,
+we allow conditions to capture a wide variety of situations,
 such as:
 %
 \begin{inlinelist}
@@ -257,7 +258,7 @@ such as:
 %
 Combined with the requirement and forbid lists,
 these conditions allow for the expression of a rich variety of data-science knowledge and best practices,
-such as for instance:
+such as:
 ``if the dataset has a feature named like \texttt{class} or \texttt{target},
 and the data type in that feature is \texttt{categoric},
 then the step named \texttt{classification} is required,
@@ -267,8 +268,8 @@ while the \texttt{regression} step is forbidden''.
 \label{sec:specification-language-design:others}
 
 To be useful in practice,
-our specification language should also allow users to express other pragmatic aspects of \ac{ML} pipelines design,
-ranging from test-set separation and evaluation to budget constraints.
+our specification language should also allow users to express other pragmatic aspects of \ac{ML} pipeline design,
+such as budget constraints.
 
 % \paragraph{Test-set separation and evaluation}
 
@@ -321,22 +322,22 @@ our specification language should also allow users to express the following budg
 %
 Budget constraints like \ref{sec:max-pipelines} and \ref{sec:max-time} are crucial to make the search for the best pipeline tractable in practice,
 as the space of admissible pipelines defined by the specification can be combinatorially large;
-\ref{sec:max-workers} serves to control computational resources to use to execute pipelines in parallel;
-and \ref{sec:max-attempts} is to limit the number of retries in case of code generation failures, in order to avoid getting stuck on a single pipeline that is not going to converge to a working implementation.
+\ref{sec:max-workers} serves to control the computational resources used to execute pipelines in parallel;
+and \ref{sec:max-attempts} serves to limit the number of retries in case of code generation failures, in order to avoid getting stuck on a single pipeline that is not going to converge to a working implementation.
 
 
-\subsection{Concrete Syntax of the Specification Language}
+\subsection{Concrete syntax of the specification language}
 \label{sec:specification-language-syntax}
 
 To balance human usability,
 machine interpretability,
 ease of parsing and programmatic manipulation,
-and to keep the door open for \ac{LLM}-based specification generation and revision,
-we adopt a YAML-like syntax for our specification language.
+and to allow for \ac{LLM}-based specification generation and revision,
+we adopt a \acs{YAML}-like syntax for our specification language.
 %
 We believe
 this choice lowers the barrier for practitioners to directly interact with the specification,
-as YAML is a widely used format in the data-science community for writing configuration files,
+as \acs{YAML} is a widely used format in the data-science community for writing configuration files,
 hence supporting participatory and democratic forms of pipeline design.
 
 Accordingly,
@@ -367,14 +368,14 @@ rather than presenting a full formal grammar.
 % %
 % While the systematic study of \acp{LLM} as specification authors is beyond the scope of this paper, the language is designed to make such interactions feasible and robust.
 
-Specifications are assumed to be written in a single YAML file,
+Specifications are assumed to be written in a single \acs{YAML} file,
 with a predefined structure, consisting of four main sections,
 as shown in \cref{lst:spec-stub}.
 %
 In the following,
 we describe the purpose and the specific syntax of each section.
 
-\subsubsection{Steps, Candidates, and Hyper-parameters}
+\subsubsection{Steps, candidates, and hyper-parameters}
 \label{sec:specification-language-syntax:pipeline}
 
 Here we focus on the \texttt{pipeline} section of the specification,
@@ -385,7 +386,7 @@ as prescribed in \cref{sec:specification-language-design:pipeline,sec:specificat
 
 \Cref{main-paper:lst:spec-steps} shows an excerpt of the specification exemplifying the admissible content of the \texttt{pipeline} section.
 %
-Each first-level key in the section corresponds to potential step of \ac{ML} pipeline,
+Each first-level key in the section corresponds to a potential step of an \ac{ML} pipeline,
 i.e., an item from the set $\mathcal{S}$ of admissible steps.
 %
 Then,
@@ -395,7 +396,7 @@ i.e., items from the set $\mathcal{C}$ of admissible candidates.
 %
 Finally,
 each candidate item has an associated \texttt{params} field,
-which contains third-level keys corresponding to that candidate's hyper-parameters' name--domain pairs,
+which contains third-level keys corresponding to the name--domain pairs of that candidate's hyper-parameters,
 i.e., items from the set $\mathcal{H} \times \mathcal{R}$ of admissible parameters and their domains.
 %
 With this hierarchical structure,
@@ -409,7 +410,7 @@ This implicitly defines the set $\mathcal{M}$ of mandatory steps.
 
 So,
 for instance,
-\cref{main-paper:lst:spec-steps} is describing a pipeline where
+\cref{main-paper:lst:spec-steps} describes a pipeline where
 the \texttt{normalization} step \emph{may} be instantiated using either \texttt{standard} scaling
 or \texttt{min-max} scaling algorithms,
 while the \texttt{classification} step is \emph{mandatory} and admits multiple classification algorithms.
@@ -421,7 +422,7 @@ defining a structured search space without committing to a specific optimisation
 % the specification does not prescribe that all steps must be present,
 % but rather enumerates admissible choices that can be combined subject to global constraints.
 
-\subsubsection{Partial Ordering and Pipeline Structure}
+\subsubsection{Partial ordering and pipeline structure}
 \label{sec:specification-language-syntax:ordering}
 
 Here we focus on the \texttt{ordering} section of the specification,
@@ -431,9 +432,9 @@ as prescribed in \cref{sec:specification-language-design:pipeline}.
 \Cref{main-paper:lst:spec-ordering} shows an excerpt of the specification exemplifying the admissible content of the \texttt{ordering} section.
 %
 Partial ordering rules
--- which define precedence relations between steps without enforcing a total order
-hence giving a YAML syntax to the $<$ relation defined in \cref{sec:specification-language-design:pipeline} --
-are expressed as either \texttt{\{sequence: [$s_1$, \ldots, $s_L$]\}} blocks
+-- which define precedence relations between steps without enforcing a total order,
+hence giving a \acs{YAML} syntax to the $<$ relation defined in \cref{sec:specification-language-design:pipeline} --
+are expressed either as \texttt{\{sequence: [$s_1$, \ldots, $s_L$]\}} blocks
 or as blocks of the form \texttt{\{before: $s$, after: $s'$\}}.
 %
 The former syntax is interpreted as a chain of precedence relations,
@@ -453,7 +454,7 @@ So,
 for instance,
 the rules in \cref{main-paper:lst:spec-ordering} specify that
 the steps \texttt{imputation}, \texttt{normalization}, and \texttt{features} should be executed one after the other
-(in the same relative order they are appearing the \texttt{sequence} block,
+(in the same relative order in which they appear in the \texttt{sequence} block,
 despite possibly having other steps in between),
 and that both \texttt{classification} and \texttt{regression} should be after \texttt{features}.
 %
@@ -470,27 +471,27 @@ This comes with practical consequences.
 For instance, the specification from \cref{main-paper:lst:spec-ordering} is actually quite fragile,
 because,
 if step \texttt{features} gets forbidden by some constraint,
-then there is no ordering rule preventing \texttt{classification} and \texttt{regression} to be executed before \texttt{imputation}
+then there is no ordering rule preventing \texttt{classification} and \texttt{regression} from being executed before \texttt{imputation}
 (or before \texttt{normalization}).
 %
-Better would be, in this case, to put both \texttt{classification} and \texttt{regression}
+In this case, it would be better to put both \texttt{classification} and \texttt{regression}
 in the same \texttt{sequence} block as the other steps
 -- and then add constraints to make them mutually exclusive --,
 or add further \texttt{before}--\texttt{after} blocks to explicitly specify that they should both be after \texttt{imputation} and \texttt{normalization} too.
 
-\subsubsection{Declarative Constraints and Data-Centric Best Practices}
+\subsubsection{Declarative constraints and data-centric best practices}
 \label{sec:specification-language-syntax:constraints}
 
 Here we focus on the \texttt{constraints} section of the specification,
-which defines declarative constraints encoding Data-Centric best practices,
+which defines declarative constraints encoding data-centric best practices,
 as prescribed in \cref{sec:specification-language-design:constraints}.
 
-Such constraints allow for human expertise to be expressed declaratively,
+Such constraints allow human expertise to be expressed declaratively,
 meaning that they describe \emph{why} certain design choices are appropriate,
 rather than being implicitly embedded in procedural code.
 
-Constraints encode Data-Centric best practices and modelling assumptions using
-YAML blocks of the form \texttt{\{if: $k_c$, require: $k_r$, forbid: $k_f$\}},
+Constraints encode data-centric best practices and modelling assumptions using
+\acs{YAML} blocks of the form \texttt{\{if: $k_c$, require: $k_r$, forbid: $k_f$\}},
 as exemplified in \cref{main-paper:lst:spec-constraints}.
 %
 We explain the syntax of each constraint component in a dedicated paragraph.
@@ -512,7 +513,7 @@ Conditions ($k_c$) can be of various sorts:
 %   meaning that the condition applies to all pipelines containing at least one of the step--candidate pairs in the set,\malasidenote{idem sopra}
   %
   \item[dataset predicate] (e.g., \texttt{\{dataset: \{$k_{d,1}$, $k_{d,2}$, \ldots\}\}})
-  meaning that the condition applies if the dataset at hand satisfies all predicate $k_{d,1}, k_{d,2}, \ldots$
+  meaning that the condition applies if the dataset at hand satisfies all predicates $k_{d,1}, k_{d,2}, \ldots$,
   %
   \item[natural language predicate] (e.g., \texttt{target feature is categorical})
   meaning that the condition applies if the statement expressed in natural language is true.
@@ -522,32 +523,32 @@ Currently,
 dataset predicates ($k_d$) express conditions on the presence of features with certain properties,
 such as missing values, categorical features, or particular data distributions.
 %
-The actual YAML syntax consists of a \texttt{\{feature: \ldots\}} block,
+The actual \acs{YAML} syntax consists of a \texttt{\{feature: \ldots\}} block,
 containing a set of feature predicates which must simultaneously hold for the same feature in the dataset.
 %
 In particular, the language currently supports the selection of features matching the following properties:
 %
 \begin{description}
-  \item[name similarity,] expressed as \texttt{\{named\_like: $n$\}}, where $n$ is an arbitrary string, or a list of strings, describing the feature name to be matched semantically against actual feature name,
+  \item[name similarity,] expressed as \texttt{\{named\_like: $n$\}}, where $n$ is an arbitrary string, or a list of strings, describing the feature name to be matched semantically against the actual feature names,
   %
-  \item[feature role,] expressed as \texttt{\{is\_target: $b$\}}, where $b$ is a boolean value, to be verified (via some language model) after identifying and analysing the dataset at hand,
+  \item[feature role,] expressed as \texttt{\{is\_target: $b$\}}, where $b$ is a Boolean value, to be verified (via some language model) after identifying and analysing the dataset at hand,
   %
-  \item[data type,] expressed as \texttt{\{data\_type: $t$\}}, where $t$ is an arbitrary string, or a list of strings, describing the type of data in the feature (e.g. \texttt{ordinal} or \texttt{[categorical, integer]}, etc.),
+  \item[data type,] expressed as \texttt{\{data\_type: $t$\}}, where $t$ is an arbitrary string, or a list of strings, describing the type of data in the feature (e.g.\ \texttt{ordinal} or \texttt{[categorical, integer]}, etc.),
   %
-  \item[cardinality,] expressed as \texttt{\{cardinality: $r$\}}, where $r$ is an arbitrary string describing the cardinality of the feature (e.g. \texttt{high}, \texttt{high}, \texttt{> 20}, etc.),
+  \item[cardinality,] expressed as \texttt{\{cardinality: $r$\}}, where $r$ is an arbitrary string describing the cardinality of the feature (e.g.\ \texttt{low}, \texttt{high}, \texttt{> 20}, etc.),
   %
-  \item[data distribution,] expressed as \texttt{\{data\_distribution: $d$\}}, where $d$ is an arbitrary string describing the distribution of feature values (e.g. \texttt{evenly distributed}, \texttt{highly imbalanced}, etc.).
+  \item[data distribution,] expressed as \texttt{\{data\_distribution: $d$\}}, where $d$ is an arbitrary string describing the distribution of feature values (e.g.\ \texttt{evenly distributed}, \texttt{highly imbalanced}, etc.).
 \end{description}
 
-These conditions are evaluated at execution time via language model, against the actual dataset,
-hence enabling the specification to constraint the generation of the pipelines based on the properties of the data at hand.
+These conditions are evaluated at execution time via a language model, against the actual dataset,
+hence enabling the specification to constrain the generation of the pipelines based on the properties of the data at hand.
 %
 
 \paragraph{About require and forbid lists}
 
 Require ($k_r$) and forbid ($k_f$) lists are
 \textbf{step names} or \textbf{lists of step names} such as the ones admissible as conditions,
-despite they refer to steps or candidates that must be present/absent in the pipeline
+although they refer to steps or candidates that must be present/absent in the pipeline
 when the constraint condition holds.
 
 \paragraph{Example}
@@ -571,16 +572,16 @@ the constraints in \cref{main-paper:lst:spec-constraints} state that
     \item being actually the target feature, and
     \item containing categorical or integer values
   \end{inlinelist}
-  would make \texttt{classification} step mandatory;
+  would make the \texttt{classification} step mandatory;
   %
   \item the presence of a feature in the dataset at hand
   \begin{inlinelist}
     \item named similarly to either ``class'' or ``target'',
-    \item being actually the target feature
+    \item being actually the target feature,
     \item containing float or integer values, and
     \item having a high cardinality
   \end{inlinelist}
-  would make \texttt{regression} step mandatory.
+  would make the \texttt{regression} step mandatory.
 \end{enumerate}
 
 \subsubsection{Budgets}
@@ -592,16 +593,16 @@ which defines budget constraints aimed at limiting the resources being consumed 
 Budgets simply consist of key--value pairs,
 where keys are named after the resources they are limiting.
 %
-As esemplified in \cref{main-paper:lst:spec-budgets},
-we currently supports budget limitations related to:
+As exemplified in \cref{main-paper:lst:spec-budgets},
+we currently support budget limitations related to:
 \begin{description}
-  \item[the maximum amount of pipelines] to be explored in process,
-  \item[the number of workers] to be used for parallel pipelines execution,
+  \item[the maximum number of pipelines] to be explored in the process,
+  \item[the number of workers] to be used for parallel pipeline execution,
   \item[the maximum number of code generation attempts] to be made by the underlying \ac{LLM} for each pipeline,
   \item[the total time] consumed by the whole, end-to-end \ac{AutoML} process since the outset.
 %   \item[the total amount of tokens] being consumed or generated in the process.
 \end{description}
-Meeting any of these budget limitations in the execution phase implies the termination of the phase itself,
+Reaching any of these budget limitations in the execution phase implies the termination of the phase itself,
 and the selection of the best pipeline
 -- and therefore the best model --
 produced so far.
@@ -636,9 +637,9 @@ produced so far.
 % it provides a concrete foundation for Data-Centric and democratic \ac{AutoML},
 % where pipeline behaviour is not only optimised, but also understandable, controllable, and revisable.
 
-\section{About our Agentic Architecture}
+\section{About our agentic architecture}
 
-\subsection{Pipeline Planning}
+\subsection{Pipeline planning}
 
 Pipeline planning is the process of generating admissible pipelines for a given dataset,
 in compliance with a specification file matching the language defined in \cref{sec:specification-language}.
@@ -650,7 +651,7 @@ computing the set of all admissible pipelines,
 and sampling it randomly in compliance with the budget constraints defined in the specification itself.
 %
 Following the notation from \cref{sec:specification-language-design},
-we model such problem as
+we model this problem as
 ``sampling the set of pipelines $\mathbf{p} \in (\mathcal{S} \times \mathcal{C})^*$
 such that $\mathbf{p}$:
 \begin{inlinelist}
@@ -665,7 +666,7 @@ such that $\mathbf{p}$:
 \subsubsection{Pipeline admissibility}
 
 In particular,
-our model assumes that pipelines are $N$-uples of pairs of the form:
+our model assumes that pipelines are $N$-tuples of pairs of the form:
 %
 \begin{equation*}
   \mathbf{p} \equiv (s_1 : c_1, s_2 : c_2, \ldots, s_N : c_N)
@@ -680,12 +681,18 @@ if and only if the following conditions hold simultaneously:
   %
   \item $\forall i, j \in \{1, \ldots, N\} : s_i < s_j \implies i < j$
   %
-  \item $(k_c, k_r, k_f) \in \mathcal{K} : k_c(\mathbf{D}, \mathbf{p}) \implies k_r(\mathbf{p}) \wedge \neg k_f(\mathbf{p})$
+  % AO: [formulas] added the missing \forall; below, k_r and k_f were swapped in the two shorthands (k_f in k_r(p), k_r in \neg k_f(p)).
+  \item $\forall (k_c, k_r, k_f) \in \mathcal{K} : k_c(\mathbf{D}, \mathbf{p}) \implies k_r(\mathbf{p}) \wedge \neg k_f(\mathbf{p})$
 \end{itemize}
 %
-where $k_r(\mathbf{p})$ is notational shorthand for $\exists i \in \{1, \ldots, N\} : s_i \in k_r \vee  c_i \in k_f$
+% AO doubt for GC: in a require constraint, must the pipeline contain ALL the steps/candidates listed in k_r, or is AT LEAST ONE enough?
+% AO doubt for GC: the shorthand below uses \exists, i.e. "at least one"; constraints such as "knn requires normalization and features"
+% AO doubt for GC: suggest "all". Which one does the CSP encode? If "all", the possible fix follows.
+% AO possible fix:
+% where $k_r(\mathbf{p})$ is notational shorthand for $\forall r \in k_r : \exists i \in \{1, \ldots, N\} : s_i = r \vee c_i = r$
+where $k_r(\mathbf{p})$ is notational shorthand for $\exists i \in \{1, \ldots, N\} : s_i \in k_r \vee c_i \in k_r$
 and
-$\neg k_f(\mathbf{p})$ is notational shorthand for $\forall i \in \{1, \ldots, N\} : s_i \not\in k_r \wedge c_i \not\in k_f$.
+$\neg k_f(\mathbf{p})$ is notational shorthand for $\forall i \in \{1, \ldots, N\} : s_i \not\in k_f \wedge c_i \not\in k_f$.
 
 \subsubsection{Enumerating admissible pipelines via constraint satisfaction}
 
@@ -694,7 +701,7 @@ the pipeline planner relies on a mapping from the problem definition above
 into a \ac{CSP} over finite domains,
 defined as follows.
 
-\paragraph{\ac{CSP} Variables}
+\paragraph{\ac{CSP} variables}
 
 Let
 $
@@ -726,14 +733,14 @@ whereas $x_s > 0$ denotes the relative position of step $s$ in the pipeline.
 Finally,
 $y_{s,c} = 1$ means that candidate $c$ is the actual implementation chosen for step $s$.
 
-\paragraph{\acs{CSP} Constraints}
+\paragraph{\acs{CSP} constraints}
 
 The relation between step inclusion and candidate selection is captured by the following \acs{CSP} constraints.
 
 \subparagraph{One candidate per step}
 
 Since all $y_{s,c}$ are Boolean,
-the \cref{csp:constraint:one-candidate-per-step} enforces that
+\cref{csp:constraint:one-candidate-per-step} enforces that
 \begin{inlinelist}
   \item at most one candidate is selected for each step,
   \item no candidate can be selected if the corresponding step is skipped,
@@ -767,7 +774,7 @@ via the constraint in \cref{csp:constraint:step-inclusion-ordering}:
   (x_s = 0)
 \end{equation}
 
-\subparagraph{Positive indexes for included steps}
+\subparagraph{Positive indices for included steps}
 
 For included steps,
 positions are constrained to be strictly positive and bounded by the number of selected steps,
@@ -844,7 +851,7 @@ $i_s = 1 \;\wedge\; y_{s,c} = 1$.
 %
 Conversely,
 dataset-dependent and natural-language conditions are not compiled directly into the \ac{CSP}:
-they are resolved upstream by the planner and only their Boolean outcome is injected in the \ac{CSP} model.
+they are resolved upstream by the planner and only their Boolean outcome is injected into the \ac{CSP} model.
 
 Formally,
 for each declarative constraint $\mathbf{k} \equiv (k_c, k_r, k_f) \in \mathcal{K}$,
@@ -924,20 +931,20 @@ ready to be passed to the subsequent code-generation phase.
 \section{About prompts and generated artefacts}
 \label{sec:prompts-and-artefacts}
 
-The responsible for generating the output artefacts described in \cref{main-paper:sec:agentic-architecture-for-specification-driven-automl} is the \textbf{pipeline executor} agent.
+The agent responsible for generating the output artefacts described in \cref{main-paper:sec:agentic-architecture-for-specification-driven-automl} is the \textbf{pipeline executor} agent.
 %
 It is in charge of taking as input the planned pipelines
-and generating the corresponding python code along with the natural language explanations of the pipeline and of the generated code.
+and generating the corresponding Python code along with the natural language explanations of the pipeline and of the generated code.
 %
 In this section we briefly describe how we guided \acp{LLM} to generate the artefacts by means of carefully designed prompts.
 
-Note that prompts listed in this section, in some spots, contain placeholders denoted by double curly braces.
+Note that, in some places, the prompts listed in this section contain placeholders denoted by double curly braces.
 They are intended to be replaced by the actual input values at runtime.
 For instance, in \cref{lst:code-generation-prompts},
 the placeholder \texttt{\{\{ pipeline\_steps \}\}} is replaced by the string representation of the list of steps in the pipeline.
 
 
-\subsection{Pipeline Code Generation}
+\subsection{Pipeline code generation}
 
 \lstinputlisting[
     float=*,
@@ -951,7 +958,7 @@ the placeholder \texttt{\{\{ pipeline\_steps \}\}} is replaced by the string rep
     label={lst:code-generation-prompts}
 ]{listings/prompts.md}
 
-\Cref{main-paper:lst:generated-pipeline} shows an example of artefact containing the python code generated for a pipeline,
+\Cref{main-paper:lst:generated-pipeline} shows an example of an artefact containing the Python code generated for a pipeline,
 while \Cref{lst:code-generation-prompts} reports the prompt used to obtain such code as an output from the \ac{LLM}.
 
 The latter,
@@ -962,29 +969,29 @@ The role of this prompt is to guide the \ac{LLM} in
 \begin{inlinelist}
     \item correctly interpreting the planned pipeline,
     \item generating valid code for it,
-    \item forcing the creation of a single function with a predefined signature, i.e.,
+    \item creating a single function with a predefined signature, i.e.,
     \texttt{train\_model} as name,
     the dataset (as a pandas \texttt{DataFrame}) plus the list of hyper-parameters as arguments,
-    and a \texttt{scikit-learn Pipeline} object as output,
-    \item prohibiting spontaneous use of grid search, metrics calculation, and loading of external datasets.
+    and a \texttt{\sklearn{} Pipeline} object as output,
+    \item avoiding any spontaneous use of grid search, metrics calculation, and loading of external datasets.
 \end{inlinelist}
 
 In particular,
 these constraints serve to make the generated script parametric and executable
-in such a way to reproduce a custom grid search over the hyper-parameters
+in such a way as to reproduce a custom grid search over the hyper-parameters
 defined in the specification file as shown in \Cref{main-paper:lst:spec-steps}.
 
 Finally,
-it is worth noting that newer \acp{LLM} demonstrate remarkable code generation capabilities,
+it is worth noting that newer \acp{LLM} demonstrate remarkable code generation capabilities;
 however,
-such process is still not straightforward since \acp{LLM} have a high degree of freedom in generating code,
-and it is not guaranteed that the generated code will be subject to the constraints imposed by the prompt.
+this process is still not straightforward since \acp{LLM} have a high degree of freedom in generating code,
+and it is not guaranteed that the generated code will comply with the constraints imposed by the prompt.
 %
 This means,
 in practice,
 that the code generation process often requires multiple iterations to converge to a working and constrained implementation of the planned pipeline.
 
-\subsection{Pipeline Explanation}
+\subsection{Pipeline explanation}
 
 \lstinputlisting[
   float=*,
@@ -996,7 +1003,7 @@ that the code generation process often requires multiple iterations to converge 
   label={lst:adult-explanation}
 ]{listings/pipeline.md}
 
-\Cref{lst:adult-explanation} reports the full explanation generated by the \emph{Gemini 3.1 Flash Lite} for the best pipeline found for Adult.
+\Cref{lst:adult-explanation} reports the full explanation generated by \emph{Gemini 3.1 Flash Lite} for the best pipeline found for the Adult dataset.
 
 Each explanation is generated in two steps.
 %
@@ -1004,15 +1011,15 @@ The first one is algorithmic and deterministic:
 it consists of reporting the selected steps and candidates in the pipeline,
 along with the pipeline ID within the current exploration and the timestamp of its generation.
 %
-In the second step, \ac{LLM} is involved to describe -- in natural language --
+In the second step, the \ac{LLM} is involved to describe -- in natural language --
 the steps and candidates (and their roles) present in the corresponding pipeline.
 
 Moreover,
-it follows a section describing the process of designing and generating the python code,
+a section follows, describing the process of designing and generating the Python code,
 i.e., the way the \ac{LLM} iteratively generated and revised the code for the pipeline,
-based on the (eventual) error messages encountered during execution.
+based on the (possible) error messages encountered during execution.
 %
-Such description is generated by the \ac{LLM} in a single pass,
+This description is generated by the \ac{LLM} in a single pass,
 after the pipeline has been executed correctly,
 using as input the entire conversation history containing directives,
 encountered errors,
@@ -1030,10 +1037,10 @@ and reasoning performed by the \ac{LLM} during the code generation process.
     label={lst:explanation-prompts}
 ]{listings/prompts.md}
 
-Prompt used to generate such explanations are reported in \cref{lst:explanation-prompts}, which actually contains two prompts.
+The prompts used to generate such explanations are reported in \cref{lst:explanation-prompts}, which actually contains two prompts.
 %
-The first (lines 1-5) is used to generate the explanation of the pipeline steps and candidates,
-while the second (lines 7-8) is used to generate the description of the code generation process.
+The first (lines 1--5) is used to generate the explanation of the pipeline steps and candidates,
+while the second (lines 7--8) is used to generate the description of the code generation process.
 %
 Both prompts are enriched with the current conversation history,
 which is meant to provide the \ac{LLM} with the necessary context to generate accurate output.
@@ -1050,7 +1057,7 @@ and they are not comparable with them,
 since they were obtained with a different protocol, budget, and software revision.
 
 In that experiment,
-\ourapproach{} was run once per dataset and \ac{LLM},
+\ageml{} was run once per dataset and \ac{LLM},
 with the Gemini \acp{LLM} available at the time
 (\textit{Gemini 2.5 Flash} and \textit{Gemini 3.1 Flash Lite}),
 on the nine datasets of \Cref{main-paper:tab:datasets}.
@@ -1073,14 +1080,14 @@ having a single run per configuration,
 they carry no estimate of variability.
 %
 The \emph{Baseline} column reports published scores
--- of HAMLET (cf.\ \Cref{main-paper:subsubsec:automl-comparison}) for classification, and of public Kaggle notebooks for regression --
+-- of \hamlet{} (cf.\ \Cref{main-paper:subsubsec:automl-comparison}) for classification, and of public Kaggle notebooks for regression --
 which were not obtained under a common protocol,
 and therefore do not constitute controlled comparisons.
 
 These are the reasons why the experiments of the main paper replace this one:
 they select models on validation data only,
 repeat each configuration five times,
-and run all baselines, HAMLET included, on the same data partitions and budget as \ourapproach{}.
+and run all baselines, \hamlet{} included, on the same data partitions and budget as \ageml{}.
 
 \Cref{tab:gemini_3_1_flash_lite_results,tab:gemini_2_5_flash_results} report the results of the original experiment,
 while \Cref{fig:historical-time-breakdown} reports its time breakdown.
