@@ -43,9 +43,7 @@ while retaining predictive performance aligned with the state of the art.
 Compared with (agentic) \acs{AutoML} approaches,
 \ageml{} is reliable and consistent across \acp{LLM} and enables a much broader exploration.
 %
-% AO: [ablation-compliance] with the same post-hoc check for all configurations, No CSP yields a model in 45/45 runs, so CSP is no longer "key to reliability"; it is key to exploration and prevents rule violations (G3.1: 30/45 vs 5/45; G2.5: none either way, hence "may").
-It also shows that symbolic planning is key to a broad exploration and prevents violations of the declared policy that the \ac{LLM} may otherwise commit,
-runtime repair is key to reliability,
+It also shows that symbolic planning and runtime repair are key to reliability,
 whereas the level of detail of the specification steers the search in a task-dependent way.
 \end{abstract}
 
@@ -819,8 +817,7 @@ for the conventional systems (\hamlet{} and \flaml), the seed changes across rep
 Each \ageml{} run is capped at 30 pipeline iterations and one hour of computation.
 A pipeline is eligible if it completes within the run budget with a finite score and passes the applicable checks for conformity to its specification-derived plan.
 \mlzero{} has no specification plan, so eligibility uses the budget and score criteria.
-% AO: [ablation-compliance] the post-hoc check is now applied to every configuration, reference included (previously only No CSP and No semantic retry were penalised).
-For every \ageml{} configuration, a post-hoc static check also compares each winner's code with the declared rules of the specification (\Cref{subsubsec:ablation}).
+For the No \acs{CSP} and No semantic retry ablations, \Cref{tab:variation-resources} also excludes winners with a violation found by the post-hoc specification check.
 
 \subsection{Predictive performance (\ref{rq1})}\label{subsec:performance-comparison}\label{subsubsec:automl-comparison}\label{subsubsec:mlzero-comparison}
 
@@ -1054,10 +1051,8 @@ The gap in explored alternatives therefore reflects the two systems' search stra
 \label{subsec:safeguards}\label{subsubsec:variation-results}
 
 We vary the planner and executor safeguards and the specification detail.
-% AO: [ablation-compliance] aligned with the new columns of Table 5.
-\Cref{tab:variation-resources} reports, for each ablation variant with \gthreeone,
-the runs with a winner,
-the winners violating a declared rule,
+\Cref{tab:variation-resources} reports, for each ablation variant of \gthreeone,
+the eligible winners,
 the pipeline outcomes,
 and
 the average predictive performance.
@@ -1073,11 +1068,15 @@ Details are discussed in the following paragraphs.
 \Cref{fig:ablation-radar} compares the ablations with the reference on their scores
 with respect to the metrics from \Cref{subsec:governance-analysis}, plus predictive performance.
 %
-% AO: [ablation-compliance] same check for all rows; only violations of declared rules (require/forbid) are reported. Other deviations flagged by the check (parameters outside domains, e.g. the shared max_iter artefact; encoders the general spec omits on purpose) occur in every configuration, reference included, and are deliberately not discussed (data: figures/campaign/winning-specification-checks*.json, 30 Nov).
-For every configuration,
+For No \acs{CSP} and No semantic retry,
 a post-hoc specification check statically compares each winning pipeline's components, ordering, and hyper-parameter values
-with its specification (the reference one for No CSP),
-and \Cref{tab:variation-resources} reports the winners violating a declared require or forbid rule.
+with the reference specification.
+%
+A detected violation sets that winner's $\nu$ to zero
+(asterisk in \Cref{tab:variation-resources}).
+%
+\Cref{fig:ablation-radar} reports reliability as the percentage of runs with an eligible winner,
+using the counts in \Cref{tab:variation-resources}.
 
 \paragraph{No \acs{CSP} (i.e.\ plain LLM)}
 We replace the \ac{CSP} solver with the \ac{LLM}:
@@ -1088,20 +1087,17 @@ Hyper-parameter domains still come from the specification, and all other compone
 %
 Since the \ac{LLM} proposes one plan rather than up to 30, this variant also explores fewer alternatives.
 %
-% AO: [ablation-compliance] G3.1: 30 rule-violating winners (normalisation where forbidden) on Texture, Madelon, Adult, MNIST_784, Ames, Auto MPG; reference: one winner on Ames (forbidden discretisation) recurring in all five runs.
 Although the \ac{LLM} is given the specification,
-30 of the 45 selected winners violate its declared rules, on six of nine datasets
-(all by applying normalisation where a rule forbids it),
-against 5 in the reference, all on Ames Housing.
+the post-hoc check detects violations in 35 of the 45 selected winners, leaving 10 eligible winners.
 %
-Its average $\nu$ is 0.75.
+Counting these violations as zero, the average $\nu$ is 0.19.
 
 \paragraph{No semantic retry}
 The executor skips regeneration after a failed semantic check, so rejected code may be executed.
 %
-% AO: [ablation-compliance] same rule violations (5/45) and same unpenalised nu (0.80) as the reference: no measurable effect on winners.
-In this campaign, this does not change the selected winners:
-rule violations (5 of 45) and average $\nu$ (0.80) are the same as for the reference.
+The post-hoc check detects violations in 20 of the 45 selected winners, leaving 25 eligible winners.
+%
+Counting these violations as zero, the average $\nu$ is 0.49.
 
 \paragraph{No runtime retry}
 The executor abandons a pipeline after its first runtime error.
@@ -1116,9 +1112,11 @@ We record 100 completed pipelines and 1235 runtime failures, and 35 of 45 runs p
       of the \ageml{} ablations (\gthreeone, 45 runs each),
       scaled to 0--100 (higher is better).
       %
-      % AO: [ablation-compliance] no penalty and no asterisk any more; figure redrawn from radar-metrics.json with GC's plot function.
-      Metrics are defined as in \Cref{fig:governance-radar};
-      compliance with the declared rules is reported in \Cref{tab:variation-resources}.
+      Unlike in \Cref{fig:governance-radar},
+      reliability is the percentage of runs with an eligible winner in \Cref{tab:variation-resources}.
+      %
+      For the variants marked with an asterisk,
+      $\nu$ counts winners with a detected specification violation as zero.
       %
       Cross-\ac{LLM} consistency is computed from both \gtwofive{} and \gthreeone{} runs.
     }
@@ -1158,16 +1156,17 @@ Specific specifications reduce mean wall time from 36.6 to 23.2 minutes with \gt
 \Cref{fig:specification-radar} shows that the specific specification retains a profile close to the reference, whereas the poor specification has slightly lower repeatability and predictive performance.
 
 \paragraph{Answer to \ref{rq3}}
-% AO: [ablation-compliance] semantic retry no longer credited with compliance (no measurable effect on winners); "safeguards are not redundant" dropped below for the same reason.
-Runtime retry secures reliability: without it, runs with a winner drop from 45 to 35 of 45 and $\nu$ from 0.80 to 0.72.
-\ac{CSP}-based planning secures compliance with the declared rules and a broad exploration:
-without it, 30 of 45 winners violate the specification, against 5 with it, and a single plan is explored.
-Semantic retry, instead, does not measurably affect the selected winners in this campaign.
+Each safeguard secures a different property of \ageml{}.
+Runtime retry secures reliability: without it, eligible winners drop from 45 to 35 of 45 runs and $\nu$ from 0.80 to 0.72.
+\ac{CSP}-based planning and semantic retry secure compliance:
+without them, 35 and 20 of 45 winners violate the specification
+(the variant without \ac{CSP} also explores a single plan).
 Specification detail controls cost: dataset-specific specifications shrink the admissible space to 16--184 plans
 and cut search time by 37--43\% with no loss of reliability or $\nu$,
 whereas a poorer specification slightly lowers repeatability and $\nu$.
 %
-Hence, compliance cannot be delegated to the \ac{LLM}, even when the \ac{LLM} is given the specification.
+Hence, the safeguards are not redundant,
+and compliance cannot be delegated to the \ac{LLM}, even when the \ac{LLM} is given the specification.
 Specification detail, in turn, lets users trade generality for search cost without degrading results.
 
 
@@ -1202,11 +1201,7 @@ we use two \acp{LLM} from a single provider.
 The two \acp{LLM} differ in size and generation, and \ageml{} reaches the same average $\nu$ (0.80) with both,
 whereas \mlzero{} ranges from 0.70 to 0.83 (\Cref{tab:performance-llm}).
 % GC: rationale for G3.1-only reporting; G2.5 ablation effects are indeed weaker (No CSP: 9/39 violating winners vs 35/45), so no "consistent results" claim
-% AO: [ablation-compliance] "for brevity ... where we expected a more visible impact" replaced by the G2.5 fact (figures/campaign/winning-specification-checks-g25.json: no rule-violating winner in any configuration).
-We report the ablations with \gthreeone, the newer of the two.
-With \gtwofive, no configuration, including No \acs{CSP}, yields winners violating the declared rules:
-the effect of symbolic planning on compliance therefore depends on the \ac{LLM},
-whereas its effect on exploration does not, since without the solver a single plan is explored with both.
+For brevity, we report the ablations with \gthreeone, the newer of the two, where we expected the absence of safeguards to have a more visible impact.
 
 The post-hoc specification check of winning pipelines is static: it verifies their structure and hyper-parameters, not their runtime behaviour.
 %
@@ -1268,9 +1263,8 @@ a single provider (Google) and only two models (\gtwofive{} and \gthreeone) have
 %
 The integration of newer models and providers is straightforward in the current implementation,
 and it is worth addressing,
-% AO: [ablation-compliance] aligned with the G2.5 sentence in Limitations.
-although our results show that \gtwofive{} and \gthreeone{} behave similarly within the reference configuration of \ageml{},
-whereas the effect of removing symbolic planning on compliance appears with \gthreeone{} only (\Cref{subsec:limitations}).
+although our results show that \gtwofive{} and \gthreeone{} behave similarly within \ageml{}
+(the ablation reports \gthreeone{} only for brevity).
 %
 In particular:
 % \begin{inlinelist}

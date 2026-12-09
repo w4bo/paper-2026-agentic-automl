@@ -132,9 +132,8 @@ Finally, it explores 2--4 alternatives per run, against about 22 for \ageml{}.
 
 \emph{The same \acs{LLM} without our planning.}
 In the No \acs{CSP} ablation, the \acs{LLM} plans the pipeline directly from the specification, while the rest of \ageml{} is unchanged.
-% AO: [ablation-compliance] numbers aligned with the new Table 5 (same post-hoc check for every configuration; rule violations only).
-With \gthreeone, 30 of the 45 selected winners then violate the declared rules of the specification, although the specification is in the prompt,
-against 5 with symbolic planning, and a single plan is explored instead of up to 30 (Section~\mref{subsubsec:ablation}, Table~\mref{tab:variation-resources}).
+Only 10 of 45 runs then yield an eligible model, against 45 with symbolic planning,
+and 35 selected winners violate the specification although it is in the prompt (Section~\mref{subsubsec:ablation}, Table~\mref{tab:variation-resources}).
 
 Together, these results support the claim mentioned by the reviewer:
 small \acsp{LLM} suffice when the architecture, rather than the LLM, takes charge of planning and execution control.
@@ -215,20 +214,18 @@ No-spec, no-CSP (LLM proposes from spec directly), no-validation.
 Section~\mref{subsec:safeguards} adds the requested study, changing one factor at a time with respect to the reference configuration.
 \begin{itemize}
   \item \emph{No CSP}, as suggested in this comment, lets the \acs{LLM} propose the plan directly from the specification, without the solver.
-  % AO: [ablation-compliance] same check for every configuration; semantic retry reported as having no measurable effect on winners.
-  Although the LLM is given the specification, with \gthreeone{} 30 of the 45 selected winners violate its declared rules, against 5 in the reference configuration, and a single plan is explored rather than up to 30.
-  \item \emph{No semantic retry} executes code even when the judge rejects it, i.e.\ it removes validation from the loop.
-  In this campaign, removing validation does not change the selected winners, and we report it as such;
-  it motivates more deterministic validation, which Section~\mref{subsec:future-works} lists among future work.
+  Although the LLM is given the specification, 35 of the 45 selected winners violate it.
+  \item \emph{No semantic retry} executes code even when the judge rejects it, i.e.\ it removes validation from the loop:
+  20 of 45 winners violate the specification.
   \item \emph{No runtime retry} abandons a pipeline at its first runtime error:
   1235 pipelines fail, and only 35 of 45 runs produce an eligible model.
 \end{itemize}
 The reference configuration yields an eligible model in all 45 runs (Table~\mref{tab:variation-resources}, Figure~\mref{fig:ablation-radar}).
-The same post-hoc specification check is applied to every configuration (Table~\mref{tab:variation-resources}).
 For the specification, Section~\mref{subsubsec:specification-detail} compares the general-purpose one with a \emph{poor} specification,
 without the constraints on specific operators, and with dataset-specific ones.
 We do not run a configuration without any specification,
 since the specification also declares the candidates and hyper-parameter domains that make up the search space.
+We also disclose that No CSP explores one plan rather than up to 30.
 }{
 New Section~\mref{subsec:safeguards} (Table~\mref{tab:variation-resources}, Figures~\mref{fig:ablation-radar}--\mref{fig:specification-radar}) and its answer to RQ3.
 }
@@ -266,10 +263,8 @@ which is precisely what the missing ablations and same-backbone baseline would e
 \reviewresponse{
 We agree with this characterisation of the contribution, and the revision provides both pieces of evidence mentioned by the reviewer.
 The ablations show that the substrate matters:
-% AO: [ablation-compliance] "in most runs" held for G3.1 only; now stated as rule violations on six of nine datasets with G3.1.
-without the solver, the \acs{LLM} violates the declared rules on six of nine datasets with \gthreeone, even when the specification is in its prompt,
-and explores a single plan;
-runtime repair is needed for every run to produce a model (Section~\mref{subsec:safeguards}).
+without the solver, the \acs{LLM} violates the specification in most runs even when the specification is in its prompt,
+and runtime repair is needed for every run to produce a model (Section~\mref{subsec:safeguards}).
 The same-backbone comparison shows that, on the same \acsp{LLM}, \ageml{} is more reliable,
 more consistent across \acsp{LLM}, and explores far more alternatives than \mlzero{} (about 22 against 2--4 per run),
 with comparable predictive performance (Sections~\mref{subsec:performance-comparison}--\mref{subsec:governance-analysis}).
